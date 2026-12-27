@@ -1,0 +1,109 @@
+package io.github.bill092738.tripcomputer
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.mpsToMph
+import io.github.bill092738.tripcomputer.data.Db
+import io.github.bill092738.tripcomputer.track.Tracker
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class TrackerTest {
+    private val db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, Db::class.java).build()
+    private val dao = db.trips()
+    private var now = 1_000_000_000_000L
+    private var north = 0.0
+
+    private fun tracker() = Tracker(dao) { now }
+
+    /** Drives north at 20 m/s. */
+    private suspend fun Tracker.drive(seconds: Int) = repeat(seconds) {
+        now += 1000
+        north += 20.0
+        onFix(Fix(now, 40 + north / 111_035.0, -83.0, 4f, 20.0))
+    }
+
+    @After fun close() = db.close()
+
+    @Test fun recordsATrip() = runTest {
+        val t = tracker()
+        t.drive(5)
+        assertNull(dao.active())
+        t.start()
+        t.drive(101)
+        assertEquals(mpsToMph(20.0), t.live.value.speedMph!!, 0.01)
+        t.finish()
+        assertNull(t.live.value.trip)
+        val trip = dao.finished().first().single()
+        assertEquals(2020 / 1609.344, trip.distanceMi, 0.02)
+        assertEquals(mpsToMph(20.0), trip.maxSpeedMph, 0.01)
+        assertEquals(mpsToMph(20.0), trip.avgSpeedMph, 0.5)
+        assertEquals(101, dao.pointCount(trip.id))
+        assertNotNull(trip.startLat)
+        assertTrue(trip.endLat!! > trip.startLat!!)
+    }
+
+    @Test fun pausesAreLeftOut() = runTest {
+        val t = tracker()
+        t.start()
+        t.drive(51)
+        t.pause()
+        t.drive(100)
+        t.resume()
+        t.drive(51)
+        t.finish()
+        val trip = dao.finished().first().single()
+        assertEquals(2000 / 1609.344, trip.distanceMi, 0.03)
+        assertEquals(102_000L, trip.durationMs(now))
+        assertEquals(1, trip.segment)
+        assertEquals(102, dao.pointCount(trip.id))
+    }
+
+    @Test fun goesOnAfterTheProcessWasKilled() = runTest {
+        tracker().apply { start(); drive(51) }
+        now += 60_000
+        north += 1200
+        val t = tracker()
+        assertTrue(t.hasUnfinished())
+        t.start()
+        t.drive(50)
+        t.finish()
+        val trip = dao.finished().first().single()
+        assertEquals((1000 + 1200 + 1000) / 1609.344, trip.distanceMi, 0.03)
+    }
+
+    @Test fun goesOnWhenKilledWhilePaused() = runTest {
+        tracker().apply { start(); drive(51); pause() }
+        now += 60_000
+        north += 1200
+        val t = tracker()
+        t.start()
+        t.drive(5)
+        t.resume()
+        t.drive(51)
+        t.finish()
+        assertEquals(2000 / 1609.344, dao.finished().first().single().distanceMi, 0.03)
+    }
+
+    @Test fun aTripLeftForLongIsOver() = runTest {
+        tracker().apply { start(); drive(51) }
+        val end = now
+        now += Tracker.GIVE_UP_MS + 1000
+        val t = tracker()
+        assertFalse(t.hasUnfinished())
+        assertEquals(end, dao.finished().first().single().endTime)
+        t.start()
+        assertEquals(0.0, t.live.value.trip!!.distanceMi, 0.0)
+    }
+}

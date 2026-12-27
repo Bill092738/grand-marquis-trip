@@ -1,0 +1,48 @@
+package io.github.bill092738.tripcomputer.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import io.github.bill092738.tripcomputer.core.Units
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+enum class Average { WITH_STOPS, MOVING }
+enum class Night { SYSTEM, ALWAYS }
+
+data class Settings(
+    val units: Units = Units.MILES,
+    val average: Average = Average.WITH_STOPS,
+    val night: Night = Night.SYSTEM,
+    val keepScreenOn: Boolean = true,
+)
+
+private val Context.store by preferencesDataStore("settings")
+
+class SettingsStore(private val context: Context) {
+    private val units = stringPreferencesKey("units")
+    private val average = stringPreferencesKey("average")
+    private val night = stringPreferencesKey("night")
+    private val keepScreenOn = booleanPreferencesKey("keepScreenOn")
+
+    val settings: Flow<Settings> = context.store.data.map { p ->
+        val d = Settings()
+        Settings(
+            units = Units.entries.find { it.name == p[units] } ?: d.units,
+            average = Average.entries.find { it.name == p[average] } ?: d.average,
+            night = Night.entries.find { it.name == p[night] } ?: d.night,
+            keepScreenOn = p[keepScreenOn] ?: d.keepScreenOn,
+        )
+    }
+
+    suspend fun save(s: Settings) {
+        context.store.edit { p ->
+            p[units] = s.units.name
+            p[average] = s.average.name
+            p[night] = s.night.name
+            p[keepScreenOn] = s.keepScreenOn
+        }
+    }
+}

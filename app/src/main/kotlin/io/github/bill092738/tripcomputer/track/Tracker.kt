@@ -1,0 +1,145 @@
+package io.github.bill092738.tripcomputer.track
+
+import android.util.Log
+import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.TripMeter
+import io.github.bill092738.tripcomputer.core.metersToMiles
+import io.github.bill092738.tripcomputer.core.milesToMeters
+import io.github.bill092738.tripcomputer.core.mphToMps
+import io.github.bill092738.tripcomputer.core.mpsToMph
+import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
+import io.github.bill092738.tripcomputer.data.TrackPoint
+import io.github.bill092738.tripcomputer.data.Trip
+import io.github.bill092738.tripcomputer.data.TripDao
+import io.github.bill092738.tripcomputer.data.Vehicle
+import kotlin.math.abs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class Live(
+    /** Null until there is a usable fix. */
+    val speedMph: Double? = null,
+    val accuracyM: Float? = null,
+    /** When the last usable fix came, epoch milliseconds. */
+    val fixAt: Long? = null,
+    /** The trip being recorded by the service, if any. */
+    val trip: Trip? = null,
+)
+
+/** Turns fixes into a trip in the database. The service drives it; the screen only watches [live]. */
+class Tracker(private val dao: TripDao, private val now: () -> Long = System::currentTimeMillis) {
+    private val _live = MutableStateFlow(Live())
+    val live: StateFlow<Live> = _live.asStateFlow()
+
+    private val lock = Mutex()
+    private var meter = TripMeter()
+
+    /** Goes on with the trip a killed process left behind, or starts a new one. */
+    suspend fun start() = lock.withLock {
+        if (_live.value.trip != null) return@withLock
+        val left = unfinished()
+        if (left != null) {
+            val last = dao.lastPoint(left.id)?.takeIf { left.pausedAt == null && it.segment == left.segment }
+            meter = TripMeter(
+                milesToMeters(left.distanceMi), left.movingMs, mphToMps(left.maxSpeedMph), milesToMeters(left.speedDistanceMi),
+                last?.let { Fix(it.timestamp, it.lat, it.lon, it.accuracyM, it.speedMph?.let(::mphToMps), it.bearing) },
+            )
+            show(left)
+        } else {
+            dao.addVehicle(Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0))
+            meter = TripMeter()
+            val trip = Trip(startTime = now())
+            show(trip.copy(id = dao.insert(trip)))
+        }
+    }
+
+    /** Whether a trip is waiting to be gone on with. Ends one that was left too long ago. */
+    suspend fun hasUnfinished(): Boolean = lock.withLock { _live.value.trip == null && unfinished() != null }
+
+    suspend fun onFix(fix: Fix) = lock.withLock {
+        val step = meter.add(fix)
+        if (step !is TripMeter.Step.Kept) {
+            _live.update { it.copy(accuracyM = fix.accuracyM) }
+            return@withLock
+        }
+        val speed = mpsToMph(step.speedMps)
+        val old = _live.value.trip
+        val trip = if (old == null || old.pausedAt != null) old else {
+            val t = old.copy(
+                distanceMi = metersToMiles(meter.distanceM),
+                movingMs = meter.movingMs,
+                maxSpeedMph = mpsToMph(meter.maxSpeedMps),
+                speedDistanceMi = metersToMiles(meter.speedDistanceM),
+                startLat = old.startLat ?: fix.lat,
+                startLon = old.startLon ?: fix.lon,
+                endLat = fix.lat,
+                endLon = fix.lon,
+            )
+            val point = TrackPoint(0, t.id, t.segment, fix.timeMs, fix.lat, fix.lon, fix.speedMps?.let(::mpsToMph), fix.bearing, fix.accuracyM)
+            dao.record(point, t)
+            t
+        }
+        _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip)
+    }
+
+    suspend fun pause() = change { trip ->
+        if (trip.pausedAt != null) return@change trip
+        paused = meter
+        meter = TripMeter()
+        trip.copy(pausedAt = now())
+    }
+
+    suspend fun resume() = change { trip ->
+        val since = trip.pausedAt ?: return@change trip
+        meter = paused ?: TripMeter(
+            milesToMeters(trip.distanceMi), trip.movingMs, mphToMps(trip.maxSpeedMph), milesToMeters(trip.speedDistanceMi),
+        )
+        paused = null
+        meter.breakTrack()
+        trip.copy(pausedAt = null, pausedMs = trip.pausedMs + (now() - since).coerceAtLeast(0), segment = trip.segment + 1)
+    }
+
+    suspend fun finish() = lock.withLock {
+        val trip = _live.value.trip ?: unfinished() ?: return@withLock
+        close(trip, trip.pausedAt ?: now())
+        meter = TripMeter()
+        _live.update { it.copy(trip = null) }
+    }
+
+    /** The trip's own meter while paused; meanwhile [meter] only serves the speed on the screen. */
+    private var paused: TripMeter? = null
+
+    private suspend fun change(block: (Trip) -> Trip) = lock.withLock {
+        val trip = block(_live.value.trip ?: return@withLock)
+        dao.update(trip)
+        show(trip)
+    }
+
+    private fun show(trip: Trip) = _live.update { it.copy(trip = trip) }
+
+    private suspend fun unfinished(): Trip? {
+        val trip = dao.active() ?: return null
+        val seen = maxOf(trip.startTime, trip.pausedAt ?: 0, dao.lastPoint(trip.id)?.timestamp ?: 0)
+        if (now() - seen <= GIVE_UP_MS) return trip
+        close(trip, trip.pausedAt ?: seen)
+        return null
+    }
+
+    private suspend fun close(trip: Trip, end: Long) {
+        val done = trip.copy(endTime = end, pausedAt = null)
+        val hours = done.durationMs(end) / 3_600_000.0
+        dao.update(done.copy(avgSpeedMph = if (hours > 0) done.distanceMi / hours else 0.0))
+        if (abs(done.distanceMi - done.speedDistanceMi) > maxOf(0.1, done.distanceMi * 0.03)) {
+            Log.w("Tracker", "trip ${done.id}: ${done.distanceMi} mi by position, ${done.speedDistanceMi} mi by speed")
+        }
+    }
+
+    companion object {
+        /** A trip silent for longer than this is over, not interrupted. */
+        const val GIVE_UP_MS = 30 * 60_000L
+    }
+}

@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+captures/
+*.apk
+*.keystore
+*.jks
+# Real trips say where someone lives
+*.gpx
+*.csv
+*.db
