@@ -3,13 +3,13 @@ package io.github.bill092738.tripcomputer.track
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.content.Context
 import android.os.Looper
-import android.os.SystemClock
 import androidx.annotation.RequiresPermission
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Fix
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
@@ -21,13 +21,11 @@ import kotlinx.coroutines.flow.callbackFlow
 @RequiresPermission(ACCESS_FINE_LOCATION)
 fun locations(context: Context): Flow<Fix> = callbackFlow {
     val client = LocationServices.getFusedLocationProviderClient(context)
-    // Fixes carry the time since boot, which never jumps; one offset for all makes it a date.
-    val boot = System.currentTimeMillis() - SystemClock.elapsedRealtime()
     val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (l in result.locations) trySend(
                 Fix(
-                    timeMs = boot + l.elapsedRealtimeNanos / 1_000_000,
+                    timeMs = Clock.at(l.elapsedRealtimeNanos / 1_000_000),
                     lat = l.latitude,
                     lon = l.longitude,
                     accuracyM = if (l.hasAccuracy()) l.accuracy else Float.MAX_VALUE,

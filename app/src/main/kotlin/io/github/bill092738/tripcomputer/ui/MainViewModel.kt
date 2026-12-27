@@ -10,11 +10,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
+import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.track.TripService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -33,6 +35,9 @@ sealed interface Screen {
     data object History : Screen
     data class Detail(val id: Long) : Screen
     data object Settings : Screen
+    data object Fuel : Screen
+    /** [id] 0 is a new one. */
+    data class FuelEntry(val id: Long) : Screen
     data object SetupList : Screen
 }
 
@@ -44,6 +49,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Null while loading. */
     val trips = app.db.trips().finished().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val memories = app.db.trips().memories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Null while loading. */
+    val fuel = app.db.fuel().all().stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val setup = MutableStateFlow(readSetup())
     val screen = MutableStateFlow<Screen>(if (setup.value.location) Screen.Dashboard else Screen.SetupList)
 
@@ -52,6 +59,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         screen.value = when (screen.value) {
             is Screen.Detail -> Screen.History
+            is Screen.FuelEntry -> Screen.Fuel
             Screen.SetupList -> if (setup.value.complete) Screen.Settings else Screen.Dashboard
             else -> Screen.Dashboard
         }
@@ -73,6 +81,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun stop() = send(TripService.STOP)
 
     fun clearMemory(id: Int) { viewModelScope.launch { tracker.clearMemory(id) } }
+    fun saveFuel(r: FuelRecord) { viewModelScope.launch { app.db.fuel().save(r) } }
+    fun deleteFuel(id: Long) { viewModelScope.launch { app.db.fuel().delete(id) } }
+
+    /** Where the odometer should be by now, going by the last fill-up before [time] and the trips since. */
+    suspend fun expectedOdometer(time: Long): Double? {
+        val last = app.db.fuel().all().first().lastOrNull { it.timestamp < time } ?: return null
+        return last.odometerMi + app.db.fuel().milesSince(last.timestamp)
+    }
+
     fun save(s: Settings) { viewModelScope.launch { app.settings.save(s) } }
     fun describe(id: Long, note: String, purpose: Purpose) { viewModelScope.launch { app.db.trips().describe(id, note, purpose) } }
     fun delete(id: Long) { viewModelScope.launch { app.db.trips().delete(id) } }

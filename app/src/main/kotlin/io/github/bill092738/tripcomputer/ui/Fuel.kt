@@ -1,0 +1,236 @@
+package io.github.bill092738.tripcomputer.ui
+
+import android.app.DatePickerDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.bill092738.tripcomputer.R
+import io.github.bill092738.tripcomputer.core.Clock
+import io.github.bill092738.tripcomputer.core.Doubt
+import io.github.bill092738.tripcomputer.core.Units
+import io.github.bill092738.tripcomputer.core.averageMpg
+import io.github.bill092738.tripcomputer.core.doubts
+import io.github.bill092738.tripcomputer.core.mpgOfEach
+import io.github.bill092738.tripcomputer.core.typed
+import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
+import io.github.bill092738.tripcomputer.data.FuelRecord
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+fun day(ms: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
+private fun fixed(v: Double, decimals: Int): String = String.format(Locale.US, "%.${decimals}f", v)
+private fun fuelUnit(u: Units) = if (u == Units.MILES) "gal" else "L"
+
+@Composable
+fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
+    val fills by vm.fuel.collectAsStateWithLifecycle()
+    val units = vm.settings.collectAsStateWithLifecycle().value.units
+    val list = fills ?: return@Page
+    val each = remember(list) { mpgOfEach(list) }
+    Text(stringResource(R.string.average_economy), color = Quiet, fontSize = 24.sp)
+    Row {
+        Text(economyText(units, averageMpg(list)), Modifier.alignByBaseline(), style = Digits, fontSize = 72.sp)
+        Text(economyUnit(units), Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 32.sp)
+    }
+    Row(Modifier.padding(vertical = 12.dp)) { Key(stringResource(R.string.fuel_add), lit = true) { vm.open(Screen.FuelEntry(0)) } }
+    if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(list.indices.reversed().toList(), key = { list[it].id }) { i ->
+            val fill = list[i]
+            Row(
+                Modifier.fillMaxWidth().clickable { vm.open(Screen.FuelEntry(fill.id)) }.padding(vertical = 12.dp),
+                Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(day(fill.timestamp), fontSize = 24.sp)
+                    val cost = if (fill.totalCost > 0) " · $" + fixed(fill.totalCost, 2) else ""
+                    Text("${fixed(units.fuel(fill.gallons), 2)} ${fuelUnit(units)}$cost", color = Quiet, fontSize = 24.sp)
+                }
+                if (fill.isFullTank) Text(economyText(units, each[i]), style = Digits, fontSize = 40.sp)
+                else Text(stringResource(R.string.fuel_partial), color = Quiet, fontSize = 24.sp)
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+private enum class Field(val label: Int, val whole: Int, val decimals: Int) {
+    ODOMETER(R.string.odometer, 6, 1), FUEL(R.string.fuel_amount, 3, 3), TOTAL(R.string.fuel_total, 4, 2),
+}
+
+@Composable
+fun FuelEntryPage(vm: MainViewModel, id: Long) {
+    val fills by vm.fuel.collectAsStateWithLifecycle()
+    val list = fills ?: return
+    val old = remember(id) { list.find { it.id == id } }
+    val units = vm.settings.collectAsStateWithLifecycle().value.units
+    val live by vm.live.collectAsStateWithLifecycle()
+    val driving = live.driving(rememberNow())
+
+    fun shown(v: Double, decimals: Int) = fixed(v, decimals).let { if ('.' in it) it.trimEnd('0').trimEnd('.') else it }
+    var odometer by rememberSaveable(id) { mutableStateOf(old?.let { shown(units.distance(it.odometerMi), 1) } ?: "") }
+    var fuel by rememberSaveable(id) { mutableStateOf(old?.let { shown(units.fuel(it.gallons), 3) } ?: "") }
+    var total by rememberSaveable(id) { mutableStateOf(old?.totalCost?.takeIf { it > 0 }?.let { fixed(it, 2) } ?: "") }
+    var full by rememberSaveable(id) { mutableStateOf(old?.isFullTank ?: true) }
+    var time by rememberSaveable(id) { mutableLongStateOf(old?.timestamp ?: Clock.now()) }
+    var field by rememberSaveable(id) { mutableStateOf(Field.ODOMETER) }
+    var asking by remember { mutableStateOf<Set<Doubt>>(emptySet()) }
+    var deleting by remember { mutableStateOf(false) }
+    val expected by produceState<Double?>(null, time) { value = vm.expectedOdometer(time) }
+
+    fun text(f: Field) = when (f) { Field.ODOMETER -> odometer; Field.FUEL -> fuel; Field.TOTAL -> total }
+    fun write(f: Field, t: String) = when (f) { Field.ODOMETER -> odometer = t; Field.FUEL -> fuel = t; Field.TOTAL -> total = t }
+
+    val miles = odometer.toDoubleOrNull()?.let { it / units.distance(1.0) } ?: 0.0
+    val gallons = fuel.toDoubleOrNull()?.let { it / units.fuel(1.0) } ?: 0.0
+    val record = FuelRecord(id, timestamp = time, gallons = gallons, totalCost = total.toDoubleOrNull() ?: 0.0, odometerMi = miles, isFullTank = full, stationNote = old?.stationNote ?: "")
+    val ready = miles > 0 && gallons > 0
+    // As the list would be with this one saved.
+    val after = (list.filter { it.id != id } + record).sortedWith(compareBy({ it.timestamp }, { if (it === record && id == 0L) Long.MAX_VALUE else it.id }))
+    val at = after.indexOfFirst { it === record }
+    var saved by remember { mutableStateOf(false) }
+    fun save() {
+        if (saved) return
+        saved = true
+        vm.saveFuel(record)
+        vm.back()
+    }
+
+    val fields = @Composable { modifier: Modifier ->
+        Column(modifier.verticalScroll(rememberScrollState())) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.fuel_new), Modifier.weight(1f), fontSize = 32.sp, maxLines = 1)
+                if (old != null) TextButton({ deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
+                TextButton(vm::back) { Text(stringResource(R.string.cancel), fontSize = 24.sp) }
+            }
+            for (f in Field.entries) {
+                val hint = if (f == Field.ODOMETER) expected?.let { stringResource(R.string.expected, fixed(units.distance(it), 0)) } else null
+                val unit = when (f) { Field.ODOMETER -> distanceUnit(units); Field.FUEL -> fuelUnit(units); Field.TOTAL -> "$" }
+                Line(f, text(f), hint, unit, f == field) { field = f }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
+                Key(stringResource(if (full) R.string.fuel_full else R.string.fuel_partial), lit = full, height = 60.dp) { full = !full }
+                val context = LocalContext.current
+                Key(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)), stringResource(R.string.date), weight = 1.4f, height = 60.dp) {
+                    val c = Calendar.getInstance().apply { timeInMillis = time }
+                    DatePickerDialog(context, { _, y, m, d -> time = c.apply { set(y, m, d) }.timeInMillis }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH])
+                        .apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                }
+            }
+        }
+    }
+    val keypad = @Composable { modifier: Modifier ->
+        if (driving) Box(modifier, contentAlignment = Alignment.Center) { Text(stringResource(R.string.fuel_locked), fontSize = 28.sp, lineHeight = 35.sp) }
+        else Row(modifier, Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(3f), Arrangement.spacedBy(8.dp)) {
+                for (row in listOf("123", "456", "789", ".0<")) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+                    for (k in row) {
+                        if (k == '<') Key("⌫", stringResource(R.string.backspace), height = null) { write(field, text(field).dropLast(1)) }
+                        else Key(k.toString(), height = null) { write(field, typed(text(field), k, field.whole, field.decimals)) }
+                    }
+                }
+            }
+            Column(Modifier.weight(1.25f), Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.weight(1f)) {
+                    Key(stringResource(R.string.next_field), height = null) { field = Field.entries[(field.ordinal + 1) % Field.entries.size] }
+                }
+                Row(Modifier.weight(1f)) {
+                    Key(stringResource(R.string.save), lit = true, enabled = ready, height = null) {
+                        val d = doubts(after, at, record.totalCost, DEFAULT_CAR.tankCapacityGal)
+                        if (d.isEmpty()) save() else asking = d
+                    }
+                }
+            }
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        if (maxWidth > maxHeight) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp)) {
+            fields(Modifier.weight(1f).fillMaxHeight())
+            keypad(Modifier.weight(1f).fillMaxHeight())
+        } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
+            fields(Modifier.weight(1f).fillMaxWidth())
+            keypad(Modifier.fillMaxWidth().height(Sizes.KEY * 4 + 24.dp))
+        }
+    }
+
+    if (asking.isNotEmpty()) AlertDialog(
+        onDismissRequest = { asking = emptySet() },
+        title = { Text(stringResource(R.string.check), fontSize = 28.sp) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
+                for (d in asking) Text(
+                    when (d) {
+                        Doubt.ODOMETER -> stringResource(R.string.doubt_odometer)
+                        Doubt.GALLONS -> stringResource(R.string.doubt_gallons)
+                        Doubt.PRICE -> stringResource(R.string.doubt_price)
+                        Doubt.MPG -> stringResource(R.string.doubt_mpg, mpgOfEach(after)[at]?.let(::oneDecimal) ?: "?")
+                    },
+                    fontSize = 24.sp,
+                )
+            }
+        },
+        confirmButton = { TextButton({ asking = emptySet(); save() }) { Text(stringResource(R.string.save_anyway), fontSize = 24.sp) } },
+        dismissButton = { TextButton({ asking = emptySet() }) { Text(stringResource(R.string.fix), fontSize = 24.sp) } },
+    )
+    if (deleting) AlertDialog(
+        onDismissRequest = { deleting = false },
+        title = { Text(stringResource(R.string.fuel_delete_question), fontSize = 28.sp) },
+        text = { Text(stringResource(R.string.fuel_delete_explain), fontSize = 24.sp) },
+        confirmButton = {
+            TextButton({ deleting = false; vm.deleteFuel(id); vm.back() }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
+        },
+        dismissButton = { TextButton({ deleting = false }) { Text(stringResource(R.string.cancel), fontSize = 24.sp) } },
+    )
+}
+
+@Composable
+private fun Line(field: Field, text: String, hint: String?, unit: String, chosen: Boolean, choose: () -> Unit) {
+    val ink = if (chosen) Paper else Ink
+    Row(
+        Modifier.fillMaxWidth().background(if (chosen) Ink else Paper).clickable(onClick = choose).height(52.dp).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(field.label), Modifier.weight(1f), ink, fontSize = 24.sp, maxLines = 1)
+        if (text.isEmpty() && hint != null) Text(hint, color = ink, fontSize = 24.sp, maxLines = 1)
+        else Text(text.ifEmpty { "–" }, color = ink, style = Digits, fontSize = 38.sp, maxLines = 1)
+        Text(unit, Modifier.padding(start = 8.dp), ink, fontSize = 24.sp)
+    }
+}

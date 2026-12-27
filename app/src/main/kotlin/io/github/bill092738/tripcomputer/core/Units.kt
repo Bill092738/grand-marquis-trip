@@ -14,6 +14,9 @@ enum class Units(val perMile: Double) {
 
     fun distance(miles: Double) = miles * perMile
     fun speed(mph: Double) = mph * perMile
+    fun fuel(gallons: Double) = if (this == MILES) gallons else gallons * LITERS_PER_GALLON
+    /** mpg, or liters per 100 km. */
+    fun economy(mpg: Double) = if (this == MILES) mpg else 100 * LITERS_PER_GALLON / (mpg * perMile)
 }
 
 /** 0:42 or 103:05 */

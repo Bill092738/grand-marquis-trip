@@ -11,8 +11,9 @@ The screen works like the small black-and-white display between the gauges of a 
 at a time, ▲▼ to change it, OK to switch between this journey (1) and the total (2), OK held for two
 seconds to clear. 界面仿大众仪表中间的黑白液晶屏：▲▼ 换项目，OK 切换本次（1）和累计（2），按住 2 秒清零。
 
-**Status / 进度**: speed display, trip recording and history work. Fuel, range, track view, export and
-maintenance come next. 速度显示、行程记录、历史列表已完成；油耗续航、轨迹、导出、保养提醒待做。
+**Status / 进度**: speed display, trip recording, history, fill-ups and average fuel economy work. Range,
+track view, export and maintenance come next. English by default, Chinese in the settings.
+速度显示、行程记录、历史、加油录入和累计平均油耗已完成；续航、轨迹、导出、保养提醒待做。默认英文，设置里可换中文。
 The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).
 
 ## Build · 构建
@@ -22,8 +23,8 @@ Needs the Android SDK (platform 37.2) and JDK 17 or newer; the one inside Androi
 ```sh
 export JAVA_HOME=/path/to/android-studio/jbr
 ./gradlew installDebug              # build, and install on the connected phone
-./gradlew testDebugUnitTest         # distance and speed rules
-./gradlew connectedDebugAndroidTest # trip recording, on a device or emulator; removes the app and its trips!
+./gradlew testDebugUnitTest         # distance, speed and fuel rules, text sizes and contrast
+./gradlew connectedDebugAndroidTest # recording, fill-ups, every page; on an emulator: it removes the app and its trips!
 ```
 
 Android only updates an app signed with the same key. Debug builds use `~/.android/debug.keystore`:
@@ -32,5 +33,5 @@ keep a copy, or a new computer cannot update the app without deleting its trips.
 
 ## Where things are · 代码位置
 
-`core/TripMeter.kt` turns GPS fixes into distance. `track/` has the recorder and its foreground
+`core/TripMeter.kt` turns GPS fixes into distance, `core/Fuel.kt` fill-ups into mpg. `track/` has the recorder and its foreground
 service. `data/` is the database (Room) and settings. `ui/` is Jetpack Compose.

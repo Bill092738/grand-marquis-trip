@@ -1,13 +1,20 @@
 package io.github.bill092738.tripcomputer
 
+import android.database.sqlite.SQLiteFullException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.mpsToMph
 import io.github.bill092738.tripcomputer.data.Db
+import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Memory
+import io.github.bill092738.tripcomputer.data.TrackPoint
+import io.github.bill092738.tripcomputer.data.Trip
+import io.github.bill092738.tripcomputer.data.TripDao
 import io.github.bill092738.tripcomputer.track.Tracker
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -174,5 +181,63 @@ class TrackerTest {
         assertEquals(trip.distanceMi, m.distanceMi, 1e-6)
         assertEquals(trip.durationMs(now), m.durationMs)
         assertEquals(trip.movingMs, m.movingMs)
+    }
+
+    /** Eight hours at 1 Hz, killed every 20 minutes, with a tunnel, a stop and useless fixes in every stretch. */
+    @Test fun aLongDayLosesNothing() = runTest(timeout = 3.minutes) {
+        var meters = 0.0
+        val begin = now
+        repeat(24) {
+            val t = tracker()
+            t.start()
+            t.drive(900); meters += 900 * 20.0
+            repeat(60) { now += 1000; t.onFix(Fix(now, 40 + north / 111_035.0 + it % 3 * 1e-5, -83.0, 8f, 0.1)) }
+            repeat(20) { now += 1000; t.onFix(Fix(now, 12.0, 12.0, 500f, 60.0)) }
+            now += 40_000; north += 40 * 20.0; meters += 40 * 20.0
+            t.drive(180); meters += 180 * 20.0
+        }
+        tracker().apply { start(); finish() }
+        val trip = dao.finished().first().single()
+        assertEquals(meters, trip.distanceMi * 1609.344, meters * 0.005)
+        assertEquals(now - begin, trip.durationMs(now))
+        assertEquals(mpsToMph(20.0), trip.maxSpeedMph, 0.1)
+        assertEquals(trip.distanceMi, dao.memory(Memory.TOTAL).distanceMi, 1e-6)
+    }
+
+    @Test fun aFullDiskDoesNotStopTheTrip() = runTest {
+        var full = false
+        val failing = object : TripDao by dao {
+            override suspend fun record(point: TrackPoint, trip: Trip, now: Long, topMph: Double) {
+                if (full) throw SQLiteFullException()
+                dao.record(point, trip, now, topMph)
+            }
+        }
+        val t = Tracker(failing) { now }
+        t.start()
+        t.drive(51)
+        full = true
+        t.drive(100)
+        full = false
+        t.drive(50)
+        t.finish()
+        assertEquals(4000 / 1609.344, dao.finished().first().single().distanceMi, 0.02)
+        assertEquals(4000.0, meters(Memory.JOURNEY), 30.0)
+    }
+
+    @Test fun fillUps() = runTest {
+        val fuel = db.fuel()
+        // Before any trip, so there is no vehicle yet.
+        fuel.save(FuelRecord(timestamp = 2000, gallons = 10.0, totalCost = 0.0, odometerMi = 1180.0))
+        fuel.save(FuelRecord(timestamp = 1000, gallons = 12.0, totalCost = 36.0, odometerMi = 1000.0))
+        assertEquals(listOf(1000.0, 1180.0), fuel.all().first().map { it.odometerMi })
+        assertEquals(18.0, averageMpg(fuel.all().first())!!, 1e-9)
+        val last = fuel.all().first().last()
+        fuel.save(last.copy(gallons = 9.0))
+        assertEquals(20.0, averageMpg(fuel.all().first())!!, 1e-9)
+        fuel.delete(last.id)
+        assertEquals(1, fuel.all().first().size)
+        tracker().trip()
+        assertEquals(1000.0, fuel.milesSince(1000) * 1609.344, 30.0)
+        assertEquals(0.0, fuel.milesSince(now + 1), 0.0)
     }
 }

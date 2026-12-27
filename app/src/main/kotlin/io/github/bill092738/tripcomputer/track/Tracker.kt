@@ -1,18 +1,19 @@
 package io.github.bill092738.tripcomputer.track
 
+import android.database.sqlite.SQLiteException
 import android.util.Log
+import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.metersToMiles
 import io.github.bill092738.tripcomputer.core.milesToMeters
 import io.github.bill092738.tripcomputer.core.mphToMps
 import io.github.bill092738.tripcomputer.core.mpsToMph
-import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
+import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.TrackPoint
 import io.github.bill092738.tripcomputer.data.Trip
 import io.github.bill092738.tripcomputer.data.TripDao
-import io.github.bill092738.tripcomputer.data.Vehicle
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +33,7 @@ data class Live(
 )
 
 /** Turns fixes into a trip in the database. The service drives it; the screen only watches [live]. */
-class Tracker(private val dao: TripDao, private val now: () -> Long = System::currentTimeMillis) {
+class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now) {
     private val _live = MutableStateFlow(Live())
     val live: StateFlow<Live> = _live.asStateFlow()
 
@@ -51,7 +52,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
             )
             show(left)
         } else {
-            dao.addVehicle(Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0))
+            dao.addVehicle(DEFAULT_CAR)
             meter = TripMeter()
             val trip = Trip(startTime = now()).let { it.copy(id = dao.insert(it)) }
             clearJourneyAfterBreak(trip)
@@ -82,7 +83,12 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
                 endLon = fix.lon,
             )
             val point = TrackPoint(0, t.id, t.segment, fix.timeMs, fix.lat, fix.lon, fix.speedMps?.let(::mpsToMph), fix.bearing, fix.accuracyM)
-            dao.record(point, t, now(), mpsToMph(step.steadyMps))
+            try {
+                dao.record(point, t, now(), mpsToMph(step.steadyMps))
+            } catch (e: SQLiteException) {
+                // A full disk, say. The trip goes on in memory, and the next write that works has it all.
+                Log.e("Tracker", "fix not saved", e)
+            }
             t
         }
         _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip)
@@ -143,7 +149,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
     }
 
     private suspend fun close(trip: Trip, end: Long) {
-        val done = trip.copy(endTime = end, pausedAt = null)
+        val done = trip.copy(endTime = end, pausedAt = null).let { it.copy(movingMs = minOf(it.movingMs, it.durationMs(end))) }
         val hours = done.durationMs(end) / 3_600_000.0
         dao.change(done.copy(avgSpeedMph = if (hours > 0) done.distanceMi / hours else 0.0), end)
         if (abs(done.distanceMi - done.speedDistanceMi) > maxOf(0.1, done.distanceMi * 0.03)) {

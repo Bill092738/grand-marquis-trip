@@ -1,6 +1,5 @@
 package io.github.bill092738.tripcomputer
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -16,11 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.bill092738.tripcomputer.data.Night
-import io.github.bill092738.tripcomputer.track.locations
 import io.github.bill092738.tripcomputer.ui.MainScreen
 import io.github.bill092738.tripcomputer.ui.MainViewModel
 import io.github.bill092738.tripcomputer.ui.AppTheme
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        (application as App).startInEnglish()
         enableEdgeToEdge()
         showSpeedWhileVisible()
         setContent {
@@ -57,14 +55,13 @@ class MainActivity : ComponentActivity() {
         vm.goOn()
     }
 
-    /** Without a trip there is no service, so the speed on the screen needs its own fixes. */
-    @SuppressLint("MissingPermission")
+    /** Without a trip there is no service to pass on the fixes. */
     private fun showSpeedWhileVisible() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(vm.live, vm.setup) { live, setup -> live.trip == null && setup.location }
                     .distinctUntilChanged()
-                    .collectLatest { if (it) locations(this@MainActivity).catch { }.collect(vm.tracker::onFix) }
+                    .collectLatest { if (it) (application as App).fixes.collect(vm.tracker::onFix) }
             }
         }
     }

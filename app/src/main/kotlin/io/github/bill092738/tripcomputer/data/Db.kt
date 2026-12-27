@@ -14,6 +14,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import io.github.bill092738.tripcomputer.core.Fill
 import kotlinx.coroutines.flow.Flow
 
 const val DEFAULT_VEHICLE = 1L
@@ -25,6 +26,9 @@ data class Vehicle(
     val tankCapacityGal: Double,
     val odometerOffset: Double = 0.0,
 )
+
+/** Until there is a page for vehicles. */
+val DEFAULT_CAR = Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0)
 
 enum class Purpose { PERSONAL, TASK }
 
@@ -89,12 +93,13 @@ data class FuelRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val vehicleId: Long = DEFAULT_VEHICLE,
     val timestamp: Long,
-    val gallons: Double,
+    override val gallons: Double,
+    /** 0 if not noted. */
     val totalCost: Double,
-    val odometerMi: Double,
-    val isFullTank: Boolean = true,
+    override val odometerMi: Double,
+    override val isFullTank: Boolean = true,
     val stationNote: String = "",
-)
+) : Fill
 
 @Entity(
     foreignKeys = [ForeignKey(Vehicle::class, ["id"], ["vehicleId"])],
@@ -215,6 +220,28 @@ interface TripDao {
     suspend fun delete(id: Long)
 }
 
+@Dao
+interface FuelDao {
+    @Query("SELECT * FROM FuelRecord ORDER BY timestamp, id")
+    fun all(): Flow<List<FuelRecord>>
+
+    /** A fill-up can be noted before any trip was recorded, when there is no vehicle yet. */
+    @Transaction
+    suspend fun save(record: FuelRecord) {
+        addVehicle(DEFAULT_CAR)
+        upsert(record)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addVehicle(vehicle: Vehicle)
+    @Upsert suspend fun upsert(record: FuelRecord)
+
+    @Query("DELETE FROM FuelRecord WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT COALESCE(SUM(distanceMi), 0) FROM Trip WHERE startTime >= :since")
+    suspend fun milesSince(since: Long): Double
+}
+
 @Database(
     version = 2,
     autoMigrations = [AutoMigration(1, 2)],
@@ -222,4 +249,5 @@ interface TripDao {
 )
 abstract class Db : RoomDatabase() {
     abstract fun trips(): TripDao
+    abstract fun fuel(): FuelDao
 }

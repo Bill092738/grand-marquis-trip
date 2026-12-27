@@ -20,7 +20,6 @@ import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.data.Settings
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -61,11 +60,7 @@ class TripService : LifecycleService() {
                     getSystemService(NotificationManager::class.java).notify(NOTIFICATION, it)
                 }
             }
-            try {
-                locations(this@TripService).catch { Log.e(TAG, "no location", it) }.collect(tracker::onFix)
-            } catch (e: SecurityException) {
-                Log.e(TAG, "location permission taken away", e)
-            }
+            app.fixes.collect(tracker::onFix)
         }
         return true
     }

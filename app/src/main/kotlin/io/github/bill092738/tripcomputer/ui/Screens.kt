@@ -5,20 +5,24 @@ import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.LocaleList
 import android.provider.Settings as Phone
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +38,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -50,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -77,24 +83,26 @@ fun MainScreen(vm: MainViewModel) {
             is Screen.Detail -> Detail(vm, s.id)
             Screen.Settings -> SettingsPage(vm)
             Screen.SetupList -> SetupPage(vm)
+            Screen.Fuel -> FuelPage(vm)
+            is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
         }
     }
 }
 
 @Composable
-private fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -> Unit) {
+fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), fontSize = 24.sp)
-            TextButton(vm::back) { Text(stringResource(R.string.back), fontSize = 17.sp) }
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), fontSize = 32.sp, maxLines = 1)
+            TextButton(vm::back) { Text(stringResource(R.string.back), fontSize = 24.sp) }
         }
         content()
     }
 }
 
-private val Quiet @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+val Quiet @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
-private fun date(ms: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
+private fun time(ms: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(ms))
 
 @Composable
 private fun purposeName(p: Purpose) = stringResource(if (p == Purpose.PERSONAL) R.string.purpose_personal else R.string.purpose_task)
@@ -103,7 +111,7 @@ private fun purposeName(p: Purpose) = stringResource(if (p == Purpose.PERSONAL) 
 private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), vm) {
     val trips by vm.trips.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    if (trips?.isEmpty() == true) Text(stringResource(R.string.no_trips), color = Quiet)
+    if (trips?.isEmpty() == true) Text(stringResource(R.string.no_trips), color = Quiet, fontSize = 24.sp)
     LazyColumn(Modifier.fillMaxSize()) {
         items(trips.orEmpty(), key = { it.id }) { trip ->
             Row(
@@ -112,12 +120,13 @@ private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(date(trip.startTime), fontSize = 18.sp)
+                    Text(day(trip.startTime), fontSize = 24.sp)
+                    Text("${time(trip.startTime)} · ${clock(trip.durationMs(0))}", style = Digits, fontSize = 24.sp)
                     val about = listOf(purposeName(trip.purpose), trip.note).filter { it.isNotBlank() }.joinToString(" · ")
-                    Text(about, color = Quiet, maxLines = 1)
+                    Text(about, color = Quiet, fontSize = 24.sp, maxLines = 1)
                 }
-                Text(clock(trip.durationMs(0)), style = Digits, fontSize = 18.sp, color = Quiet)
-                Text("${oneDecimal(settings.units.distance(trip.distanceMi))} ${distanceUnit(settings.units)}", style = Digits, fontSize = 22.sp)
+                
+                Text("${oneDecimal(settings.units.distance(trip.distanceMi))} ${distanceUnit(settings.units)}", style = Digits, fontSize = 34.sp)
             }
             HorizontalDivider()
         }
@@ -143,59 +152,72 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
     fun speed(mph: Double) = "${units.speed(mph).roundToInt()} ${speedUnit(units)}"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Fact(R.string.distance, "${oneDecimal(units.distance(trip.distanceMi))} ${distanceUnit(units)}")
-        Fact(R.string.started, date(trip.startTime))
-        Fact(R.string.ended, date(trip.endTime ?: trip.startTime))
+        Fact(R.string.date, day(trip.startTime))
+        Fact(R.string.started, time(trip.startTime))
+        Fact(R.string.ended, time(trip.endTime ?: trip.startTime))
         Fact(R.string.time, clock(trip.durationMs(0)))
         Fact(R.string.moving_time, clock(trip.movingMs))
         Fact(R.string.average, speed(trip.avgSpeedMph))
         Fact(R.string.average_moving, speed(if (trip.movingMs > 0) trip.distanceMi / (trip.movingMs / 3_600_000.0) else 0.0))
         Fact(R.string.max_speed, speed(trip.maxSpeedMph))
         Choice(Purpose.entries, trip.purpose, { purposeName(it) }) { vm.describe(trip.id, note.trim(), it) }
-        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.note)) })
-        TextButton({ asking = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 17.sp) }
+        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.sp), label = { Text(stringResource(R.string.note), fontSize = 24.sp) })
+        TextButton({ asking = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
     }
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
-        title = { Text(stringResource(R.string.delete_question)) },
-        text = { Text(stringResource(R.string.delete_explain)) },
+        title = { Text(stringResource(R.string.delete_question), fontSize = 28.sp) },
+        text = { Text(stringResource(R.string.delete_explain), fontSize = 24.sp) },
         confirmButton = {
             TextButton({ asking = false; vm.delete(trip.id); vm.back() }) {
-                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp)
             }
         },
-        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel), fontSize = 24.sp) } },
     )
 }
 
 @Composable
-private fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth()) {
-    Text(stringResource(label), Modifier.weight(1f), fontSize = 17.sp, color = Quiet)
-    Text(value, style = Digits, fontSize = 19.sp)
+private fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Text(stringResource(label), Modifier.weight(1f), fontSize = 24.sp, color = Quiet)
+    Text(value, style = Digits, fontSize = 32.sp)
 }
 
 @Composable
 private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (o in options) FilterChip(o == chosen, { choose(o) }, { Text(name(o), fontSize = 16.sp) }, Modifier.heightIn(min = 48.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (o in options) FilterChip(o == chosen, { choose(o) }, { Text(name(o), fontSize = 24.sp) }, Modifier.heightIn(min = 64.dp))
     }
 
 @Composable
 private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.settings), vm) {
     val s by vm.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.units), color = Quiet)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Language()
+        Text(stringResource(R.string.units), color = Quiet, fontSize = 24.sp)
         Choice(Units.entries, s.units, { stringResource(if (it == Units.MILES) R.string.units_mi else R.string.units_km) }) { vm.save(s.copy(units = it)) }
-        Text(stringResource(R.string.average_speed), color = Quiet)
+        Text(stringResource(R.string.average_speed), color = Quiet, fontSize = 24.sp)
         Choice(Average.entries, s.average, { stringResource(if (it == Average.MOVING) R.string.average_without_stops else R.string.average_with_stops) }) {
             vm.save(s.copy(average = it))
         }
-        Text(stringResource(R.string.night), color = Quiet)
+        Text(stringResource(R.string.night), color = Quiet, fontSize = 24.sp)
         Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 17.sp)
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 24.sp)
             Switch(s.keepScreenOn, { vm.save(s.copy(keepScreenOn = it)) })
         }
-        Button({ vm.open(Screen.SetupList) }) { Text(stringResource(R.string.setup), fontSize = 17.sp) }
+        Row(Modifier.padding(vertical = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun Language() {
+    val manager = LocalContext.current.getSystemService(LocaleManager::class.java)
+    val now = LocalConfiguration.current.locales[0].language
+    Text(stringResource(R.string.language), color = Quiet, fontSize = 24.sp)
+    Choice(listOf("en", "zh"), if (now == "zh") now else "en", { if (it == "zh") "中文" else "English" }) {
+        manager.applicationLocales = LocaleList.forLanguageTags(it)
     }
 }
 
@@ -225,7 +247,7 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
     fun ask(vararg p: String) { asked = p[0]; launcher.launch(arrayOf(*p)) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.setup_intro), Modifier.widthIn(max = 640.dp), fontSize = 17.sp)
+        Text(stringResource(R.string.setup_intro), Modifier.widthIn(max = 640.dp), fontSize = 24.sp)
         Item(R.string.setup_location, R.string.setup_location_why, setup.location) { ask(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION) }
         Item(R.string.setup_notifications, R.string.setup_notifications_why, setup.notifications) {
             if (Build.VERSION.SDK_INT >= 33) ask(POST_NOTIFICATIONS) else context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -236,10 +258,10 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
             context.openSettings(Phone.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
         }
         HorizontalDivider()
-        Text(stringResource(R.string.setup_flyme), fontSize = 19.sp)
-        Text(stringResource(R.string.setup_flyme_steps), Modifier.widthIn(max = 640.dp), fontSize = 17.sp, color = Quiet)
+        Text(stringResource(R.string.setup_flyme), fontSize = 24.sp)
+        Text(stringResource(R.string.setup_flyme_steps), Modifier.widthIn(max = 640.dp), fontSize = 24.sp, color = Quiet)
         Button({ context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS) }, Modifier.padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.open_app_settings), fontSize = 17.sp)
+            Text(stringResource(R.string.open_app_settings), fontSize = 24.sp)
         }
     }
 }
@@ -248,9 +270,9 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
 private fun Item(name: Int, why: Int, done: Boolean, enabled: Boolean = true, fix: () -> Unit) =
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(name), fontSize = 19.sp)
-            Text(stringResource(why), color = Quiet)
+            Text(stringResource(name), fontSize = 24.sp)
+            Text(stringResource(why), color = Quiet, fontSize = 24.sp)
         }
-        if (done) Text(stringResource(R.string.done), color = MaterialTheme.colorScheme.primary, fontSize = 17.sp)
-        else Button(fix, enabled = enabled) { Text(stringResource(R.string.allow), fontSize = 17.sp) }
+        if (done) Text(stringResource(R.string.done), color = MaterialTheme.colorScheme.primary, fontSize = 24.sp)
+        else Button(fix, enabled = enabled) { Text(stringResource(R.string.allow), fontSize = 24.sp) }
     }
