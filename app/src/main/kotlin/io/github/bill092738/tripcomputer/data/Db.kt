@@ -1,5 +1,6 @@
 package io.github.bill092738.tripcomputer.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -12,6 +13,7 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 const val DEFAULT_VEHICLE = 1L
@@ -108,6 +110,60 @@ data class MaintenanceItem(
     val lastDoneDate: Long?,
 )
 
+/**
+ * One of the two memories of the trip computer. It adds up trips, and can be cleared at any time
+ * without touching them.
+ */
+@Entity
+data class Memory(
+    @PrimaryKey val id: Int,
+    val distanceMi: Double = 0.0,
+    /** Without pauses and without the time between trips. */
+    val durationMs: Long = 0,
+    val movingMs: Long = 0,
+    val maxSpeedMph: Double = 0.0,
+    /** When something was last added, epoch milliseconds. */
+    val updatedAt: Long = 0,
+    /** The trip added last, and how much of it is in here or was cleared. */
+    val tripId: Long? = null,
+    val countedMi: Double = 0.0,
+    val countedMs: Long = 0,
+    val countedMovingMs: Long = 0,
+) {
+    /** With what [trip] has gained since it was last added. */
+    fun plus(trip: Trip, now: Long, topMph: Double = 0.0): Memory {
+        val same = trip.id == tripId
+        val duration = trip.durationMs(now)
+        return copy(
+            distanceMi = distanceMi + (trip.distanceMi - if (same) countedMi else 0.0).coerceAtLeast(0.0),
+            durationMs = durationMs + (duration - if (same) countedMs else 0).coerceAtLeast(0),
+            movingMs = movingMs + (trip.movingMs - if (same) countedMovingMs else 0).coerceAtLeast(0),
+            maxSpeedMph = maxOf(maxSpeedMph, topMph),
+            updatedAt = now,
+            tripId = trip.id,
+            countedMi = trip.distanceMi,
+            countedMs = duration,
+            countedMovingMs = trip.movingMs,
+        )
+    }
+
+    /** Empty, and from here on only adding what [trip] gains after [now]. */
+    fun cleared(trip: Trip?, now: Long): Memory {
+        val empty = Memory(id, updatedAt = now)
+        return if (trip == null) empty else empty.copy(
+            tripId = trip.id, countedMi = trip.distanceMi, countedMs = trip.durationMs(now), countedMovingMs = trip.movingMs,
+        )
+    }
+
+    companion object {
+        /** The journey: clears itself after a break of more than [BREAK_MS]. */
+        const val JOURNEY = 1
+        /** Only cleared by hand. */
+        const val TOTAL = 2
+        const val BREAK_MS = 2 * 3_600_000L
+    }
+}
+
 @Dao
 interface TripDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -118,10 +174,27 @@ interface TripDao {
     @Update suspend fun update(trip: Trip)
 
     @Transaction
-    suspend fun record(point: TrackPoint, trip: Trip) {
+    suspend fun record(point: TrackPoint, trip: Trip, now: Long, topMph: Double) {
         insert(point)
-        update(trip)
+        change(trip, now, topMph)
     }
+
+    /** Writes [trip] and adds what it gained to the memories. */
+    @Transaction
+    suspend fun change(trip: Trip, now: Long, topMph: Double = 0.0) {
+        update(trip)
+        for (m in listOf(memory(Memory.JOURNEY), memory(Memory.TOTAL))) save(m.plus(trip, now, topMph))
+    }
+
+    suspend fun memory(id: Int): Memory = findMemory(id) ?: Memory(id)
+
+    @Query("SELECT * FROM Memory WHERE id = :id")
+    suspend fun findMemory(id: Int): Memory?
+
+    @Query("SELECT * FROM Memory")
+    fun memories(): Flow<List<Memory>>
+
+    @Upsert suspend fun save(memory: Memory)
 
     @Query("SELECT * FROM Trip WHERE endTime IS NULL ORDER BY id DESC LIMIT 1")
     suspend fun active(): Trip?
@@ -143,8 +216,9 @@ interface TripDao {
 }
 
 @Database(
-    version = 1,
-    entities = [Vehicle::class, Trip::class, TrackPoint::class, FuelRecord::class, MaintenanceItem::class],
+    version = 2,
+    autoMigrations = [AutoMigration(1, 2)],
+    entities = [Vehicle::class, Trip::class, TrackPoint::class, FuelRecord::class, MaintenanceItem::class, Memory::class],
 )
 abstract class Db : RoomDatabase() {
     abstract fun trips(): TripDao

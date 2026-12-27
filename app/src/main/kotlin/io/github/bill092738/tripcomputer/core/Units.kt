@@ -16,6 +16,12 @@ enum class Units(val perMile: Double) {
     fun speed(mph: Double) = mph * perMile
 }
 
+/** 0:42 or 103:05 */
+fun hoursMinutes(ms: Long): String {
+    val m = ms.coerceAtLeast(0) / 60_000
+    return "${m / 60}:${(m % 60).toString().padStart(2, '0')}"
+}
+
 /** 1:05 or 12:03:09 */
 fun clock(ms: Long): String {
     val s = ms.coerceAtLeast(0) / 1000

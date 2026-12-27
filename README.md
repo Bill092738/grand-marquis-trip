@@ -7,6 +7,10 @@ Built for a 2001 Mercury Grand Marquis; meant for any old car later.
 给没有行车电脑的老车用的安卓应用：用手机 GPS 显示速度、里程、时间和平均速度，并在后台记录行程。
 不接 OBD，没有账号，没有服务器。目前为一辆 2001 年 Mercury Grand Marquis 自用，将来可用于其他老车。
 
+The screen works like the small black-and-white display between the gauges of a Volkswagen: one value
+at a time, ▲▼ to change it, OK to switch between this journey (1) and the total (2), OK held for two
+seconds to clear. 界面仿大众仪表中间的黑白液晶屏：▲▼ 换项目，OK 切换本次（1）和累计（2），按住 2 秒清零。
+
 **Status / 进度**: speed display, trip recording and history work. Fuel, range, track view, export and
 maintenance come next. 速度显示、行程记录、历史列表已完成；油耗续航、轨迹、导出、保养提醒待做。
 The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).

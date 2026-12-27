@@ -42,6 +42,17 @@
 - 状态行：GPS 精度（米）、定位状态、记录状态（记录中/暂停/未开始）。
 - 大按钮：开始/结束行程（自动模式下可隐藏）。夜间自动暗色（跟随系统或按时间），亮度不刺眼。
 
+- 回写（2026-12-27，作者要求）：界面和操作逻辑参考大众捷达、帕萨特两个机械表之间的黑白液晶屏，取代上面「一屏显示全部数字」的布局。
+  - 一次只显示一项，顺序：行驶时间、里程、平均速度、最高速度、数字车速。▲▼（或在屏上上下滑）切换，记住上次停在哪一项。油耗、续航在第 3 步加进里程之前。车速以外的项目，底栏右侧仍显示当前车速。
+  - 两个记忆：1「本次」，中断超过 2 小时后再开就从零开始；2「累计」，只能手动清零。点 OK 切换，按住 OK 2 秒清零当前记忆。清零、删除行程互不影响。
+  - 平均速度在开出约 100 米（0.06 英里）之前显示 `---`；没有 GPS 时车速也显示 `---`。
+  - 菜单：行车数据、行程、车辆状态、设置。▲▼ 选，OK 进入，也可直接点；10 秒不操作自动关闭。「设置」只有停车时能进。
+  - 默认始终黑底白字；设置里改成跟随系统后，白天是灰底黑字。点阵效果需要 Android 13 以上，更低版本只有黑白，没有点阵。
+  - 单位默认美式：mph、英里，GPS 精度用英尺。
+  - 大众没有「开始行程」，它跟点火走。这里先保留按钮，等第 5 步的蓝牙自动记录。
+  - 依据：大众的说明书没能打开，2 小时、按住 2 秒、100 米显示横线、行驶中不能进设置，出自同集团 Seat Altea XL 说明书第 68–70 页；其余（OK 切换记忆、菜单 10 秒关闭、版式）是按印象和手机使用做的决定，与实车不同处以作者说的为准。
+  - 没照搬：原车累计到 99 小时 59 分或 9999 英里会自动清零，这里不清。车速警告属于 §8 的超速提醒，先不做。
+
 ### 3.2 行程记录
 - 手动开始/结束；自动模式（v1.1 可后加）：连上指定蓝牙车机自动开始、断开自动结束并保存。用 BluetoothDevice 连接广播实现，需要 BLUETOOTH_CONNECT 权限。
 - 记录轨迹点：每 1 秒或移动 5 米记一点（lat/lon/速度/航向/精度/时间戳），存 Room。
@@ -84,6 +95,7 @@
 - `Vehicle(id, name, tankCapacityGal, odometerOffset)`——v1 只建一辆大侯爵，表结构预留多车。
 - `Trip(id, vehicleId, startTime, endTime, distanceMi, maxSpeedMph, avgSpeedMph, note, purpose, startLat/Lon, endLat/Lon)`
 - 回写：`Trip` 另有 `movingMs`（行驶时间）、`pausedMs`、`pausedAt`、`segment`（每次暂停加一，轨迹不跨暂停连线）、`speedDistanceMi`（速度积分，用来校验）。记录中 `endTime` 为空，每个定位点都落盘，进程被杀后 30 分钟内自动接着记。
+- 回写：`Memory(id, distanceMi, durationMs, movingMs, maxSpeedMph, updatedAt, …)`，id 1 是本次，2 是累计。每个定位点和行程同一事务落盘。数据库版本 2，自动迁移。
 - `TrackPoint(id, tripId, segment, timestamp, lat, lon, speedMph, bearing, accuracyM)`——tripId 索引；长行程约 3600 点/小时，存储无压力。
 - `FuelRecord(id, vehicleId, timestamp, gallons, totalCost, odometerMi, isFullTank, stationNote)`
 - `MaintenanceItem(id, vehicleId, name, intervalMi, intervalMonths, lastDoneOdometerMi, lastDoneDate)`

@@ -49,8 +49,8 @@ class TripMeter(
 
     sealed interface Step {
         data class Dropped(val why: Drop) : Step
-        /** [speedMps] is 0 when standing. */
-        data class Kept(val speedMps: Double, val addedM: Double) : Step
+        /** [speedMps] is 0 when standing. [steadyMps] is what this fix and the one before agree on. */
+        data class Kept(val speedMps: Double, val addedM: Double, val steadyMps: Double = 0.0) : Step
     }
 
     var distanceM = distanceM; private set
@@ -103,10 +103,11 @@ class TripMeter(
         if (!gap || implied >= STANDING_MPS) movingMs += dt
         speedDistanceM += if (gap) d else (speed + (lastSpeed ?: speed)) / 2 * dt / 1000
         // Two fixes have to agree: a single wrong one would stand as the top speed for good.
-        maxSpeedMps = maxOf(maxSpeedMps, minOf(speed, lastSpeed ?: 0.0))
+        val steady = minOf(speed, lastSpeed ?: 0.0)
+        maxSpeedMps = maxOf(maxSpeedMps, steady)
         anchor = fix
         lastSpeed = speed
-        return Step.Kept(speed, d)
+        return Step.Kept(speed, d, steady)
     }
 
     private fun restart(fix: Fix): Step {

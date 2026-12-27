@@ -8,6 +8,7 @@ import io.github.bill092738.tripcomputer.core.milesToMeters
 import io.github.bill092738.tripcomputer.core.mphToMps
 import io.github.bill092738.tripcomputer.core.mpsToMph
 import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
+import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.TrackPoint
 import io.github.bill092738.tripcomputer.data.Trip
 import io.github.bill092738.tripcomputer.data.TripDao
@@ -52,8 +53,9 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
         } else {
             dao.addVehicle(Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0))
             meter = TripMeter()
-            val trip = Trip(startTime = now())
-            show(trip.copy(id = dao.insert(trip)))
+            val trip = Trip(startTime = now()).let { it.copy(id = dao.insert(it)) }
+            clearJourneyAfterBreak(trip)
+            show(trip)
         }
     }
 
@@ -80,7 +82,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
                 endLon = fix.lon,
             )
             val point = TrackPoint(0, t.id, t.segment, fix.timeMs, fix.lat, fix.lon, fix.speedMps?.let(::mpsToMph), fix.bearing, fix.accuracyM)
-            dao.record(point, t)
+            dao.record(point, t, now(), mpsToMph(step.steadyMps))
             t
         }
         _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip)
@@ -95,6 +97,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
 
     suspend fun resume() = change { trip ->
         val since = trip.pausedAt ?: return@change trip
+        clearJourneyAfterBreak(trip)
         meter = paused ?: TripMeter(
             milesToMeters(trip.distanceMi), trip.movingMs, mphToMps(trip.maxSpeedMph), milesToMeters(trip.speedDistanceMi),
         )
@@ -110,12 +113,22 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
         _live.update { it.copy(trip = null) }
     }
 
+    /** Empties one of the memories. The trips themselves stay. */
+    suspend fun clearMemory(id: Int) = lock.withLock {
+        dao.save(Memory(id).cleared(_live.value.trip ?: dao.active(), now()))
+    }
+
+    private suspend fun clearJourneyAfterBreak(trip: Trip) {
+        val journey = dao.memory(Memory.JOURNEY)
+        if (now() - journey.updatedAt > Memory.BREAK_MS) dao.save(journey.cleared(trip, now()))
+    }
+
     /** The trip's own meter while paused; meanwhile [meter] only serves the speed on the screen. */
     private var paused: TripMeter? = null
 
-    private suspend fun change(block: (Trip) -> Trip) = lock.withLock {
+    private suspend fun change(block: suspend (Trip) -> Trip) = lock.withLock {
         val trip = block(_live.value.trip ?: return@withLock)
-        dao.update(trip)
+        dao.change(trip, now())
         show(trip)
     }
 
@@ -132,7 +145,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = System::cu
     private suspend fun close(trip: Trip, end: Long) {
         val done = trip.copy(endTime = end, pausedAt = null)
         val hours = done.durationMs(end) / 3_600_000.0
-        dao.update(done.copy(avgSpeedMph = if (hours > 0) done.distanceMi / hours else 0.0))
+        dao.change(done.copy(avgSpeedMph = if (hours > 0) done.distanceMi / hours else 0.0), end)
         if (abs(done.distanceMi - done.speedDistanceMi) > maxOf(0.1, done.distanceMi * 0.03)) {
             Log.w("Tracker", "trip ${done.id}: ${done.distanceMi} mi by position, ${done.speedDistanceMi} mi by speed")
         }

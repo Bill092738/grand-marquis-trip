@@ -43,6 +43,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val settings = app.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     /** Null while loading. */
     val trips = app.db.trips().finished().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val memories = app.db.trips().memories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val setup = MutableStateFlow(readSetup())
     val screen = MutableStateFlow<Screen>(if (setup.value.location) Screen.Dashboard else Screen.SetupList)
 
@@ -71,6 +72,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun resume() = send(TripService.RESUME)
     fun stop() = send(TripService.STOP)
 
+    fun clearMemory(id: Int) { viewModelScope.launch { tracker.clearMemory(id) } }
     fun save(s: Settings) { viewModelScope.launch { app.settings.save(s) } }
     fun describe(id: Long, note: String, purpose: Purpose) { viewModelScope.launch { app.db.trips().describe(id, note, purpose) } }
     fun delete(id: Long) { viewModelScope.launch { app.db.trips().delete(id) } }

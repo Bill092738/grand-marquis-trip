@@ -18,8 +18,7 @@
     <string name="max_speed">最高速度</string>
     <string name="gps_waiting">等待 GPS</string>
     <string name="gps_lost">GPS 信号丢失</string>
-    <string name="gps_poor">GPS 精度差 ±%1$d 米</string>
-    <string name="gps_ok">GPS ±%1$d 米</string>
+    <string name="gps_poor">GPS 差 %1$s</string>
     <string name="gps_no_permission">没有定位权限</string>
     <string name="setup_needed">设置未完成</string>
     <string name="history">行程</string>
@@ -62,4 +61,17 @@
     <string name="setup_flyme">Flyme（魅族）还需手动检查</string>
     <string name="setup_flyme_steps">应用读不到这几个开关。请在手机设置的应用管理里找到本应用：\n1. 自启动：允许\n2. 后台运行：允许\n3. 耗电管理：不限制\n不同版本的 Flyme，名称可能略有不同。</string>
     <string name="open_app_settings">打开应用设置</string>
+    <string name="end">结束</string>
+    <string name="speed">车速</string>
+    <string name="driving_time">行驶时间</string>
+    <string name="memory_journey">本次</string>
+    <string name="memory_total">累计</string>
+    <string name="menu">菜单</string>
+    <string name="main_menu">主菜单</string>
+    <string name="menu_display">行车数据</string>
+    <string name="menu_status">车辆状态</string>
+    <string name="when_standing">%1$s（停车后）</string>
+    <string name="previous">上一项</string>
+    <string name="next">下一项</string>
+    <string name="ok_explain">OK。点按切换本次和累计，按住两秒清零。</string>
 </resources>

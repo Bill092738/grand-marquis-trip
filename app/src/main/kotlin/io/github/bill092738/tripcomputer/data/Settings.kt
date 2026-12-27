@@ -3,6 +3,7 @@ package io.github.bill092738.tripcomputer.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.bill092738.tripcomputer.core.Units
@@ -12,11 +13,17 @@ import kotlinx.coroutines.flow.map
 enum class Average { WITH_STOPS, MOVING }
 enum class Night { SYSTEM, ALWAYS }
 
+/** What the display can show, in the order of the rocker. */
+enum class Item(val inMemory: Boolean = true) { TIME, DISTANCE, AVERAGE, TOP, SPEED(inMemory = false) }
+
 data class Settings(
     val units: Units = Units.MILES,
     val average: Average = Average.WITH_STOPS,
-    val night: Night = Night.SYSTEM,
+    val night: Night = Night.ALWAYS,
     val keepScreenOn: Boolean = true,
+    /** What the display showed last. */
+    val item: Item = Item.SPEED,
+    val memory: Int = Memory.JOURNEY,
 )
 
 private val Context.store by preferencesDataStore("settings")
@@ -26,6 +33,8 @@ class SettingsStore(private val context: Context) {
     private val average = stringPreferencesKey("average")
     private val night = stringPreferencesKey("night")
     private val keepScreenOn = booleanPreferencesKey("keepScreenOn")
+    private val item = stringPreferencesKey("item")
+    private val memory = intPreferencesKey("memory")
 
     val settings: Flow<Settings> = context.store.data.map { p ->
         val d = Settings()
@@ -34,6 +43,8 @@ class SettingsStore(private val context: Context) {
             average = Average.entries.find { it.name == p[average] } ?: d.average,
             night = Night.entries.find { it.name == p[night] } ?: d.night,
             keepScreenOn = p[keepScreenOn] ?: d.keepScreenOn,
+            item = Item.entries.find { it.name == p[item] } ?: d.item,
+            memory = p[memory] ?: d.memory,
         )
     }
 
@@ -43,6 +54,8 @@ class SettingsStore(private val context: Context) {
             p[average] = s.average.name
             p[night] = s.night.name
             p[keepScreenOn] = s.keepScreenOn
+            p[item] = s.item.name
+            p[memory] = s.memory
         }
     }
 }

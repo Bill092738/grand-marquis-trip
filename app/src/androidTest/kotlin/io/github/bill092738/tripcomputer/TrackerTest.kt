@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.core.mpsToMph
 import io.github.bill092738.tripcomputer.data.Db
+import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.track.Tracker
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -105,5 +106,73 @@ class TrackerTest {
         assertEquals(end, dao.finished().first().single().endTime)
         t.start()
         assertEquals(0.0, t.live.value.trip!!.distanceMi, 0.0)
+    }
+
+    private suspend fun meters(id: Int) = dao.memory(id).distanceMi * 1609.344
+
+    /** One trip of 1000 m and 51 seconds. */
+    private suspend fun Tracker.trip() { start(); drive(51); finish() }
+
+    @Test fun theJourneyGoesOnAfterAShortBreak() = runTest {
+        val t = tracker()
+        t.trip()
+        now += Memory.BREAK_MS - 60_000
+        t.trip()
+        assertEquals(2000.0, meters(Memory.JOURNEY), 40.0)
+        assertEquals(2000.0, meters(Memory.TOTAL), 40.0)
+        assertEquals(102_000L, dao.memory(Memory.JOURNEY).durationMs)
+        assertEquals(mpsToMph(20.0), dao.memory(Memory.JOURNEY).maxSpeedMph, 0.01)
+    }
+
+    @Test fun theJourneyStartsOverAfterALongBreak() = runTest {
+        val t = tracker()
+        t.trip()
+        now += Memory.BREAK_MS + 1000
+        assertEquals(1000.0, meters(Memory.JOURNEY), 30.0)
+        t.trip()
+        assertEquals(1000.0, meters(Memory.JOURNEY), 30.0)
+        assertEquals(51_000L, dao.memory(Memory.JOURNEY).durationMs)
+        assertEquals(2000.0, meters(Memory.TOTAL), 40.0)
+    }
+
+    @Test fun aLongPauseIsABreakToo() = runTest {
+        val t = tracker()
+        t.start()
+        t.drive(51)
+        t.pause()
+        now += Memory.BREAK_MS + 1000
+        t.resume()
+        t.drive(51)
+        t.finish()
+        assertEquals(1000.0, meters(Memory.JOURNEY), 30.0)
+        assertEquals(51_000L, dao.memory(Memory.JOURNEY).durationMs)
+        assertEquals(2000.0, meters(Memory.TOTAL), 40.0)
+        assertEquals(102_000L, dao.memory(Memory.TOTAL).durationMs)
+    }
+
+    @Test fun clearingAMemoryLeavesTheTripAlone() = runTest {
+        val t = tracker()
+        t.start()
+        t.drive(51)
+        t.clearMemory(Memory.TOTAL)
+        assertEquals(0.0, meters(Memory.TOTAL), 0.0)
+        t.drive(50)
+        t.finish()
+        assertEquals(1000.0, meters(Memory.TOTAL), 1.0)
+        assertEquals(50_000L, dao.memory(Memory.TOTAL).durationMs)
+        assertEquals(2000.0, meters(Memory.JOURNEY), 30.0)
+        assertEquals(2000 / 1609.344, dao.finished().first().single().distanceMi, 0.02)
+    }
+
+    @Test fun memoriesSurviveAKilledProcess() = runTest {
+        tracker().apply { start(); drive(51) }
+        now += 60_000
+        north += 1200
+        tracker().apply { start(); drive(50); finish() }
+        val trip = dao.finished().first().single()
+        val m = dao.memory(Memory.JOURNEY)
+        assertEquals(trip.distanceMi, m.distanceMi, 1e-6)
+        assertEquals(trip.durationMs(now), m.durationMs)
+        assertEquals(trip.movingMs, m.movingMs)
     }
 }
