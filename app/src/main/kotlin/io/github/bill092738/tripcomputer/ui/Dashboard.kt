@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -69,6 +71,7 @@ import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
+import io.github.bill092738.tripcomputer.core.centreShift
 import io.github.bill092738.tripcomputer.core.hoursMinutes
 import io.github.bill092738.tripcomputer.core.showOnMap
 import io.github.bill092738.tripcomputer.core.walkTo
@@ -78,6 +81,7 @@ import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.Range
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.track.Live
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
@@ -123,14 +127,15 @@ private enum class Entry(val label: Int, val moving: Boolean = true) {
     STATUS(R.string.menu_status), SETTINGS(R.string.settings, moving = false),
 }
 
-/** The time, every second. */
+/** The time, every second, together with the clock on the wall: everything on the display changes at once. */
 @Composable
 fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(Clock.now()) }
     LaunchedEffect(Unit) {
         while (true) {
             now = Clock.now()
-            delay(1000 - now % 1000)
+            // A little late rather than early, or a second would be shown twice.
+            delay(1005 - System.currentTimeMillis() % 1000)
         }
     }
     return now
@@ -304,7 +309,7 @@ private const val DIGIT_DOTS = 8
 private const val POINT_DOTS = 3
 
 /** The width of a number in dots. */
-private fun dotsOf(number: String) = number.sumOf { if (it == '.' || it == ':') POINT_DOTS else DIGIT_DOTS }
+private fun dotsOf(number: String) = number.sumOf { if (it == '.' || it == ':') POINT_DOTS else if (it == 'M') 10 else DIGIT_DOTS }
 
 /** The largest size, in dots of whole pixels, at which [number] fits into [width] and [height]. */
 @Composable
@@ -348,7 +353,11 @@ private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Bool
         else -> "● ${stringResource(R.string.state_recording)}"
     }
     // What the clock on the wall says, even right after a correction.
-    val time = DateFormat.getTimeFormat(LocalContext.current).format(Date())
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val day = DateFormat.is24HourFormat(context)
+    val clock = remember(locale, day) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, if (day) "Hms" else "hms"), locale) }
+    val time = clock.format(Date())
     if (wide) Row(Modifier.fillMaxWidth().height(60.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         Dots(time, Sizes.NUMBER)
         Column(horizontalAlignment = Alignment.End) {
@@ -356,7 +365,8 @@ private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Bool
             Dots(gps, Sizes.SMALL)
         }
     } else {
-        Dots(time, Sizes.CLOCK, Modifier.fillMaxWidth().wrapContentWidth())
+        // With AM or PM and two digits for the hour it may not fit at full size.
+        BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) { Dots(time, min(Sizes.CLOCK, fit(time, maxWidth, Sizes.CLOCK * 1.2f))) }
         Row(Modifier.fillMaxWidth().height(38.dp), Arrangement.SpaceBetween) {
             Dots(state, Sizes.SMALL, Modifier.paddingFromBaseline(top = 28.dp))
             Dots(gps, Sizes.SMALL, Modifier.paddingFromBaseline(top = 28.dp))
@@ -403,24 +413,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
                 Box(Modifier.background(Ink).padding(horizontal = 10.dp)) { Dots(memory.id.toString(), Sizes.LABEL, color = Paper) }
             }
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            // As if there were always three digits, so that the size does not jump with each of them.
-            val widest = if (dotsOf(value) < 3 * DIGIT_DOTS) "000" else value
-            if (wide) {
-                val room = maxWidth - Sizes.NUMBER * (0.7f * unit.length) - 12.dp
-                val size = fit(widest, room, maxHeight)
-                Row {
-                    Dots(value, size, Modifier.alignByBaseline())
-                    Dots(unit, Sizes.NUMBER, Modifier.alignByBaseline().padding(start = 12.dp))
-                }
-            } else {
-                val size = fit(widest, maxWidth, maxHeight - Sizes.NUMBER * 1.3f)
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Dots(value, size)
-                    Dots(unit, Sizes.NUMBER)
-                }
-            }
-        }
+        BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
         val why = when {
             settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
             settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)
@@ -429,6 +422,39 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
             else -> null
         }
         if (why != null) Dots(why, Sizes.SMALL, Modifier.padding(bottom = 8.dp))
+    }
+}
+
+/** A number that looks centred, whatever its digits. */
+@Composable
+private fun Centred(number: String, size: Dp, modifier: Modifier = Modifier) = Dots(number, size, modifier.offset(x = size / 12 * centreShift(number)))
+
+/** [value] as large as it fits and in the middle, with its [unit] below, or beside it if the display is [wide]. */
+@Composable
+internal fun BigNumber(value: String, unit: String, wide: Boolean, modifier: Modifier = Modifier) = BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+    // As if there were always three digits, so that the size does not jump with each of them.
+    val widest = if (dotsOf(value) < 3 * DIGIT_DOTS) "000" else value
+    if (!wide) {
+        val size = fit(widest, maxWidth, maxHeight - Sizes.NUMBER * 1.3f)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Centred(value, size)
+            Dots(unit, Sizes.NUMBER)
+        }
+        return@BoxWithConstraints
+    }
+    // The number is in the middle, not the number and its unit together, so there has to be as much room on its left.
+    val beside = if (unit.length > 3) Sizes.SMALL else Sizes.NUMBER
+    val gap = 12.dp
+    val size = fit(widest, maxWidth - (beside / 12 * unit.sumOf { if (it == 'm') 11 else DIGIT_DOTS } + gap) * 2, maxHeight)
+    Layout({ Centred(value, size); Dots(unit, beside) }) { (number, word), room ->
+        val loose = room.copy(minWidth = 0, minHeight = 0)
+        val n = number.measure(loose)
+        val w = word.measure(loose)
+        layout(room.maxWidth, n.height) {
+            val x = (room.maxWidth - n.width) / 2
+            n.place(x, 0)
+            w.place(x + n.width + gap.roundToPx(), n[FirstBaseline] - w[FirstBaseline])
+        }
     }
 }
 
@@ -471,11 +497,11 @@ private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range:
         // All of one size, by the longest.
         val size = min(Sizes.NUMBER, fit(shown.map { it.second }.maxBy(::dotsOf), third - 6.dp, Sizes.NUMBER))
         Row(Modifier.fillMaxWidth()) {
-            shown.forEachIndexed { i, (label, value) ->
-                Column(Modifier.width(third), horizontalAlignment = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End)[i]) {
+            for ((label, value) in shown) {
+                Column(Modifier.width(third), horizontalAlignment = Alignment.CenterHorizontally) {
                     // By the baseline, as Chinese stands higher than Latin and would push the number down.
                     Dots(label, Sizes.SMALL, Modifier.paddingFromBaseline(top = 28.dp))
-                    Dots(value, size, Modifier.paddingFromBaseline(top = 42.dp))
+                    Centred(value, size, Modifier.paddingFromBaseline(top = 42.dp))
                 }
             }
         }

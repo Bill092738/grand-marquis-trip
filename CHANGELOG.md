@@ -58,6 +58,13 @@ There are no releases to download yet. The versions below are builds from source
   smaller type with more room between the lines, and the settings are grouped.
   The whole line of a switch can be pressed. The display itself, fuel and trips
   keep their large type.
+- The clock shows seconds, and everything on the display changes together with it.
+- The three small values stand in the middle of their thirds.
+
+### Fixed
+
+- Numbers stood left of the middle: a little everywhere, and clearly with the
+  phone on its side, where the unit pushed them over.
 
 ## [0.2.6] - 2026-12-28
 
