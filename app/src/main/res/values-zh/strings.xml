@@ -227,6 +227,9 @@
     <string name="sprint_best">最好成绩</string>
     <string name="sprint_clear">清除最好成绩</string>
     <string name="sprint_note">仅供娱乐。GPS 每秒只报一次速度，误差可能有半秒以上。只在封闭道路上玩，不要在车流里试。</string>
+    <string name="stations">油价比较</string>
+    <string name="stations_about">各加油站最近一次的单价，只看 90 天内。</string>
+    <string name="stations_none">加油时填上加油站备注和总价，这里就会列出单价。</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

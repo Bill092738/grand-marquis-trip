@@ -78,6 +78,7 @@ sealed interface Screen {
     data class FuelEntry(val id: Long) : Screen
     data object SetupList : Screen
     data object Months : Screen
+    data object Stations : Screen
     data object Backup : Screen
     data object Auto : Screen
     data object Fun : Screen
@@ -125,7 +126,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         screen.value = when (screen.value) {
             is Screen.Detail -> Screen.History
-            is Screen.FuelEntry, Screen.Months -> Screen.Fuel
+            is Screen.FuelEntry, Screen.Months, Screen.Stations -> Screen.Fuel
             Screen.Backup, Screen.Fun, Screen.Auto -> Screen.Settings
             is Screen.UpkeepEntry -> Screen.Upkeep
             Screen.Receipt, Screen.Sprint -> Screen.Fun

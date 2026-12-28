@@ -50,6 +50,8 @@ There are no releases to download yet. The versions below are builds from source
   tunnels, without jumping at every street lamp. Can be left to the phone.
 - **0–60 timer** under Entertainment, 0–100 in kilometers. It starts by itself and
   keeps the best time. For fun only: GPS is too slow to measure it.
+- **Station prices**: the stations of the last 90 days by what they charged last,
+  the cheapest first.
 
 ## [0.2.6] - 2026-12-28
 

@@ -103,6 +103,7 @@ If a number looks wrong, the app asks first; you can still save it. Tap a fill-u
 - **Economy**: the miles between two full tanks, divided by the fuel put in since the first. The first full tank is only the starting point, so its gallons do not count. A partial fill-up counts towards the next full one.
 - **Range**: (size of the tank + partial fill-ups since − miles driven ÷ average economy) × average economy, rounded down to a multiple of 5. Until there is an average, the EPA's combined 18 mpg is used, and the display says so.
 - **Fuel cost** per mile: only counts tanks where every price is known.
+- **Station prices**: the stations you noted, by their last price in the past 90 days, the cheapest first, with how much more the others charge. Write a station the same way each time; capitals and spaces do not matter.
 - **Monthly**: spending by month, with the number of fill-ups that have no price.
 
 > **The range is an estimate and does not replace the fuel gauge.** What is left is worked out from the miles driven; there is no sensor. Go by the gauge, and do not run the tank down to the range shown.
