@@ -82,6 +82,9 @@ data class Trip(
     val segment: Int = 0,
     /** Distance from adding up speed, to check [distanceMi] against. */
     val speedDistanceMi: Double = 0.0,
+    /** Null if no height was known, as in trips from before it was kept. */
+    val climbM: Double? = null,
+    val descentM: Double? = null,
 ) {
     /** Without pauses. */
     fun durationMs(now: Long): Long =
@@ -102,6 +105,8 @@ data class TrackPoint(
     val speedMph: Double?,
     val bearing: Float?,
     val accuracyM: Float,
+    /** Above the sea, smoothed. Null where it was not known well enough. */
+    override val altitudeM: Double? = null,
 ) : Place
 
 @Entity(
@@ -153,11 +158,17 @@ data class Memory(
     val countedMi: Double = 0.0,
     val countedMs: Long = 0,
     val countedMovingMs: Long = 0,
+    @ColumnInfo(defaultValue = "0") val climbM: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val descentM: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val countedClimbM: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val countedDescentM: Double = 0.0,
 ) {
     /** With what [trip] has gained since it was last added. */
     fun plus(trip: Trip, now: Long, topMph: Double = 0.0): Memory {
         val same = trip.id == tripId
         val duration = trip.durationMs(now)
+        val climb = trip.climbM ?: 0.0
+        val descent = trip.descentM ?: 0.0
         return copy(
             // A trip can also lose its last bit, when it turns out to have been over earlier.
             distanceMi = (distanceMi + trip.distanceMi - if (same) countedMi else 0.0).coerceAtLeast(0.0),
@@ -169,6 +180,10 @@ data class Memory(
             countedMi = trip.distanceMi,
             countedMs = duration,
             countedMovingMs = trip.movingMs,
+            climbM = (climbM + climb - if (same) countedClimbM else 0.0).coerceAtLeast(0.0),
+            descentM = (descentM + descent - if (same) countedDescentM else 0.0).coerceAtLeast(0.0),
+            countedClimbM = climb,
+            countedDescentM = descent,
         )
     }
 
@@ -177,6 +192,7 @@ data class Memory(
         val empty = Memory(id, updatedAt = now)
         return if (trip == null) empty else empty.copy(
             tripId = trip.id, countedMi = trip.distanceMi, countedMs = trip.durationMs(now), countedMovingMs = trip.movingMs,
+            countedClimbM = trip.climbM ?: 0.0, countedDescentM = trip.descentM ?: 0.0,
         )
     }
 
@@ -229,6 +245,10 @@ interface TripDao {
 
     @Query("SELECT * FROM TrackPoint WHERE tripId = :tripId ORDER BY id")
     suspend fun points(tripId: Long): List<TrackPoint>
+
+    /** Heights from driving, since the last pause. */
+    @Query("SELECT altitudeM FROM TrackPoint WHERE tripId = :tripId AND segment = :segment AND altitudeM IS NOT NULL AND (speedMph IS NULL OR speedMph >= 1) ORDER BY id")
+    suspend fun heights(tripId: Long, segment: Int): List<Double>
 
     @Query("DELETE FROM TrackPoint WHERE tripId = :tripId AND timestamp > :after")
     suspend fun deletePointsAfter(tripId: Long, after: Long)
@@ -330,8 +350,8 @@ interface UpkeepDao {
 }
 
 @Database(
-    version = 3,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
+    version = 4,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4)],
     entities = [Vehicle::class, Trip::class, TrackPoint::class, FuelRecord::class, MaintenanceItem::class, Memory::class],
 )
 abstract class Db : RoomDatabase() {

@@ -245,6 +245,45 @@ class TrackerTest {
         assertEquals(4000.0, meters(Memory.JOURNEY), 30.0)
     }
 
+    /** Up at 1 m/s from 200 m. */
+    private suspend fun Tracker.climb(seconds: Int, by: Double = 1.0) = repeat(seconds) {
+        now += 1000
+        north += 20.0
+        height += by
+        onFix(Fix(now, 40 + north / 111_035.0, -83.0, 4f, 20.0, altitudeM = height, altitudeAccuracyM = 3f))
+    }
+    private var height = 200.0
+
+    @Test fun climbAndDescentSurviveAKilledProcessAndAreInTheMemories() = runTest {
+        tracker().apply { start(); climb(100) }
+        now += 5000
+        val t = tracker()
+        t.start()
+        t.climb(100)
+        t.clearMemory(Memory.JOURNEY)
+        t.climb(50, by = 0.0)
+        t.climb(100, by = -1.0)
+        t.climb(50, by = 0.0)
+        // Another hill, driven while paused.
+        t.pause()
+        t.climb(300)
+        t.resume()
+        t.climb(30, by = 0.0)
+        t.finish()
+        val trip = dao.finished().first().single()
+        assertEquals(200.0, trip.climbM!!, 8.0)
+        assertEquals(100.0, trip.descentM!!, 3.0)
+        assertEquals(trip.climbM!!, dao.memory(Memory.TOTAL).climbM, 1e-6)
+        assertEquals(trip.descentM!!, dao.memory(Memory.TOTAL).descentM, 1e-6)
+        assertEquals(5.0, dao.memory(Memory.JOURNEY).climbM, 3.0)
+        assertEquals(500.0, dao.lastPoint(trip.id)!!.altitudeM!!, 120.0)
+        t.start()
+        t.drive(20)
+        t.finish()
+        assertNull(dao.finished().first().first().climbM)
+        assertEquals(trip.climbM!!, dao.memory(Memory.TOTAL).climbM, 1e-6)
+    }
+
     @Test fun fillUps() = runTest {
         val fuel = db.fuel()
         // Before any trip, so there is no vehicle yet.

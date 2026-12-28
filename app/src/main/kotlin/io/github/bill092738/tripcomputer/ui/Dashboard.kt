@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -385,6 +386,9 @@ private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Bool
 }
 
 fun speedText(units: Units, mph: Double?) = mph?.let { units.speed(it).roundToInt().toString() } ?: DASHES
+fun heightUnit(units: Units) = if (units == Units.MILES) "ft" else "m"
+/** Of a climb or a descent, no finer than the altitude itself. */
+fun heightText(units: Units, meters: Double) = "${shownAltitude(meters, units)} ${heightUnit(units)}"
 fun economyText(units: Units, mpg: Double?) = mpg?.let { oneDecimal(units.economy(it)) } ?: DASHES
 
 /** Rounded down to fives: it is an estimate. */
@@ -425,7 +429,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         Item.ALTITUDE -> {
             label = R.string.altitude
             value = altitude?.let { shownAltitude(it.meters, units).toString() } ?: DASHES
-            unit = if (units == Units.MILES) "ft" else "m"
+            unit = heightUnit(units)
         }
         Item.COST -> {
             label = R.string.cost
@@ -442,6 +446,11 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
             }
         }
         BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
+        if (settings.item == Item.ALTITUDE) {
+            val sums = "▲${shownAltitude(memory.climbM, units)}  ▼${heightText(units, memory.descentM)}"
+            val said = "${stringResource(R.string.climb)} ${heightText(units, memory.climbM)}, ${stringResource(R.string.descent)} ${heightText(units, memory.descentM)}"
+            Dots(sums, Sizes.LABEL, Modifier.padding(bottom = 4.dp).clearAndSetSemantics { contentDescription = said })
+        }
         val why = when {
             settings.item == Item.ALTITUDE && altitude != null -> stringResource(if (altitude.estimated) R.string.altitude_estimated else R.string.altitude_sea)
             settings.item == Item.COST && perMile == null -> stringResource(R.string.cost_needs)

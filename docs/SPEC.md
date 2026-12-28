@@ -118,6 +118,7 @@
 - `Trip(id, vehicleId, startTime, endTime, distanceMi, maxSpeedMph, avgSpeedMph, note, purpose, startLat/Lon, endLat/Lon)`
 - 回写：`Trip` 另有 `movingMs`（行驶时间）、`pausedMs`、`pausedAt`、`segment`（每次暂停加一，轨迹不跨暂停连线）、`speedDistanceMi`（速度积分，用来校验）。记录中 `endTime` 为空，每个定位点都落盘，进程被杀后 30 分钟内自动接着记。
 - 回写：`Memory(id, distanceMi, durationMs, movingMs, maxSpeedMph, updatedAt, …)`，id 1 是本次，2 是累计。每个定位点和行程同一事务落盘。数据库版本 2，自动迁移。
+- 回写：爬升下降。`TrackPoint.altitudeM`（海拔，已平滑，垂直精度差于 10 m 时为空）、`Trip.climbM/descentM`（没有海拔时为空）、`Memory` 的对应累计。反向变化满 10 m 才算坡结束，停车和暂停时不计。数据库版本 4，自动迁移。
 - `TrackPoint(id, tripId, segment, timestamp, lat, lon, speedMph, bearing, accuracyM)`——tripId 索引；长行程约 3600 点/小时，存储无压力。
 - `FuelRecord(id, vehicleId, timestamp, gallons, totalCost, odometerMi, isFullTank, stationNote)`
 - `MaintenanceItem(id, vehicleId, name, intervalMi, intervalMonths, lastDoneOdometerMi, lastDoneDate)`

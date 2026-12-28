@@ -240,6 +240,8 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
         Fact(R.string.average, speed(trip.avgSpeedMph))
         Fact(R.string.average_moving, speed(if (trip.movingMs > 0) trip.distanceMi / (trip.movingMs / 3_600_000.0) else 0.0))
         Fact(R.string.max_speed, speed(trip.maxSpeedMph))
+        trip.climbM?.let { Fact(R.string.climb, heightText(units, it)) }
+        trip.descentM?.let { Fact(R.string.descent, heightText(units, it)) }
         Choice(Purpose.entries, trip.purpose, { purposeName(it) }) { vm.describe(trip.id, note.trim(), it) }
         OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.dots), label = { Text(stringResource(R.string.note), fontSize = 24.dots) }, shape = RectangleShape)
         if (!track.isNullOrEmpty()) {

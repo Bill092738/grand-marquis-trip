@@ -57,16 +57,18 @@ class TrackTest {
         assertEquals(3, points.length)
         assertEquals("-83.2500000", points.item(0).attributes.getNamedItem("lon").nodeValue)
         assertEquals("1970-01-01T00:00:01.500Z", points.item(1).textContent)
+        val high = StringBuilder().also { writeGpx("", listOf(object : Place by P(1.0, 2.0) { override val altitudeM = 212.34 }), it) }
+        assertTrue(high.contains("\"><ele>212.3</ele><time>"))
     }
 
     @Test fun csvQuotesWhatNeedsIt() {
         val out = StringBuilder()
         val row = TripRow(0, 3_600_000, 50.0, 3_600_000, 1_800_000, 50.0, 70.26, "TASK", "to \"NY\", luggage\nback")
-        writeCsv(listOf(row, row.copy(note = "plain")), Units.MILES, ZoneOffset.UTC, out)
+        writeCsv(listOf(row, row.copy(note = "plain", climbM = 100.0, descentM = 10.0)), Units.MILES, ZoneOffset.UTC, out)
         val text = out.toString()
-        assertTrue(text.startsWith("start,end,distance_mi,duration_min,moving_min,average_mph,top_mph,purpose,note\r\n"))
-        assertTrue(text.contains("1970-01-01T00:00:00,1970-01-01T01:00:00,50.00,60.0,30.0,50.0,70.3,TASK,\"to \"\"NY\"\", luggage\nback\"\r\n"))
-        assertTrue(text.endsWith("TASK,plain\r\n"))
+        assertTrue(text.startsWith("start,end,distance_mi,duration_min,moving_min,average_mph,top_mph,purpose,note,climb_ft,descent_ft\r\n"))
+        assertTrue(text.contains("1970-01-01T00:00:00,1970-01-01T01:00:00,50.00,60.0,30.0,50.0,70.3,TASK,\"to \"\"NY\"\", luggage\nback\",,\r\n"))
+        assertTrue(text.endsWith("TASK,plain,328,33\r\n"))
         val km = StringBuilder().also { writeCsv(listOf(row), Units.KILOMETERS, ZoneOffset.UTC, it) }.toString()
         assertTrue(km.contains("distance_km") && km.contains(",80.47,"))
         assertFalse(km.contains("mph"))

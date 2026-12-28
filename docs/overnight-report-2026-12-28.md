@@ -67,7 +67,7 @@ of the same rotation. The rest was decided here:
 - **Registration is preset to 24 months.** The guide says yearly, but as far as I know New York registers cars for two years. Please check.
 - **The track is not on the receipt** unless switched on, as receipts are passed on and it shows where you drive.
 - **Cost on the receipt is an estimate**, from the overall cost per mile.
-- **Climb and descent were left out**: they need a height with every track point. That is one more column, a small change; see #19.
+- **Climb and descent were left out** of the night. They came the day after, in #21.
 - **Widget**: range and last trip, no maintenance.
 - **Trips and fuel keep the large type**; only pages for a parked car got the smaller one.
 

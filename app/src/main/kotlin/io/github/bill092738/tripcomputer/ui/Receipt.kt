@@ -138,11 +138,13 @@ private fun rows(context: Context, trip: Trip, settings: Settings, fills: List<F
         title = context.getString(R.string.app_name),
         date = "${day(trip.startTime)}  ${DateFormat.getTimeInstance(DateFormat.SHORT).format(start)}",
         car = car,
-        facts = listOf(
+        facts = listOfNotNull(
             R.string.distance to "${oneDecimal(units.distance(trip.distanceMi))} ${distanceUnit(units)}",
             R.string.time to clock(trip.durationMs(0)),
             R.string.average to speed(trip.avgSpeedMph),
             R.string.max_speed to speed(trip.maxSpeedMph),
+            trip.climbM?.let { R.string.climb to heightText(units, it) },
+            trip.descentM?.let { R.string.descent to heightText(units, it) },
             R.string.average_economy to "${economyText(units, averageMpg(fills))} ${economyUnit(units)}",
             R.string.receipt_cost to cost,
         ).map { (name, value) -> context.getString(name) to value },
