@@ -117,7 +117,7 @@
     <string name="tank_less">Smaller tank</string>
     <string name="tank_more">Larger tank</string>
     <string name="backup">Backup, reset</string>
-    <string name="backup_why">All trips, fill-ups and totals in one file. It holds your tracks, so it shows where you live: send it only to yourself.</string>
+    <string name="backup_why">All trips, fill-ups, maintenance and totals in one file. It holds your tracks, so it shows where you live: send it only to yourself.</string>
     <string name="backup_save">Save to a file</string>
     <string name="backup_share">Send…</string>
     <string name="backup_saved">Saved.</string>
@@ -132,7 +132,7 @@
     <string name="reset">Erase everything</string>
     <string name="reset_hold">Hold it for 5 seconds.</string>
     <string name="reset_question">Erase everything?</string>
-    <string name="reset_explain">All trips, fill-ups and totals go. Settings, the size of the tank and the vehicle information stay. The app then starts again. “Undo last change” on this page can bring everything back once.</string>
+    <string name="reset_explain">All trips, fill-ups, maintenance and totals go. Settings, the size of the tank and the vehicle information stay. The app then starts again. “Undo last change” on this page can bring everything back once.</string>
     <string name="reset_do">Erase</string>
     <string name="undo_explain">Goes back to what was in the app before. What is there now is kept for another undo. The app then starts again.</string>
     <string name="export_csv">Export CSV…</string>
@@ -160,8 +160,30 @@
     <string name="car_trim">Trim</string>
     <string name="car_engine">Engine</string>
     <string name="car_once">This receipt only</string>
+    <string name="upkeep">Maintenance</string>
+    <string name="upkeep_due">Service due</string>
+    <string name="upkeep_none">Nothing yet. Add what has to be done again after some miles or months.</string>
+    <string name="upkeep_needs">Miles count from the first fill-up on.</string>
+    <string name="upkeep_add">Add</string>
+    <string name="job_oil">Oil change</string>
+    <string name="job_tires">Tire rotation</string>
+    <string name="job_inspection">Inspection</string>
+    <string name="job_registration">Registration</string>
+    <string name="job_other">Other…</string>
+    <string name="job_name">Name</string>
+    <string name="job_every">Every … %1$s</string>
+    <string name="job_months">Every … months</string>
+    <string name="job_last">Last done</string>
+    <string name="job_done">Done today</string>
+    <string name="job_delete_question">Delete this reminder?</string>
+    <string name="left">%1$s left</string>
+    <string name="overdue">Overdue by %1$s</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
 </resources>

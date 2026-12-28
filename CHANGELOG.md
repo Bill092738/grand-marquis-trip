@@ -24,6 +24,9 @@ There are no releases to download yet. The versions below are builds from source
 - **Trip receipt**: a trip as a slip printed in dots, to send as a picture, with
   the car's year, make, model, trim and engine on it. What is left blank is not
   printed. The track is only printed if you ask for it.
+- **Maintenance**: reminders by miles, months or both, with oil change, tire
+  rotation, inspection and registration to start from. What is due stands on the
+  status line before a trip; there are no notifications.
 
 ## [0.2.6] - 2026-12-28
 

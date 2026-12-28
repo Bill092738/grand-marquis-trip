@@ -1,6 +1,5 @@
 package io.github.bill092738.tripcomputer.ui
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,7 +59,6 @@ import io.github.bill092738.tripcomputer.data.FuelRecord
 import java.text.DateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -206,9 +204,7 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
                 Key(stringResource(if (full) R.string.fuel_full else R.string.fuel_partial), lit = full, height = 60.dp) { full = !full }
                 val context = LocalContext.current
                 Key(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)), stringResource(R.string.date), weight = 1.4f, height = 60.dp) {
-                    val c = Calendar.getInstance().apply { timeInMillis = time }
-                    DatePickerDialog(context, { _, y, m, d -> time = c.apply { set(y, m, d) }.timeInMillis }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH])
-                        .apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                    pickDate(context, time) { time = it }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {

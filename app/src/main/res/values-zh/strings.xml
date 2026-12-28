@@ -114,7 +114,7 @@
     <string name="tank_less">减小油箱容量</string>
     <string name="tank_more">增大油箱容量</string>
     <string name="backup">备份与重置</string>
-    <string name="backup_why">所有行程、加油记录和累计数据都在一个文件里。里面有行车轨迹，看得出你住哪里，只发给自己。</string>
+    <string name="backup_why">所有行程、加油记录、保养提醒和累计数据都在一个文件里。里面有行车轨迹，看得出你住哪里，只发给自己。</string>
     <string name="backup_save">存为文件</string>
     <string name="backup_share">发送…</string>
     <string name="backup_saved">已保存。</string>
@@ -129,7 +129,7 @@
     <string name="reset">清空全部数据</string>
     <string name="reset_hold">请按住 5 秒。</string>
     <string name="reset_question">清空全部数据？</string>
-    <string name="reset_explain">所有行程、加油记录和累计数据都会清空，设置、油箱容量和车辆信息保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
+    <string name="reset_explain">所有行程、加油记录、保养提醒和累计数据都会清空，设置、油箱容量和车辆信息保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
     <string name="reset_do">清空</string>
     <string name="undo_explain">恢复到更改之前的数据，现在的数据留作下一次撤销，然后应用重新启动。</string>
     <string name="export_csv">导出 CSV…</string>
@@ -157,7 +157,28 @@
     <string name="car_trim">配置</string>
     <string name="car_engine">发动机</string>
     <string name="car_once">只用于这张</string>
+    <string name="upkeep">保养</string>
+    <string name="upkeep_due">保养到期</string>
+    <string name="upkeep_none">还没有项目。添加每隔一段里程或时间要做一次的事。</string>
+    <string name="upkeep_needs">记过一次加油后才能按里程计算。</string>
+    <string name="upkeep_add">添加</string>
+    <string name="job_oil">换机油</string>
+    <string name="job_tires">轮胎换位</string>
+    <string name="job_inspection">年检</string>
+    <string name="job_registration">注册续期</string>
+    <string name="job_other">其他…</string>
+    <string name="job_name">名称</string>
+    <string name="job_every">每隔多少 %1$s</string>
+    <string name="job_months">每隔几个月</string>
+    <string name="job_last">上次完成</string>
+    <string name="job_done">今天做完了</string>
+    <string name="job_delete_question">删除这个提醒？</string>
+    <string name="left">还有 %1$s</string>
+    <string name="overdue">已超过 %1$s</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="other">%1$d 天</item>
     </plurals>
 </resources>

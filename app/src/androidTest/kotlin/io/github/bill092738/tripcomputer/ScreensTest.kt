@@ -11,6 +11,7 @@ import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Trip
 import io.github.bill092738.tripcomputer.ui.MainViewModel
+import io.github.bill092738.tripcomputer.ui.Preset
 import io.github.bill092738.tripcomputer.ui.Screen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -37,7 +38,7 @@ class ScreensTest {
                     Thread.sleep(1500)
                     for (screen in listOf(
                         Screen.Dashboard, Screen.History, Screen.Detail(trip), Screen.Fuel, Screen.FuelEntry(0), Screen.FuelEntry(fill),
-                        Screen.Settings, Screen.SetupList, Screen.Months, Screen.Backup, Screen.Fun, Screen.Receipt, Screen.Sprint, Screen.Dashboard,
+                        Screen.Settings, Screen.SetupList, Screen.Months, Screen.Backup, Screen.Fun, Screen.Receipt, Screen.Sprint, Screen.Upkeep, Screen.UpkeepEntry(0, Preset.OIL), Screen.Dashboard,
                     )) {
                         scenario.onActivity { it.viewModels<MainViewModel>().value.open(screen) }
                         Thread.sleep(500)

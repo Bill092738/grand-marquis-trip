@@ -32,8 +32,7 @@ dialogs like an old BIOS. It is meant for any old car in time.
 
 > **Status: early development.** Version 0.2 records trips in the background and
 > works out fuel economy, range and cost. It has recorded its first real drives on
-> a Meizu 21; a drive of more than two hours is still to be tested. Maintenance
-> reminders come next. See the
+> a Meizu 21; a drive of more than two hours is still to be tested. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/SPEC.md#7-开发顺序建议) (Chinese).
 
 ## Contents
@@ -61,7 +60,7 @@ Planned features. Checked ones work today.
 - [x] **Made for the dashboard.** Large text, pure black for OLED screens, and no typing while driving.
 - [x] **English and 简体中文**, miles or kilometers.
 - [x] **Tracks.** See a trip as a line, and export trips as CSV and GPX.
-- [ ] **Maintenance.** Reminders by miles or months.
+- [x] **Maintenance.** Reminders by miles or months.
 - [ ] **Parking spot.** Navigate back to where the car stands.
 - [ ] **Automatic recording.** Start and stop with the car's Bluetooth.
 

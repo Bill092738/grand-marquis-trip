@@ -18,6 +18,7 @@ import androidx.room.Upsert
 import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.Fill
 import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.Job
 import io.github.bill092738.tripcomputer.core.Place
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.metersToMiles
@@ -127,11 +128,11 @@ data class MaintenanceItem(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val vehicleId: Long = DEFAULT_VEHICLE,
     val name: String,
-    val intervalMi: Double?,
-    val intervalMonths: Int?,
-    val lastDoneOdometerMi: Double?,
-    val lastDoneDate: Long?,
-)
+    override val intervalMi: Double?,
+    override val intervalMonths: Int?,
+    override val lastDoneOdometerMi: Double?,
+    override val lastDoneDate: Long?,
+) : Job
 
 /**
  * One of the two memories of the trip computer. It adds up trips, and can be cleared at any time
@@ -301,6 +302,25 @@ interface FuelDao {
     suspend fun pointsBefore(since: Long): List<TrackPoint>
 }
 
+@Dao
+interface UpkeepDao {
+    @Query("SELECT * FROM MaintenanceItem ORDER BY id")
+    fun all(): Flow<List<MaintenanceItem>>
+
+    /** Like a fill-up, it can be noted before there is a vehicle. */
+    @Transaction
+    suspend fun save(item: MaintenanceItem) {
+        addVehicle(DEFAULT_CAR)
+        upsert(item)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addVehicle(vehicle: Vehicle)
+    @Upsert suspend fun upsert(item: MaintenanceItem)
+
+    @Query("DELETE FROM MaintenanceItem WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
 @Database(
     version = 3,
     autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
@@ -309,4 +329,5 @@ interface FuelDao {
 abstract class Db : RoomDatabase() {
     abstract fun trips(): TripDao
     abstract fun fuel(): FuelDao
+    abstract fun upkeep(): UpkeepDao
 }
