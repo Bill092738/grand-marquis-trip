@@ -249,6 +249,7 @@
     <string name="altitude">Altitude</string>
     <string name="altitude_sea">Above sea level</string>
     <string name="altitude_estimated">Above sea level, estimated</string>
+    <string name="cost_needs">After two priced fill-ups</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>

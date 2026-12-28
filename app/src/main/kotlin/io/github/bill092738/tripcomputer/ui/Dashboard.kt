@@ -73,10 +73,13 @@ import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.centreShift
+import io.github.bill092738.tripcomputer.core.costPerMile
+import io.github.bill092738.tripcomputer.core.dollars
 import io.github.bill092738.tripcomputer.core.hoursMinutes
 import io.github.bill092738.tripcomputer.core.pointOf
 import io.github.bill092738.tripcomputer.core.showOnMap
 import io.github.bill092738.tripcomputer.core.shownAltitude
+import io.github.bill092738.tripcomputer.core.tripCost
 import io.github.bill092738.tripcomputer.core.walkTo
 import io.github.bill092738.tripcomputer.core.wholeDegrees
 import io.github.bill092738.tripcomputer.data.Average
@@ -162,6 +165,7 @@ fun Dashboard(vm: MainViewModel) {
     val memories by vm.memories.collectAsStateWithLifecycle()
     val fuel by vm.fuel.collectAsStateWithLifecycle()
     val average = remember(fuel) { averageMpg(fuel.orEmpty()) }
+    val perMile = remember(fuel) { costPerMile(fuel.orEmpty()) }
     val range by vm.range.collectAsStateWithLifecycle()
     val upkeep by vm.upkeep.collectAsStateWithLifecycle()
     val due = upkeep?.any { it.second.state == DueState.DUE } == true
@@ -213,7 +217,7 @@ fun Dashboard(vm: MainViewModel) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (shown != null) Menu(shown, standing, height, ::enter)
-                else Value(settings, memory, speed, average, range, live, wide)
+                else Value(settings, memory, speed, average, range, live, perMile, wide)
             }
             if (shown == null || !wide) {
                 Column {
@@ -392,7 +396,7 @@ private fun averageMph(settings: Settings, memory: Memory): Double? {
 }
 
 @Composable
-private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, live: Live, wide: Boolean) {
+private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, live: Live, perMile: Double?, wide: Boolean) {
     val units = settings.units
     val moving = settings.average == Average.MOVING
     // Like the speed it is no longer true without GPS.
@@ -423,6 +427,11 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
             value = altitude?.let { shownAltitude(it.meters, units).toString() } ?: DASHES
             unit = if (units == Units.MILES) "ft" else "m"
         }
+        Item.COST -> {
+            label = R.string.cost
+            value = tripCost(memory.distanceMi, perMile)?.let(::dollars) ?: DASHES
+            unit = if (perMile == null) "" else "${dollars(perMile / units.distance(1.0))}/${distanceUnit(units)}"
+        }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -435,6 +444,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
         val why = when {
             settings.item == Item.ALTITUDE && altitude != null -> stringResource(if (altitude.estimated) R.string.altitude_estimated else R.string.altitude_sea)
+            settings.item == Item.COST && perMile == null -> stringResource(R.string.cost_needs)
             settings.item == Item.COMPASS && live.heading == null -> stringResource(R.string.compass_needs)
             settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
             settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)

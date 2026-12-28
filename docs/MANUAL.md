@@ -35,7 +35,7 @@ From top to bottom:
 
 The display itself works too: swipe up or down for ▲▼, tap for OK, hold for RESET.
 
-Holding OK only clears when the main value belongs to a memory: driving time, distance, average and top speed.
+Holding OK only clears when the main value belongs to a memory: driving time, distance, average, top speed and fuel cost.
 
 ## 3. Values
 
@@ -52,6 +52,7 @@ In the order of ▼:
 | Speed | Speed now, from GPS |
 | Heading | One of eight points, with the degrees. Known from moving, so standing it keeps the last one |
 | Altitude | Above sea level, to the nearest 10 ft (5 m). Where Android does not know it (before Android 14) the app works it out from the GPS height; the display then says "estimated". That adds an error of about 1 ft, 12 ft at the worst in the lower 48 states, to that of GPS itself |
+| Fuel cost | What the distance cost in fuel, with the cost per mile below. An estimate from past tanks; needs two full fill-ups with their prices |
 
 The app remembers which value was shown last.
 

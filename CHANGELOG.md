@@ -55,6 +55,8 @@ There are no releases to download yet. The versions below are builds from source
   keeps the last one.
 - **Altitude** on the display, above sea level. Android 14 and later know it;
   on older phones it is worked out from the GPS height, and marked as estimated.
+- **Fuel cost** of the journey or the total on the display, from the miles and the
+  cost per mile.
 
 ### Changed
 
