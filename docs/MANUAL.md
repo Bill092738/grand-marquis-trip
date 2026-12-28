@@ -117,7 +117,7 @@ With the car stopped, open Menu → Settings: language, units, average speed wit
 
 **Sounds** are beeps like those of an old car. They follow the volume of music, make music quieter for a moment, and keep low while a navigation app is speaking. Switched off, the app is silent.
 
-Menu → Vehicle status checks location, notifications and running in the background. Tapping “Setup not finished” on the display leads there too.
+Menu → Vehicle status checks location, notifications and running in the background. It also warns when the phone's location is off or power saving is on, and says whether the last trip was recorded without a gap: that is the best sign that every switch is right. For Flyme (Meizu) it shows how the switches the app cannot see should look, with keys that open them. Tapping “Setup not finished” on the display leads there too.
 
 **Speed warnings** go by two limits you set, 70 and 80 mph at first; the app knows nothing about the limit on the road.
 

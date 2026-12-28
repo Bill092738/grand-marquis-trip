@@ -2,21 +2,26 @@ package io.github.bill092738.tripcomputer.ui
 
 import android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.graphics.Bitmap
+import android.location.LocationManager
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
 import io.github.bill092738.tripcomputer.core.CarInfo
+import io.github.bill092738.tripcomputer.core.Gap
 import io.github.bill092738.tripcomputer.core.Milestones
 import io.github.bill092738.tripcomputer.core.TripRow
 import io.github.bill092738.tripcomputer.core.due
+import io.github.bill092738.tripcomputer.core.longestGap
 import io.github.bill092738.tripcomputer.core.writeCsv
 import io.github.bill092738.tripcomputer.core.writeGpx
 import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
@@ -54,6 +59,10 @@ data class Setup(
     val notifications: Boolean = false,
     val background: Boolean = false,
     val battery: Boolean = false,
+    /** The phone's own switch for location, for all apps. */
+    val gps: Boolean = true,
+    /** The phone is saving power, which slows down everything in the background. */
+    val saving: Boolean = false,
 ) {
     val complete get() = location && notifications && background && battery
 }
@@ -148,6 +157,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun describe(id: Long, note: String, purpose: Purpose) { viewModelScope.launch { app.db.trips().describe(id, note, purpose) } }
     fun delete(id: Long) { viewModelScope.launch { app.db.trips().delete(id) } }
 
+    /** The last trip, and the longest time in it without a single position. Null if there is no trip. */
+    suspend fun lastRecording(): Pair<Trip, Gap?>? {
+        val trip = app.db.trips().last().first() ?: return null
+        val points = points(trip.id)
+        return withContext(Dispatchers.Default) { trip to longestGap(points) }
+    }
+
     suspend fun points(tripId: Long): List<TrackPoint> = app.db.trips().points(tripId)
 
     /** The track of [trip] to other apps. */
@@ -204,11 +220,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun readSetup(): Setup {
         fun has(p: String) = ContextCompat.checkSelfPermission(app, p) == PERMISSION_GRANTED
+        val power = app.getSystemService(PowerManager::class.java)
         return Setup(
             location = has(ACCESS_FINE_LOCATION),
             notifications = NotificationManagerCompat.from(app).areNotificationsEnabled(),
             background = has(ACCESS_BACKGROUND_LOCATION),
-            battery = app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName),
+            battery = power.isIgnoringBatteryOptimizations(app.packageName) && !app.getSystemService(ActivityManager::class.java).isBackgroundRestricted,
+            gps = LocationManagerCompat.isLocationEnabled(app.getSystemService(LocationManager::class.java)),
+            saving = power.isPowerSaveMode,
         )
     }
 }

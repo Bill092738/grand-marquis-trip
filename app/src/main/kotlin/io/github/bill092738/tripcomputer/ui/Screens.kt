@@ -18,17 +18,23 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -67,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Beep
+import io.github.bill092738.tripcomputer.core.Gap
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.data.Average
@@ -302,6 +309,45 @@ private fun Context.openSettings(action: String) {
     }
 }
 
+private fun Context.openPhone(intent: Intent) {
+    try { startActivity(intent) } catch (_: ActivityNotFoundException) { startActivity(Intent(Phone.ACTION_SETTINGS)) }
+}
+
+/** The page for this app's use of power, where there is one; Flyme has its switches there. */
+private fun Context.openPower() {
+    try {
+        startActivity(Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", Uri.fromParts("package", packageName, null)))
+    } catch (_: RuntimeException) {
+        // Not there, or not for other apps to open.
+        openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS)
+    }
+}
+
+/** How well recording really went is the best check of all switches together. */
+@Composable
+private fun LastRecording(vm: MainViewModel) {
+    val last by produceState<Pair<Trip, Gap?>?>(null) { value = vm.lastRecording() }
+    val (trip, gap) = last ?: return Text(stringResource(R.string.gap_no_trip), color = Quiet, fontSize = 24.dots)
+    Column {
+        Text(stringResource(R.string.gap_title, day(trip.startTime)), fontSize = 24.dots)
+        if (gap == null) Text(stringResource(R.string.gap_none), color = Quiet, fontSize = 24.dots)
+        else Text(stringResource(R.string.gap_found, clock(gap.ms), time(gap.from)), color = MaterialTheme.colorScheme.error, fontSize = 24.dots)
+    }
+}
+
+/** What Flyme's page should look like in the end. The names stand there in Chinese or English, after the phone's language. */
+@Composable
+private fun FlymeSwitches() = Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().border(LINE, Quiet).padding(LINE)) {
+    Text(stringResource(R.string.flyme_page), Modifier.fillMaxWidth().background(Quiet).padding(horizontal = 12.dp, vertical = 4.dp), color = Paper, fontSize = 24.dots)
+    for (name in listOf(R.string.flyme_manual, R.string.flyme_start, R.string.flyme_background)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Text(stringResource(name), Modifier.weight(1f), fontSize = 24.dots)
+            // Only a picture of a switch.
+            Box(Modifier.size(56.dp, 32.dp).border(LINE, Quiet).padding(6.dp), Alignment.CenterEnd) { Box(Modifier.width(20.dp).fillMaxHeight().background(Quiet)) }
+        }
+    }
+}
+
 @SuppressLint("BatteryLife")
 @Composable
 private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), vm) {
@@ -330,9 +376,16 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
         Item(R.string.setup_battery, R.string.setup_battery_why, setup.battery) {
             context.openSettings(Phone.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
         }
+        // Only there when something is wrong.
+        if (!setup.gps) Item(R.string.setup_gps, R.string.setup_gps_why, false) { context.openPhone(Intent(Phone.ACTION_LOCATION_SOURCE_SETTINGS)) }
+        if (setup.saving) Item(R.string.setup_saving, R.string.setup_saving_why, false) { context.openPhone(Intent(Phone.ACTION_BATTERY_SAVER_SETTINGS)) }
+        HorizontalDivider(thickness = 2.dp)
+        LastRecording(vm)
         HorizontalDivider(thickness = 2.dp)
         Text(stringResource(R.string.setup_flyme), fontSize = 24.dots)
         Text(stringResource(R.string.setup_flyme_steps), Modifier.widthIn(max = 640.dp), fontSize = 24.dots, color = Quiet)
+        FlymeSwitches()
+        Press(stringResource(R.string.open_power_settings)) { context.openPower() }
         Press(stringResource(R.string.open_app_settings), Modifier.padding(bottom = 16.dp)) { context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS) }
     }
 }
