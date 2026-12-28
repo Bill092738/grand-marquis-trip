@@ -16,6 +16,8 @@ sealed interface Row {
     data class Fact(val name: String, val value: String) : Row
     data object Rule : Row
     data object Track : Row
+    /** The small print: the app and where to get it. */
+    data object About : Row
 }
 
 fun receipt(title: String, date: String, car: CarInfo, facts: List<Pair<String, String>>, note: String, track: Boolean, end: String): List<Row> = buildList {
@@ -37,6 +39,8 @@ fun receipt(title: String, date: String, car: CarInfo, facts: List<Pair<String, 
         add(Row.Rule)
     }
     add(Row.Middle(end))
+    add(Row.Rule)
+    add(Row.About)
 }
 
 /** [text] in lines no wider than [width], broken between words where possible. */

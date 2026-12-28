@@ -145,7 +145,7 @@ They work behind other apps too while a trip is being recorded. **Listen** plays
 
 The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.
 
-- **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. **Print the track** is off at first, as it shows where you drove.
+- **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. At the bottom are the name of the app, its address and a QR code of it (the page itself is still to come). The picture that is sent has a border around the paper, black at night and gray by day. **Print the track** is off at first, as it shows where you drove.
 - **0–60 timer** (0–100 in kilometers): open it while standing. The clock starts when the car does and stops at the speed; the best time is kept. For entertainment only: GPS reports one speed a second, so it can be off by half a second or more. Use it on a closed road, not in traffic.
 
 ## 9. Backup and reset

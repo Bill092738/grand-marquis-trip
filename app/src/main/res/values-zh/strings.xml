@@ -145,7 +145,7 @@
     <string name="receipt_track">印上轨迹</string>
     <string name="receipt_send">发送小票…</string>
     <string name="receipt_cost">估算油费</string>
-    <string name="receipt_end">谢谢惠顾，一路平安</string>
+    <string name="receipt_end">感谢使用，一路平安</string>
     <string name="older">更早的行程</string>
     <string name="newer">更新的行程</string>
     <string name="car_info">车辆信息</string>

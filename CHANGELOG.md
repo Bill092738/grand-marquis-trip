@@ -64,6 +64,10 @@ There are no releases to download yet. The versions below are builds from source
 
 ### Changed
 
+- **Trip receipt**: headed "Trip receipt" instead of the name of the app, which now
+  stands in small print at the bottom with its address and a QR code. The picture
+  that is sent has a border around the paper, black at night and gray by day.
+  In Chinese it no longer thanks for a purchase.
 - Settings, vehicle status, maintenance, backup and entertainment are set in
   smaller type with more room between the lines, and the settings are grouped.
   The whole line of a switch can be pressed. The display itself, fuel and trips

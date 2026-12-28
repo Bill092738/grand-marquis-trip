@@ -18,14 +18,14 @@ class ReceiptTest {
 
     @Test fun whatIsBlankIsNotPrinted() {
         val bare = slip()
-        assertEquals(listOf(Row.Title("T"), Row.Middle("D"), Row.Rule, Row.Fact("Distance", "1 mi"), Row.Rule, Row.Middle("E")), bare)
+        assertEquals(listOf(Row.Title("T"), Row.Middle("D"), Row.Rule, Row.Fact("Distance", "1 mi"), Row.Rule, Row.Middle("E"), Row.Rule, Row.About), bare)
         assertEquals(bare, slip(CarInfo(" "), "  "))
         assertFalse(Row.Track in bare)
     }
 
     @Test fun everythingIsPrintedOnce() {
         val full = slip(CarInfo(make = "Mercury"), "Luggage", true)
-        for (row in listOf(Row.Middle("Mercury"), Row.Middle("Luggage"), Row.Track)) assertEquals("$row", 1, full.count { it == row })
+        for (row in listOf(Row.Middle("Mercury"), Row.Middle("Luggage"), Row.Track, Row.About)) assertEquals("$row", 1, full.count { it == row })
         // No two rules in a row.
         assertTrue(full.zipWithNext().none { (a, b) -> a == Row.Rule && b == Row.Rule })
     }
