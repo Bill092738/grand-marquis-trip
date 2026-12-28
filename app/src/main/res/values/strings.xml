@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Trip Computer</string>
+    <string name="app_name" translatable="false">Grand Marquis Trip</string>
     <string name="channel_trip">Trip being recorded</string>
     <string name="notification_mi">%1$.1f mi · %2$d mph</string>
     <string name="notification_km">%1$.1f km · %2$d km/h</string>

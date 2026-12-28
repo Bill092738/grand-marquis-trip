@@ -11,6 +11,13 @@ There are no releases to download yet. The versions below are builds from source
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-28
+
+### Changed
+
+- The app is called Grand Marquis Trip on the phone too, in both languages. It
+  was "Trip Computer" and "行车电脑". It updates in place and keeps its data.
+
 ## [0.2.3] - 2026-12-28
 
 ### Added

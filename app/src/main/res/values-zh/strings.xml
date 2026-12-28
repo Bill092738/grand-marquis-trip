@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">行车电脑</string>
     <string name="channel_trip">正在记录的行程</string>
     <string name="notification_mi">%1$.1f mi · %2$d mph</string>
     <string name="notification_km">%1$.1f km · %2$d km/h</string>
