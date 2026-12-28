@@ -235,6 +235,10 @@ interface TripDao {
     @Query("SELECT * FROM Trip WHERE endTime IS NOT NULL ORDER BY startTime DESC")
     fun finished(): Flow<List<Trip>>
 
+    /** The one finished last. */
+    @Query("SELECT * FROM Trip WHERE endTime IS NOT NULL ORDER BY startTime DESC LIMIT 1")
+    fun last(): Flow<Trip?>
+
     @Query("UPDATE Trip SET note = :note, purpose = :purpose WHERE id = :id")
     suspend fun describe(id: Long, note: String, purpose: Purpose)
 

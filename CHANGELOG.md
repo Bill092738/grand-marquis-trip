@@ -33,6 +33,8 @@ There are no releases to download yet. The versions below are builds from source
 - **Every 20 miles** of a journey a short spoken line: the distance, and in turn
   the time, the average speed or the fuel used. It waits for navigation, speaks
   the app's language, and can be four rising notes instead, or nothing.
+- **Home screen widget** with the range and the last trip, in dots like the
+  display.
 
 ## [0.2.6] - 2026-12-28
 

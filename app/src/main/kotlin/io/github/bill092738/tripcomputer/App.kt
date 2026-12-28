@@ -18,6 +18,7 @@ import io.github.bill092738.tripcomputer.track.MileVoice
 import io.github.bill092738.tripcomputer.track.Tracker
 import io.github.bill092738.tripcomputer.track.TripService
 import io.github.bill092738.tripcomputer.track.locations
+import io.github.bill092738.tripcomputer.widget.TripWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +36,7 @@ class App : Application() {
     val tracker by lazy { Tracker(db.trips()) }
     val settings by lazy { SettingsStore(this) }
     val buzzer by lazy { Buzzer(this) }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val now by lazy { settings.settings.stateIn(scope, SharingStarted.Eagerly, Settings()) }
     val coPilot by lazy { CoPilot(tracker.live, now, buzzer::play) }
     val mileVoice by lazy { MileVoice(this, db, now, buzzer::play) }
@@ -61,12 +62,14 @@ class App : Application() {
         // In its own time: the database is opened here, and must not hold up the start.
         scope.launch { coPilot.run() }
         scope.launch { mileVoice.run() }
+        scope.launch { TripWidget.keepUpToDate(this@App) }
     }
 
     /** The channel's name is shown in the phone's settings, in the language it was made in. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         TripService.createChannel(this)
+        scope.launch { TripWidget.update(this@App) }
     }
 
     /**
