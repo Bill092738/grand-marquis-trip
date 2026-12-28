@@ -2,6 +2,7 @@ package io.github.bill092738.tripcomputer.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -22,6 +23,10 @@ data class Settings(
     val night: Night = Night.ALWAYS,
     val keepScreenOn: Boolean = true,
     val sounds: Boolean = true,
+    val speedWarnings: Boolean = true,
+    /** One reminder above this, and a warning for as long as the car is above the other. */
+    val remindMph: Double = 70.0,
+    val warnMph: Double = 80.0,
     /** What the display showed last. */
     val item: Item = Item.SPEED,
     val memory: Int = Memory.JOURNEY,
@@ -35,6 +40,9 @@ class SettingsStore(private val context: Context) {
     private val night = stringPreferencesKey("night")
     private val keepScreenOn = booleanPreferencesKey("keepScreenOn")
     private val sounds = booleanPreferencesKey("sounds")
+    private val speedWarnings = booleanPreferencesKey("speedWarnings")
+    private val remindMph = doublePreferencesKey("remindMph")
+    private val warnMph = doublePreferencesKey("warnMph")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -46,6 +54,9 @@ class SettingsStore(private val context: Context) {
             night = Night.entries.find { it.name == p[night] } ?: d.night,
             keepScreenOn = p[keepScreenOn] ?: d.keepScreenOn,
             sounds = p[sounds] ?: d.sounds,
+            speedWarnings = p[speedWarnings] ?: d.speedWarnings,
+            remindMph = p[remindMph] ?: d.remindMph,
+            warnMph = p[warnMph] ?: d.warnMph,
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -58,6 +69,9 @@ class SettingsStore(private val context: Context) {
             p[night] = s.night.name
             p[keepScreenOn] = s.keepScreenOn
             p[sounds] = s.sounds
+            p[speedWarnings] = s.speedWarnings
+            p[remindMph] = s.remindMph
+            p[warnMph] = s.warnMph
             p[item] = s.item.name
             p[memory] = s.memory
         }

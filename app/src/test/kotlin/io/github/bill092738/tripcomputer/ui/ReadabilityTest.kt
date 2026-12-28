@@ -25,6 +25,7 @@ class ReadabilityTest {
 
     @Test fun contrastAtNight() = check(Dark)
     @Test fun contrastByDay() = check(Light)
+    @Test fun redStandsOut() = assertTrue(contrast(RedAtNight, Dark.background) >= 4.5 && contrast(RedByDay, Light.background) >= 4.5)
     @Test fun blackIsOff() = assertEquals(Color.Black, Dark.background)
 
     /** Half dots are whole pixels too, and nothing gets smaller than 23 dp on any screen from 1.5 to 4 pixels per dp. */

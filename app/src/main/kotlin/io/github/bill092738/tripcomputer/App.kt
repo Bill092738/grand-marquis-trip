@@ -10,8 +10,10 @@ import android.util.Log
 import androidx.core.content.edit
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.data.Backup
+import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.SettingsStore
 import io.github.bill092738.tripcomputer.sound.Buzzer
+import io.github.bill092738.tripcomputer.track.CoPilot
 import io.github.bill092738.tripcomputer.track.Tracker
 import io.github.bill092738.tripcomputer.track.TripService
 import io.github.bill092738.tripcomputer.track.locations
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** Everything that lives as long as the process, wired by hand. */
@@ -32,6 +35,8 @@ class App : Application() {
     val settings by lazy { SettingsStore(this) }
     val buzzer by lazy { Buzzer(this) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val now by lazy { settings.settings.stateIn(scope, SharingStarted.Eagerly, Settings()) }
+    val coPilot by lazy { CoPilot(tracker.live, now, buzzer::play) }
 
     /**
      * One subscription for the screen and the service together. GPS stays on while one hands over to
@@ -51,6 +56,8 @@ class App : Application() {
         super.onCreate()
         TripService.createChannel(this)
         scope.launch { settings.settings.collect { buzzer.muted = !it.sounds } }
+        // In its own time: the database is opened here, and must not hold up the start.
+        scope.launch { coPilot.run() }
     }
 
     /** The channel's name is shown in the phone's settings, in the language it was made in. */

@@ -117,6 +117,13 @@ With the car stopped, open Menu → Settings: language, units, average speed wit
 
 Menu → Vehicle status checks location, notifications and running in the background. Tapping “Setup not finished” on the display leads there too.
 
+**Speed warnings** go by two limits you set, 70 and 80 mph at first; the app knows nothing about the limit on the road.
+
+- Over the first, one gentle pair of beeps. It comes again only after the car has been more than 3 mph below the limit.
+- Over the second, a harsh buzz every 10 seconds and a red border around the display, until the car is slower.
+
+They work behind other apps too while a trip is being recorded. **Listen** plays both, so you can set the volume before driving. With sounds off, only the red border is left.
+
 The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.
 
 - **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. **Print the track** is off at first, as it shows where you drove.
