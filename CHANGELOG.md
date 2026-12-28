@@ -11,6 +11,13 @@ There are no releases to download yet. The versions below are builds from source
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-28
+
+### Changed
+
+- The home screen shows the short name GM Trip under the icon. Everywhere else it
+  is Grand Marquis Trip.
+
 ## [0.2.4] - 2026-12-28
 
 ### Changed

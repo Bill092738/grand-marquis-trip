@@ -2,7 +2,7 @@
 
 English · [中文](MANUAL.zh.md)
 
-For version 0.2.4. The language of the app can be changed in the settings. The pictures show sample data, taken without a GPS position, so the speed reads `---`.
+For version 0.2.5. The language of the app can be changed in the settings. The pictures show sample data, taken without a GPS position, so the speed reads `---`.
 
 > **Drive safely**: choose what to show before you set off, and only glance at it on the way. Fuel and settings are locked from 5 mph on.
 
