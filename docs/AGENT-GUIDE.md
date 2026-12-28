@@ -10,8 +10,12 @@ boundary — never mid-step — and write the report (§Report).
 ## Ground rules
 
 - Branch per step: `feature/<step-slug>` from main. Never commit
-  to main directly. Never merge your own PR; leave PRs open for
-  the author, stacked in step order if they depend on each other.
+  to main directly. Never merge your own PR. **Open every PR as
+  you finish its step and leave them all open** — the author
+  reviews them together afterwards and gives change requests
+  then. Stack PRs in step order where they depend on each other,
+  and say so in each PR description. Do not wait for review
+  feedback before starting the next step.
 - Every step: code + unit tests for pure logic + changelog entry
   under Unreleased + manual update (EN and ZH) if user-visible.
 - Pure arithmetic stays Android-free and unit-tested, matching the
@@ -50,9 +54,18 @@ boundary — never mid-step — and write the report (§Report).
 | 17 | Automatic recording | feature/auto-record | — | Start/stop with chosen car Bluetooth device; BLUETOOTH_CONNECT permission flow; manual override always wins |
 | 18 | Keep-alive check page | feature/keepalive-check | — | Battery-whitelist/background-location/notification checks with jump buttons; Flyme manual steps illustrated in text (SPEC §3.6/§6) |
 
-Steps 1–8 are the night's core; 9–11 the entertainment block;
-12–18 stretch goals in order. Finishing fewer steps green beats
-more steps half-done.
+**Tonight's priority (author, 2026-12-28): the time-consuming
+steps first.** Quota is plentiful until the 06:00 reset and the
+author is asleep, so spend the night on the big, slow pieces —
+track view + export (12), maintenance (14), entertainment section
++ receipt (9–10), widget (15), keep-alive check (18), automatic
+recording (17) — and let the small display pages (2–4) fill gaps
+or wait for a cheaper session. Dependencies still bind: buzzer
+synth (1) before anything that beeps, entertainment section (9)
+before receipt/0–60 (10–11). A sensible tonight order:
+1 → 12 → 9 → 10 → 14 → 5 → 6 → 15 → 18 → 17 → 13 → 7 → 8 →
+11 → 16 → 2 → 3 → 4. Finishing fewer steps green beats more
+steps half-done.
 
 ## More ideas, not yet specified (pick only after step 18)
 
@@ -67,8 +80,12 @@ more steps half-done.
   tolls, cost page should include them eventually.
 - **Two-car support**: data model already reserves it (SPEC §5);
   the Kia as second vehicle when the author asks.
-- **OBD-II Bluetooth (v2)**: ELM327 for rpm/coolant/voltage/fault
-  codes/instant mpg. Explicitly out of scope tonight.
+- **OBD-II Bluetooth (v2) — parked, device not bought yet**
+  (author, 2026-12-28). ELM327 for rpm/coolant/voltage/fault
+  codes/instant mpg, to be enabled only after the author buys a
+  dongle (auto-sleep model, to avoid draining the battery). Do
+  not build, stub, or design around it tonight; the phone-only
+  scope stands until the hardware exists.
 - **Release pipeline**: tag-triggered GitHub Actions build +
   signed APK on Releases, mirroring MinePractice. Needs the
   author's signing key decision — propose in report, do not build.
