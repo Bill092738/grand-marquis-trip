@@ -184,7 +184,7 @@ fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth(), verticalAlign
 
 @Composable
 private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         for (o in options) Press(name(o), lit = o == chosen, role = Role.RadioButton) { choose(o) }
     }
 

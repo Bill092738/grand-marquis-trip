@@ -2,6 +2,7 @@ package io.github.bill092738.tripcomputer.ui
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,6 +138,9 @@ fun MonthsPage(vm: MainViewModel) = Page(stringResource(R.string.monthly), vm) {
     }
 }
 
+/** From the outside of the keypad's frame to its keys. */
+private val FRAME = 11.dp
+
 private enum class Field(val label: Int, val whole: Int, val decimals: Int) {
     ODOMETER(R.string.odometer, 6, 1), FUEL(R.string.fuel_amount, 3, 3), TOTAL(R.string.fuel_total, 4, 2),
 }
@@ -209,23 +213,25 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
             }
         }
     }
-    val keypad = @Composable { modifier: Modifier ->
+    // One frame around all keys, which are too close together for shadows.
+    val keypad = @Composable { outer: Modifier ->
+        val modifier = outer.border(LINE, Ink).padding(FRAME)
         if (driving) Box(modifier, contentAlignment = Alignment.Center) { Text(stringResource(R.string.fuel_locked), fontSize = 32.dots, lineHeight = 36.sp) }
         else Row(modifier, Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(3f), Arrangement.spacedBy(8.dp)) {
                 for (row in listOf("123", "456", "789", ".0<")) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
                     for (k in row) {
-                        if (k == '<') Key("←", stringResource(R.string.backspace), height = null) { write(field, text(field).dropLast(1)) }
-                        else Key(k.toString(), height = null) { write(field, typed(text(field), k, field.whole, field.decimals)) }
+                        if (k == '<') Key("←", stringResource(R.string.backspace), height = null, raised = false) { write(field, text(field).dropLast(1)) }
+                        else Key(k.toString(), height = null, raised = false) { write(field, typed(text(field), k, field.whole, field.decimals)) }
                     }
                 }
             }
             Column(Modifier.weight(1.25f), Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.weight(1f)) {
-                    Key(stringResource(R.string.next_field), height = null) { field = Field.entries[(field.ordinal + 1) % Field.entries.size] }
+                    Key(stringResource(R.string.next_field), height = null, raised = false) { field = Field.entries[(field.ordinal + 1) % Field.entries.size] }
                 }
                 Row(Modifier.weight(1f)) {
-                    Key(stringResource(R.string.save), lit = true, enabled = ready, height = null) {
+                    Key(stringResource(R.string.save), lit = true, enabled = ready, height = null, raised = false) {
                         val d = doubts(after, at, record.totalCost, car.tankCapacityGal)
                         if (d.isEmpty()) save() else asking = d
                     }
@@ -240,7 +246,7 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
             keypad(Modifier.weight(1f).fillMaxHeight())
         } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
             fields(Modifier.weight(1f).fillMaxWidth())
-            keypad(Modifier.fillMaxWidth().height(Sizes.KEY * 4 + 24.dp))
+            keypad(Modifier.fillMaxWidth().height(Sizes.KEY * 4 + 24.dp + FRAME * 2))
         }
     }
 

@@ -454,12 +454,12 @@ private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range:
 @Composable
 fun RowScope.Key(
     text: String, explain: String? = null, weight: Float = 1f, small: String? = null, lit: Boolean = false,
-    enabled: Boolean = true, height: Dp? = Sizes.KEY, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS, press: () -> Unit,
+    enabled: Boolean = true, height: Dp? = Sizes.KEY, raised: Boolean = true, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS, press: () -> Unit,
 ) = SlowHold(holdMs) {
     val on = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline
     Column(
         Modifier.weight(weight).then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight())
-            .square(lit, enabled)
+            .square(lit, enabled, raised)
             .combinedClickable(enabled, role = Role.Button, onLongClick = hold, onClick = press)
             .semantics { if (explain != null) contentDescription = explain },
         verticalArrangement = Arrangement.Center,
