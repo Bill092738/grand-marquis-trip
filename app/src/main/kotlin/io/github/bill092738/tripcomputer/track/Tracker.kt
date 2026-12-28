@@ -2,6 +2,7 @@ package io.github.bill092738.tripcomputer.track
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import io.github.bill092738.tripcomputer.core.Altitude
 import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.core.TripMeter
@@ -10,6 +11,7 @@ import io.github.bill092738.tripcomputer.core.metersToMiles
 import io.github.bill092738.tripcomputer.core.milesToMeters
 import io.github.bill092738.tripcomputer.core.mphToMps
 import io.github.bill092738.tripcomputer.core.mpsToMph
+import io.github.bill092738.tripcomputer.core.smooth
 import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.TrackPoint
@@ -33,6 +35,7 @@ data class Live(
     val trip: Trip? = null,
     /** Degrees from north, from when the car last moved. */
     val heading: Float? = null,
+    val altitude: Altitude? = null,
 )
 
 /** Turns fixes into a trip in the database. The service drives it; the screen only watches [live]. */
@@ -94,7 +97,9 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
             }
             t
         }
-        _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip, heading(_live.value.heading, fix.bearing, speed))
+        val before = _live.value
+        val altitude = fix.altitudeM?.let { smooth(before.altitude, it, fix.altitudeEstimated, fix.timeMs) }
+        _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip, heading(before.heading, fix.bearing, speed), altitude)
     }
 
     suspend fun pause() = change { trip ->

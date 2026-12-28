@@ -243,6 +243,9 @@
     <string name="southwest">西南</string>
     <string name="west">西</string>
     <string name="northwest">西北</string>
+    <string name="altitude">海拔</string>
+    <string name="altitude_sea">高于海平面</string>
+    <string name="altitude_estimated">高于海平面，估算值</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>
