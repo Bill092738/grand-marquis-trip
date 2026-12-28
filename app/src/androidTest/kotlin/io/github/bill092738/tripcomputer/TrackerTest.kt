@@ -237,7 +237,7 @@ class TrackerTest {
         fuel.delete(last.id)
         assertEquals(1, fuel.all().first().size)
         tracker().trip()
-        assertEquals(1000.0, fuel.milesSince(1000) * 1609.344, 30.0)
-        assertEquals(0.0, fuel.milesSince(now + 1), 0.0)
+        assertEquals(1000.0, fuel.milesSince(1000).first() * 1609.344, 30.0)
+        assertEquals(0.0, fuel.milesSince(now + 1).first(), 0.0)
     }
 }

@@ -59,7 +59,7 @@
     <string name="allow">去开启</string>
     <string name="done">已开启</string>
     <string name="setup_flyme">Flyme（魅族）还需手动检查</string>
-    <string name="setup_flyme_steps">应用读不到这几个开关。请在手机设置的应用管理里找到本应用：\n1. 自启动：允许\n2. 后台运行：允许\n3. 耗电管理：不限制\n不同版本的 Flyme，名称可能略有不同。</string>
+    <string name="setup_flyme_steps">应用读不到这几个开关。点下面的按钮打开应用设置，进入“耗电和后台”：\n1. 选“手动管理”\n2. 打开“允许自启动”\n3. 打开“允许后台运行”\n不同版本的 Flyme，名称可能略有不同。</string>
     <string name="open_app_settings">打开应用设置</string>
     <string name="end">结束</string>
     <string name="speed">车速</string>
@@ -74,7 +74,7 @@
     <string name="next">下一项</string>
     <string name="ok_explain">OK。点按切换本次和累计，按住两秒清零。</string>
     <string name="language">语言</string>
-    <string name="trip_short">行程</string>
+    <string name="trip_short">本次</string>
     <string name="fuel">加油</string>
     <string name="average_economy">累计平均油耗</string>
     <string name="economy_needs">两次加满后显示</string>
@@ -101,4 +101,38 @@
     <string name="fuel_delete_explain">平均油耗会重新计算，无法恢复。</string>
     <string name="backspace">删除最后一位</string>
     <string name="next_field">下一项</string>
+    <string name="average_short">平均</string>
+    <string name="total_short">累计</string>
+    <string name="range_short">续航</string>
+    <string name="range">估算续航</string>
+    <string name="range_needs">加满一次后显示</string>
+    <string name="range_assumed">暂按 %1$s 估算</string>
+    <string name="cost">油费</string>
+    <string name="monthly">月度油费</string>
+    <string name="station">加油站备注</string>
+    <string name="tank">油箱容量</string>
+    <string name="tank_less">减小油箱容量</string>
+    <string name="tank_more">增大油箱容量</string>
+    <string name="backup">备份与重置</string>
+    <string name="backup_why">所有行程、加油记录和累计数据都在一个文件里。里面有行车轨迹，看得出你住哪里，只发给自己。</string>
+    <string name="backup_save">存为文件</string>
+    <string name="backup_share">发送…</string>
+    <string name="backup_saved">已保存。</string>
+    <string name="backup_failed">没有成功，现有数据没有变动。</string>
+    <string name="restore">从备份恢复</string>
+    <string name="restore_undo">撤销上次更改</string>
+    <string name="restore_bad">这个文件不是本应用的备份，或者已损坏，或者来自更新的版本。</string>
+    <string name="restore_recording">请先结束行程。</string>
+    <string name="restore_question">替换全部数据？</string>
+    <string name="restore_explain">备份里有 %1$d 段行程、%2$d 次加油，会替换应用里现有的全部数据，然后应用重新启动。</string>
+    <string name="restore_do">替换</string>
+    <string name="reset">清空全部数据</string>
+    <string name="reset_hold">请按住 5 秒。</string>
+    <string name="reset_question">清空全部数据？</string>
+    <string name="reset_explain">所有行程、加油记录和累计数据都会清空，设置和油箱容量保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
+    <string name="reset_do">清空</string>
+    <string name="undo_explain">恢复到更改之前的数据，现在的数据留作下一次撤销，然后应用重新启动。</string>
+    <plurals name="unpriced">
+        <item quantity="other">%1$d 次没填价格</item>
+    </plurals>
 </resources>

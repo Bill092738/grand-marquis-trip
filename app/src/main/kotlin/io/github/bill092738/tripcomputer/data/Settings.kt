@@ -14,7 +14,7 @@ enum class Average { WITH_STOPS, MOVING }
 enum class Night { SYSTEM, ALWAYS }
 
 /** What the display can show, in the order of the rocker. */
-enum class Item(val inMemory: Boolean = true) { TIME, ECONOMY(inMemory = false), DISTANCE, AVERAGE, TOP, SPEED(inMemory = false) }
+enum class Item(val inMemory: Boolean = true) { TIME, ECONOMY(inMemory = false), RANGE(inMemory = false), DISTANCE, AVERAGE, TOP, SPEED(inMemory = false) }
 
 data class Settings(
     val units: Units = Units.MILES,

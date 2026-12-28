@@ -15,7 +15,14 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import io.github.bill092738.tripcomputer.core.Fill
+import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.TripMeter
+import io.github.bill092738.tripcomputer.core.metersToMiles
+import io.github.bill092738.tripcomputer.core.mphToMps
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 
 const val DEFAULT_VEHICLE = 1L
 
@@ -27,7 +34,7 @@ data class Vehicle(
     val odometerOffset: Double = 0.0,
 )
 
-/** Until there is a page for vehicles. */
+/** 19.0 gallons from 2001 on (docs/SPEC.md 3.3). Can be changed in the settings. */
 val DEFAULT_CAR = Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0)
 
 enum class Purpose { PERSONAL, TASK }
@@ -92,10 +99,10 @@ data class TrackPoint(
 data class FuelRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val vehicleId: Long = DEFAULT_VEHICLE,
-    val timestamp: Long,
+    override val timestamp: Long,
     override val gallons: Double,
     /** 0 if not noted. */
-    val totalCost: Double,
+    override val totalCost: Double,
     override val odometerMi: Double,
     override val isFullTank: Boolean = true,
     val stationNote: String = "",
@@ -238,8 +245,37 @@ interface FuelDao {
     @Query("DELETE FROM FuelRecord WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("SELECT COALESCE(SUM(distanceMi), 0) FROM Trip WHERE startTime >= :since")
-    suspend fun milesSince(since: Long): Double
+    @Query("SELECT * FROM Vehicle WHERE id = :id")
+    fun vehicle(id: Long): Flow<Vehicle?>
+
+    @Transaction
+    suspend fun setTank(gallons: Double) {
+        addVehicle(DEFAULT_CAR)
+        updateTank(DEFAULT_VEHICLE, gallons)
+    }
+
+    @Query("UPDATE Vehicle SET tankCapacityGal = :gallons WHERE id = :id")
+    suspend fun updateTank(id: Long, gallons: Double)
+
+    /** Miles recorded after [since], going up while driving. The car may have been filled up in the middle of a trip. */
+    fun milesSince(since: Long): Flow<Double> = flow {
+        val meter = TripMeter()
+        var segment: Pair<Long, Int>? = null
+        for (p in pointsBefore(since)) {
+            if (segment != p.tripId to p.segment) meter.breakTrack()
+            segment = p.tripId to p.segment
+            meter.add(Fix(p.timestamp, p.lat, p.lon, p.accuracyM, p.speedMph?.let(::mphToMps)))
+        }
+        val before = metersToMiles(meter.distanceM)
+        emitAll(milesEndingAfter(since).map { (it - before).coerceAtLeast(0.0) })
+    }
+
+    @Query("SELECT COALESCE(SUM(distanceMi), 0) FROM Trip WHERE endTime IS NULL OR endTime > :since")
+    fun milesEndingAfter(since: Long): Flow<Double>
+
+    /** Of the trip that was going on at [since], if any. */
+    @Query("SELECT * FROM TrackPoint WHERE timestamp <= :since AND tripId IN (SELECT id FROM Trip WHERE startTime <= :since AND (endTime IS NULL OR endTime > :since)) ORDER BY id")
+    suspend fun pointsBefore(since: Long): List<TrackPoint>
 }
 
 @Database(

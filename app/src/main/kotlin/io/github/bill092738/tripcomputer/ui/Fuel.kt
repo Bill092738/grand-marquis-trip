@@ -21,7 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,8 +36,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,11 +51,14 @@ import io.github.bill092738.tripcomputer.core.Doubt
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.doubts
+import io.github.bill092738.tripcomputer.core.costPerMile
+import io.github.bill092738.tripcomputer.core.months
 import io.github.bill092738.tripcomputer.core.mpgOfEach
 import io.github.bill092738.tripcomputer.core.typed
-import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import java.text.DateFormat
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -64,14 +73,22 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
     val units = vm.settings.collectAsStateWithLifecycle().value.units
     val list = fills ?: return@Page
     val each = remember(list) { mpgOfEach(list) }
-    Text(stringResource(R.string.average_economy), color = Quiet, fontSize = 24.sp)
-    Row {
-        Text(economyText(units, averageMpg(list)), Modifier.alignByBaseline(), style = Digits, fontSize = 72.sp)
-        Text(economyUnit(units), Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 32.sp)
-    }
-    Row(Modifier.padding(vertical = 12.dp)) { Key(stringResource(R.string.fuel_add), lit = true) { vm.open(Screen.FuelEntry(0)) } }
-    if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+    val range by vm.range.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            Text(stringResource(R.string.average_economy), color = Quiet, fontSize = 24.sp)
+            Row {
+                Text(economyText(units, averageMpg(list)), Modifier.alignByBaseline(), style = Digits, fontSize = 72.sp)
+                Text(economyUnit(units), Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 32.sp)
+            }
+            Fact(R.string.range, "${rangeText(units, range)} ${distanceUnit(units)}")
+            Fact(R.string.cost, (costPerMile(list)?.let { "$" + fixed(it / units.distance(1.0), 2) } ?: "---") + " / ${distanceUnit(units)}")
+            Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(Sizes.GAP)) {
+                Key(stringResource(R.string.fuel_add), weight = 1.5f, lit = true) { vm.open(Screen.FuelEntry(0)) }
+                Key(stringResource(R.string.monthly)) { vm.open(Screen.Months) }
+            }
+            if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+        }
         items(list.indices.reversed().toList(), key = { list[it].id }) { i ->
             val fill = list[i]
             Row(
@@ -82,9 +99,37 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
                     Text(day(fill.timestamp), fontSize = 24.sp)
                     val cost = if (fill.totalCost > 0) " · $" + fixed(fill.totalCost, 2) else ""
                     Text("${fixed(units.fuel(fill.gallons), 2)} ${fuelUnit(units)}$cost", color = Quiet, fontSize = 24.sp)
+                    price(units, fill)?.let { Text(it, color = Quiet, fontSize = 24.sp) }
+                    if (fill.stationNote.isNotBlank()) Text(fill.stationNote, color = Quiet, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (fill.isFullTank) Text(economyText(units, each[i]), style = Digits, fontSize = 40.sp)
                 else Text(stringResource(R.string.fuel_partial), color = Quiet, fontSize = 24.sp)
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+private fun price(units: Units, fill: FuelRecord) =
+    if (fill.totalCost > 0 && fill.gallons > 0) "$${fixed(fill.totalCost / units.fuel(fill.gallons), 3)} / ${fuelUnit(units)}" else null
+
+@Composable
+fun MonthsPage(vm: MainViewModel) = Page(stringResource(R.string.monthly), vm) {
+    val fills by vm.fuel.collectAsStateWithLifecycle()
+    val units = vm.settings.collectAsStateWithLifecycle().value.units
+    val list = fills ?: return@Page
+    val months = remember(list) { months(list, ZoneId.systemDefault()) }
+    val locale = LocalConfiguration.current.locales[0]
+    if (months.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(months, key = { it.month.toString() }) { m ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(m.month.format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMM"), locale)), fontSize = 24.sp)
+                    Text("${fixed(units.fuel(m.gallons), 1)} ${fuelUnit(units)}", color = Quiet, fontSize = 24.sp)
+                    if (m.unpriced > 0) Text(pluralStringResource(R.plurals.unpriced, m.unpriced, m.unpriced), color = Quiet, fontSize = 24.sp)
+                }
+                Text(if (m.cost > 0) "$" + fixed(m.cost, 2) else "---", style = Digits, fontSize = 40.sp)
             }
             HorizontalDivider()
         }
@@ -110,6 +155,9 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
     var total by rememberSaveable(id) { mutableStateOf(old?.totalCost?.takeIf { it > 0 }?.let { fixed(it, 2) } ?: "") }
     var full by rememberSaveable(id) { mutableStateOf(old?.isFullTank ?: true) }
     var time by rememberSaveable(id) { mutableLongStateOf(old?.timestamp ?: Clock.now()) }
+    var station by rememberSaveable(id) { mutableStateOf(old?.stationNote ?: "") }
+    var naming by remember { mutableStateOf(false) }
+    val car by vm.car.collectAsStateWithLifecycle()
     var field by rememberSaveable(id) { mutableStateOf(Field.ODOMETER) }
     var asking by remember { mutableStateOf<Set<Doubt>>(emptySet()) }
     var deleting by remember { mutableStateOf(false) }
@@ -120,7 +168,7 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
 
     val miles = odometer.toDoubleOrNull()?.let { it / units.distance(1.0) } ?: 0.0
     val gallons = fuel.toDoubleOrNull()?.let { it / units.fuel(1.0) } ?: 0.0
-    val record = FuelRecord(id, timestamp = time, gallons = gallons, totalCost = total.toDoubleOrNull() ?: 0.0, odometerMi = miles, isFullTank = full, stationNote = old?.stationNote ?: "")
+    val record = FuelRecord(id, timestamp = time, gallons = gallons, totalCost = total.toDoubleOrNull() ?: 0.0, odometerMi = miles, isFullTank = full, stationNote = station.trim())
     val ready = miles > 0 && gallons > 0
     // As the list would be with this one saved.
     val after = (list.filter { it.id != id } + record).sortedWith(compareBy({ it.timestamp }, { if (it === record && id == 0L) Long.MAX_VALUE else it.id }))
@@ -145,6 +193,7 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
                 val unit = when (f) { Field.ODOMETER -> distanceUnit(units); Field.FUEL -> fuelUnit(units); Field.TOTAL -> "$" }
                 Line(f, text(f), hint, unit, f == field) { field = f }
             }
+            Text(price(units, record) ?: "", Modifier.fillMaxWidth().padding(horizontal = 8.dp), color = Quiet, fontSize = 24.sp, textAlign = TextAlign.End)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
                 Key(stringResource(if (full) R.string.fuel_full else R.string.fuel_partial), lit = full, height = 60.dp) { full = !full }
                 val context = LocalContext.current
@@ -153,6 +202,9 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
                     DatePickerDialog(context, { _, y, m, d -> time = c.apply { set(y, m, d) }.timeInMillis }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH])
                         .apply { datePicker.maxDate = System.currentTimeMillis() }.show()
                 }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Key(station.ifBlank { stringResource(R.string.station) }, stringResource(R.string.station), height = 60.dp, enabled = !driving) { naming = true }
             }
         }
     }
@@ -173,7 +225,7 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
                 }
                 Row(Modifier.weight(1f)) {
                     Key(stringResource(R.string.save), lit = true, enabled = ready, height = null) {
-                        val d = doubts(after, at, record.totalCost, DEFAULT_CAR.tankCapacityGal)
+                        val d = doubts(after, at, record.totalCost, car.tankCapacityGal)
                         if (d.isEmpty()) save() else asking = d
                     }
                 }
@@ -191,6 +243,12 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
         }
     }
 
+    if (naming && !driving) AlertDialog(
+        onDismissRequest = { naming = false },
+        title = { Text(stringResource(R.string.station), fontSize = 28.sp) },
+        text = { OutlinedTextField(station, { station = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.sp), singleLine = true) },
+        confirmButton = { TextButton({ naming = false }) { Text(stringResource(R.string.save), fontSize = 24.sp) } },
+    )
     if (asking.isNotEmpty()) AlertDialog(
         onDismissRequest = { asking = emptySet() },
         title = { Text(stringResource(R.string.check), fontSize = 28.sp) },

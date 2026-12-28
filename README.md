@@ -11,10 +11,10 @@ The screen works like the small black-and-white display between the gauges of a 
 at a time, ▲▼ to change it, OK to switch between this journey (1) and the total (2), OK held for two
 seconds to clear. 界面仿大众仪表中间的黑白液晶屏：▲▼ 换项目，OK 切换本次（1）和累计（2），按住 2 秒清零。
 
-**Status / 进度**: speed display, trip recording, history, fill-ups and average fuel economy work. Range,
-track view, export and maintenance come next. English by default, Chinese in the settings.
-速度显示、行程记录、历史、加油录入和累计平均油耗已完成；续航、轨迹、导出、保养提醒待做。默认英文，设置里可换中文。
-The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).
+**Status / 进度**: speed display, trip recording, history, fill-ups and average fuel economy work. So do range, fuel cost, backup and reset.
+Track view, export and maintenance come next. English by default, Chinese in the settings.
+速度显示、行程记录、历史、加油录入、油耗、续航、油费、备份与重置已完成；轨迹、导出、保养提醒待做。默认英文，设置里可换中文。
+How to use it: [docs/MANUAL.md](docs/MANUAL.md) (Chinese) · 使用说明。The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).
 
 ## Build · 构建
 

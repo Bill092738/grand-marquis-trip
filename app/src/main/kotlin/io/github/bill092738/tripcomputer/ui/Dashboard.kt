@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +62,7 @@ import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Clock
+import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
@@ -69,7 +71,6 @@ import io.github.bill092738.tripcomputer.data.Average
 import io.github.bill092738.tripcomputer.data.Item
 import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.Settings
-import io.github.bill092738.tripcomputer.data.Trip
 import io.github.bill092738.tripcomputer.track.Live
 import java.util.Date
 import java.util.Locale
@@ -144,7 +145,10 @@ fun Dashboard(vm: MainViewModel) {
     val memories by vm.memories.collectAsStateWithLifecycle()
     val fuel by vm.fuel.collectAsStateWithLifecycle()
     val average = remember(fuel) { averageMpg(fuel.orEmpty()) }
+    val range by vm.range.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val stored = memories.find { it.id == settings.memory } ?: Memory(settings.memory)
+    val memory = live.trip?.let { stored.plus(it, now) } ?: stored
     var menu by rememberSaveable { mutableStateOf<Entry?>(null) }
     LaunchedEffect(menu) {
         delay(MENU_CLOSES_MS)
@@ -173,28 +177,27 @@ fun Dashboard(vm: MainViewModel) {
     fun ok() {
         val at = menu
         if (at != null) enter(at)
-        else if (settings.item.inMemory) {
-            vm.save(settings.copy(memory = if (settings.memory == Memory.JOURNEY) Memory.TOTAL else Memory.JOURNEY))
-        }
+        else vm.save(settings.copy(memory = if (settings.memory == Memory.JOURNEY) Memory.TOTAL else Memory.JOURNEY))
     }
     val clear: (() -> Unit)? = if (menu == null && settings.item.inMemory) ({ vm.clearMemory(settings.memory) }) else null
 
     val display = @Composable { modifier: Modifier, wide: Boolean ->
         val shown = menu
         Lcd(modifier, ::step, ::ok, clear) { height ->
-            Header(live, setup, settings.units, now, wide)
-            Line()
-            if (!setup.complete) Inverse(stringResource(R.string.setup_needed)) { vm.open(Screen.SetupList) }
+            Column(Modifier.lcd()) {
+                Header(live, setup, settings.units, now, wide)
+                Line()
+                if (!setup.complete) Inverse(stringResource(R.string.setup_needed)) { vm.open(Screen.SetupList) }
+            }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (shown != null) Menu(shown, standing, height, ::enter)
-                else {
-                    val memory = memories.find { it.id == settings.memory } ?: Memory(settings.memory)
-                    Value(settings, live.trip?.let { memory.plus(it, now) } ?: memory, speed, average, wide)
-                }
+                else Value(settings, memory, speed, average, range, wide)
             }
             if (shown == null || !wide) {
-                Line()
-                Footer(live.trip, settings, speed, average, wide)
+                Column(Modifier.lcd()) {
+                    Line()
+                    Footer(settings, memory, speed, range)
+                }
             }
         }
     }
@@ -249,7 +252,6 @@ private fun Lcd(
                 onDragStopped = { if (abs(dragged) > far) step(if (dragged < 0) 1 else -1) },
             )
             .combinedClickable(interactionSource = null, indication = null, onLongClick = hold, onClick = ok)
-            .lcd(Ink, Paper)
             .background(Paper),
     ) {
         val height = maxHeight
@@ -259,11 +261,11 @@ private fun Lcd(
 
 /** A key has to be held for as long as in the car, not for a phone's long press. */
 @Composable
-private fun SlowHold(content: @Composable () -> Unit) {
+private fun SlowHold(holdMs: Long = CLEAR_HOLD_MS, content: @Composable () -> Unit) {
     val phone = LocalViewConfiguration.current
-    val slow = remember(phone) {
+    val slow = remember(phone, holdMs) {
         object : ViewConfiguration by phone {
-            override val longPressTimeoutMillis get() = CLEAR_HOLD_MS
+            override val longPressTimeoutMillis get() = holdMs
         }
     }
     CompositionLocalProvider(LocalViewConfiguration provides slow, content)
@@ -322,28 +324,36 @@ private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Bool
 fun speedText(units: Units, mph: Double?) = mph?.let { units.speed(it).roundToInt().toString() } ?: DASHES
 fun economyText(units: Units, mpg: Double?) = mpg?.let { oneDecimal(units.economy(it)) } ?: DASHES
 
+/** Rounded down to fives: it is an estimate. */
+fun rangeText(units: Units, range: Range?) = range?.let { ((units.distance(it.miles) / 5).toInt() * 5).toString() } ?: DASHES
+
+private fun averageMph(settings: Settings, memory: Memory): Double? {
+    val hours = (if (settings.average == Average.MOVING) memory.movingMs else memory.durationMs) / 3_600_000.0
+    return if (memory.distanceMi >= AVERAGE_FROM_MI && hours > 0) memory.distanceMi / hours else null
+}
+
 @Composable
-private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, wide: Boolean) {
+private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, wide: Boolean) {
     val units = settings.units
     val moving = settings.average == Average.MOVING
-    val hours = (if (moving) memory.movingMs else memory.durationMs) / 3_600_000.0
     val label: Int
     val value: String
     val unit: String
     when (settings.item) {
         Item.TIME -> { label = R.string.driving_time; value = hoursMinutes(memory.durationMs); unit = "h" }
         Item.ECONOMY -> { label = R.string.average_economy; value = economyText(units, mpg); unit = economyUnit(units) }
+        Item.RANGE -> { label = R.string.range; value = rangeText(units, range); unit = distanceUnit(units) }
         Item.DISTANCE -> { label = R.string.distance; value = oneDecimal(units.distance(memory.distanceMi)); unit = distanceUnit(units) }
         Item.AVERAGE -> {
             label = if (moving) R.string.average_moving else R.string.average
-            value = speedText(units, if (memory.distanceMi >= AVERAGE_FROM_MI && hours > 0) memory.distanceMi / hours else null)
+            value = speedText(units, averageMph(settings, memory))
             unit = speedUnit(units)
         }
         Item.TOP -> { label = R.string.max_speed; value = speedText(units, memory.maxSpeedMph.takeIf { it > 0 }); unit = speedUnit(units) }
         Item.SPEED -> { label = R.string.speed; value = speedText(units, speedMph); unit = speedUnit(units) }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(44.dp).lcd(), verticalAlignment = Alignment.CenterVertically) {
             Dots(stringResource(label), Sizes.LABEL, Modifier.weight(1f))
             if (settings.item.inMemory) {
                 Dots(stringResource(if (memory.id == Memory.JOURNEY) R.string.memory_journey else R.string.memory_total), Sizes.SMALL, Modifier.padding(end = 8.dp))
@@ -357,23 +367,30 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
                 val room = maxWidth - Sizes.NUMBER * (0.62f * unit.length) - 12.dp
                 val size = min(maxHeight * 0.85f, room / (0.58f * chars))
                 Row {
-                    Dots(value, size, Modifier.alignByBaseline())
-                    Dots(unit, Sizes.NUMBER, Modifier.alignByBaseline().padding(start = 12.dp))
+                    Dots(value, size, Modifier.alignByBaseline().lcd(COARSE))
+                    Dots(unit, Sizes.NUMBER, Modifier.alignByBaseline().padding(start = 12.dp).lcd())
                 }
             } else {
                 val size = min((maxHeight - Sizes.NUMBER * 1.17f) * 0.85f, maxWidth / (0.58f * chars))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Dots(value, size)
-                    Dots(unit, Sizes.NUMBER)
+                    Dots(value, size, Modifier.lcd(COARSE))
+                    Dots(unit, Sizes.NUMBER, Modifier.lcd())
                 }
             }
         }
-        if (settings.item == Item.ECONOMY && mpg == null) Dots(stringResource(R.string.economy_needs), Sizes.SMALL, Modifier.padding(bottom = 8.dp))
+        val why = when {
+            settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
+            settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)
+            settings.item == Item.RANGE && range?.assumed == true ->
+                stringResource(R.string.range_assumed, "${units.economy(EPA_MPG).roundToInt()} ${economyUnit(units)}")
+            else -> null
+        }
+        if (why != null) Dots(why, Sizes.SMALL, Modifier.padding(bottom = 8.dp).lcd())
     }
 }
 
 @Composable
-private fun Menu(at: Entry, standing: Boolean, height: Dp, enter: (Entry) -> Unit) = Column(Modifier.fillMaxWidth()) {
+private fun Menu(at: Entry, standing: Boolean, height: Dp, enter: (Entry) -> Unit) = Column(Modifier.fillMaxWidth().lcd()) {
     val row = min(height * 0.7f / Entry.entries.size, 64.dp)
     for (entry in Entry.entries) {
         val chosen = entry == at
@@ -388,34 +405,45 @@ private fun Menu(at: Entry, standing: Boolean, height: Dp, enter: (Entry) -> Uni
     }
 }
 
+/** What stands small under the large value: the first three of these that are not it. */
+private val BELOW = listOf(Item.SPEED, Item.AVERAGE, Item.DISTANCE, Item.RANGE)
+
 /** Always there, like the odometer and the trip in the car: a small word over a large number. */
 @Composable
-private fun Footer(trip: Trip?, settings: Settings, speedMph: Double?, mpg: Double?, wide: Boolean) {
+private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range: Range?) {
     val units = settings.units
-    val distance = trip?.let { oneDecimal(units.distance(it.distanceMi)) } ?: DASHES
-    Row(Modifier.fillMaxWidth().padding(vertical = if (wide) 0.dp else 4.dp), Arrangement.SpaceBetween) {
-        if (settings.item == Item.SPEED) Small(economyUnit(units), economyText(units, mpg), Alignment.Start, wide)
-        else Small(speedUnit(units), speedText(units, speedMph), Alignment.Start, wide)
-        Small("${stringResource(R.string.trip_short)} ${distanceUnit(units)}", distance, Alignment.End, wide)
+    val shown = BELOW.filter { it != settings.item }.take(3).map { item ->
+        when (item) {
+            Item.AVERAGE -> "${stringResource(R.string.average_short)} ${speedUnit(units)}" to speedText(units, averageMph(settings, memory))
+            Item.DISTANCE -> {
+                val which = if (memory.id == Memory.JOURNEY) R.string.trip_short else R.string.total_short
+                "${stringResource(which)} ${distanceUnit(units)}" to oneDecimal(units.distance(memory.distanceMi))
+            }
+            Item.RANGE -> "${stringResource(R.string.range_short)} ${distanceUnit(units)}" to rangeText(units, range)
+            else -> speedUnit(units) to speedText(units, speedMph)
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val third = maxWidth / 3
+        // All of one size, by the longest.
+        val size = min(Sizes.NUMBER, (third - 6.dp) / (0.56f * shown.maxOf { it.second.length })).coerceAtLeast(32.dp)
+        Row(Modifier.fillMaxWidth()) {
+            shown.forEachIndexed { i, (label, value) ->
+                Column(Modifier.width(third), horizontalAlignment = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End)[i]) {
+                    // By the baseline, as Chinese stands higher than Latin and would push the number down.
+                    Dots(label, Sizes.SMALL, Modifier.paddingFromBaseline(top = 28.dp))
+                    Dots(value, size, Modifier.paddingFromBaseline(top = 42.dp))
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun Small(label: String, value: String, side: Alignment.Horizontal, wide: Boolean) =
-    if (wide) Row {
-        Dots(value, Sizes.NUMBER, Modifier.alignByBaseline())
-        Dots(label, Sizes.SMALL, Modifier.alignByBaseline().padding(start = 8.dp))
-    } else Column(horizontalAlignment = side) {
-        // By the baseline, as Chinese stands higher than Latin and would push the number down.
-        Dots(label, Sizes.SMALL, Modifier.paddingFromBaseline(top = 28.dp))
-        Dots(value, Sizes.NUMBER, Modifier.paddingFromBaseline(top = 40.dp))
-    }
-
-@Composable
 fun RowScope.Key(
     text: String, explain: String? = null, weight: Float = 1f, small: String? = null, lit: Boolean = false,
-    enabled: Boolean = true, height: Dp? = Sizes.KEY, hold: (() -> Unit)? = null, press: () -> Unit,
-) = SlowHold {
+    enabled: Boolean = true, height: Dp? = Sizes.KEY, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS, press: () -> Unit,
+) = SlowHold(holdMs) {
     // Outlined, not filled: on an OLED black is off.
     val on = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline
     val shape = RoundedCornerShape(12.dp)

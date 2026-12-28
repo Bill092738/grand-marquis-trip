@@ -1,13 +1,23 @@
 package io.github.bill092738.tripcomputer.core
 
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
+
 /** What the arithmetic needs of a fill-up. Lists of them are in the order of time. */
 interface Fill {
     val gallons: Double
     val odometerMi: Double
     val isFullTank: Boolean
+    /** 0 if not noted. */
+    val totalCost: Double get() = 0.0
+    val timestamp: Long get() = 0
 }
 
 const val LITERS_PER_GALLON = 3.785411784
+
+/** What the EPA gives a 2001 Grand Marquis, city and highway together. Used until there is an average. */
+const val EPA_MPG = 18.0
 
 /**
  * Miles per gallon up to each full tank, null where there is none (docs/SPEC.md 4.2). Only between
@@ -35,6 +45,53 @@ fun averageMpg(fills: List<Fill>): Double? {
 }
 
 private fun perGallon(miles: Double, gallons: Double) = if (miles > 0 && gallons > 0) miles / gallons else null
+
+/**
+ * An estimate of what is left in the tank, null before the first full one. [milesSince] is what was
+ * driven since the last fill-up. Driving without recording makes it too high.
+ */
+fun gallonsLeft(fills: List<Fill>, milesSince: Double, tankGal: Double, mpg: Double): Double? {
+    val full = fills.indexOfLast { it.isFullTank }
+    if (full < 0) return null
+    var left = tankGal
+    for (i in full + 1..fills.lastIndex) {
+        val burned = (fills[i].odometerMi - fills[i - 1].odometerMi).coerceAtLeast(0.0) / mpg
+        left = ((left - burned).coerceAtLeast(0.0) + fills[i].gallons).coerceAtMost(tankGal)
+    }
+    return (left - milesSince / mpg).coerceAtLeast(0.0)
+}
+
+/** Dollars per mile between full tanks, leaving out the tanks where a price is missing. */
+fun costPerMile(fills: List<Fill>): Double? {
+    var from: Fill? = null
+    var cost = 0.0
+    var known = true
+    var allCost = 0.0
+    var allMiles = 0.0
+    for (fill in fills) {
+        cost += fill.totalCost
+        known = known && fill.totalCost > 0
+        if (!fill.isFullTank) continue
+        val miles = from?.let { fill.odometerMi - it.odometerMi } ?: 0.0
+        if (known && miles > 0) {
+            allCost += cost
+            allMiles += miles
+        }
+        from = fill
+        cost = 0.0
+        known = true
+    }
+    return if (allMiles > 0) allCost / allMiles else null
+}
+
+/** [unpriced] of the [fills] have no price, so [cost] is too low by them. */
+data class Month(val month: YearMonth, val fills: Int, val gallons: Double, val cost: Double, val unpriced: Int)
+
+/** The newest first. */
+fun months(fills: List<Fill>, zone: ZoneId): List<Month> =
+    fills.groupBy { YearMonth.from(Instant.ofEpochMilli(it.timestamp).atZone(zone)) }
+        .map { (month, of) -> Month(month, of.size, of.sumOf { it.gallons }, of.sumOf { it.totalCost }, of.count { it.totalCost <= 0 }) }
+        .sortedByDescending { it.month }
 
 enum class Doubt { ODOMETER, GALLONS, PRICE, MPG }
 

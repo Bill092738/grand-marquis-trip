@@ -37,7 +37,7 @@ class ScreensTest {
                     Thread.sleep(1500)
                     for (screen in listOf(
                         Screen.Dashboard, Screen.History, Screen.Detail(trip), Screen.Fuel, Screen.FuelEntry(0), Screen.FuelEntry(fill),
-                        Screen.Settings, Screen.SetupList, Screen.Dashboard,
+                        Screen.Settings, Screen.SetupList, Screen.Months, Screen.Backup, Screen.Dashboard,
                     )) {
                         scenario.onActivity { it.viewModels<MainViewModel>().value.open(screen) }
                         Thread.sleep(500)

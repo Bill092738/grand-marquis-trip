@@ -10,13 +10,23 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
+import io.github.bill092738.tripcomputer.core.EPA_MPG
+import io.github.bill092738.tripcomputer.core.averageMpg
+import io.github.bill092738.tripcomputer.core.gallonsLeft
+import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
+import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.track.TripService
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,6 +40,9 @@ data class Setup(
     val complete get() = location && notifications && background && battery
 }
 
+/** An estimate. [assumed]: by the EPA's figure, as there is no average yet. */
+data class Range(val miles: Double, val assumed: Boolean)
+
 sealed interface Screen {
     data object Dashboard : Screen
     data object History : Screen
@@ -39,6 +52,8 @@ sealed interface Screen {
     /** [id] 0 is a new one. */
     data class FuelEntry(val id: Long) : Screen
     data object SetupList : Screen
+    data object Months : Screen
+    data object Backup : Screen
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -51,6 +66,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val memories = app.db.trips().memories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     /** Null while loading. */
     val fuel = app.db.fuel().all().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val car = app.db.fuel().vehicle(DEFAULT_VEHICLE).map { it ?: DEFAULT_CAR }.stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_CAR)
+
+    /** Null before the first full tank. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val range = fuel.flatMapLatest { fills ->
+        val last = fills?.lastOrNull() ?: return@flatMapLatest flowOf(null)
+        val average = averageMpg(fills)
+        val mpg = average ?: EPA_MPG
+        combine(app.db.fuel().milesSince(last.timestamp), car) { miles, car ->
+            gallonsLeft(fills, miles, car.tankCapacityGal, mpg)?.let { Range(it * mpg, average == null) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val setup = MutableStateFlow(readSetup())
     val screen = MutableStateFlow<Screen>(if (setup.value.location) Screen.Dashboard else Screen.SetupList)
 
@@ -59,7 +86,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         screen.value = when (screen.value) {
             is Screen.Detail -> Screen.History
-            is Screen.FuelEntry -> Screen.Fuel
+            is Screen.FuelEntry, Screen.Months -> Screen.Fuel
+            Screen.Backup -> Screen.Settings
             Screen.SetupList -> if (setup.value.complete) Screen.Settings else Screen.Dashboard
             else -> Screen.Dashboard
         }
@@ -87,9 +115,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Where the odometer should be by now, going by the last fill-up before [time] and the trips since. */
     suspend fun expectedOdometer(time: Long): Double? {
         val last = app.db.fuel().all().first().lastOrNull { it.timestamp < time } ?: return null
-        return last.odometerMi + app.db.fuel().milesSince(last.timestamp)
+        return last.odometerMi + app.db.fuel().milesSince(last.timestamp).first()
     }
 
+    fun setTank(gallons: Double) { viewModelScope.launch { app.db.fuel().setTank(gallons) } }
     fun save(s: Settings) { viewModelScope.launch { app.settings.save(s) } }
     fun describe(id: Long, note: String, purpose: Purpose) { viewModelScope.launch { app.db.trips().describe(id, note, purpose) } }
     fun delete(id: Long) { viewModelScope.launch { app.db.trips().delete(id) } }

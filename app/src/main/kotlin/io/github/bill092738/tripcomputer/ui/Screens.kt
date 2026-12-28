@@ -84,6 +84,8 @@ fun MainScreen(vm: MainViewModel) {
             Screen.Settings -> SettingsPage(vm)
             Screen.SetupList -> SetupPage(vm)
             Screen.Fuel -> FuelPage(vm)
+            Screen.Months -> MonthsPage(vm)
+            Screen.Backup -> BackupPage(vm)
             is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
         }
     }
@@ -178,7 +180,7 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
 }
 
 @Composable
-private fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Text(stringResource(label), Modifier.weight(1f), fontSize = 24.sp, color = Quiet)
     Text(value, style = Digits, fontSize = 32.sp)
 }
@@ -206,7 +208,20 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
             Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 24.sp)
             Switch(s.keepScreenOn, { vm.save(s.copy(keepScreenOn = it)) })
         }
-        Row(Modifier.padding(vertical = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
+        val car by vm.car.collectAsStateWithLifecycle()
+        val tank = s.units.fuel(car.tankCapacityGal)
+        val liters = s.units == Units.KILOMETERS
+        fun step(by: Int) = vm.setTank(((tank + by * if (liters) 1.0 else 0.5).coerceIn(s.units.fuel(5.0), s.units.fuel(50.0))) / s.units.fuel(1.0))
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
+            Column(Modifier.weight(2f)) {
+                Text(stringResource(R.string.tank), color = Quiet, fontSize = 24.sp)
+                Text("${oneDecimal(tank)} ${if (liters) "L" else "gal"}", style = Digits, fontSize = 32.sp)
+            }
+            Key("−", stringResource(R.string.tank_less)) { step(-1) }
+            Key("+", stringResource(R.string.tank_more)) { step(1) }
+        }
+        Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
+        Row(Modifier.padding(top = 16.dp, bottom = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
     }
 }
 

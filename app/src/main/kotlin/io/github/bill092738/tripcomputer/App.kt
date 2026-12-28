@@ -8,9 +8,8 @@ import android.os.Build
 import android.os.LocaleList
 import android.util.Log
 import androidx.core.content.edit
-import androidx.room.Room
 import io.github.bill092738.tripcomputer.core.Fix
-import io.github.bill092738.tripcomputer.data.Db
+import io.github.bill092738.tripcomputer.data.Backup
 import io.github.bill092738.tripcomputer.data.SettingsStore
 import io.github.bill092738.tripcomputer.track.Tracker
 import io.github.bill092738.tripcomputer.track.TripService
@@ -26,7 +25,7 @@ import kotlinx.coroutines.flow.shareIn
 
 /** Everything that lives as long as the process, wired by hand. */
 class App : Application() {
-    val db by lazy { Room.databaseBuilder(this, Db::class.java, "trips.db").build() }
+    val db by lazy { Backup.open(this) }
     val tracker by lazy { Tracker(db.trips()) }
     val settings by lazy { SettingsStore(this) }
 
