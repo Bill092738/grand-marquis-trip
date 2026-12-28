@@ -1,6 +1,7 @@
 package io.github.bill092738.tripcomputer.data
 
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -14,6 +15,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.Fill
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.core.Place
@@ -33,7 +35,15 @@ data class Vehicle(
     val name: String,
     val tankCapacityGal: Double,
     val odometerOffset: Double = 0.0,
-)
+    // For the receipt. Blank is not printed.
+    @ColumnInfo(defaultValue = "") val year: String = "",
+    @ColumnInfo(defaultValue = "") val make: String = "",
+    @ColumnInfo(defaultValue = "") val model: String = "",
+    @ColumnInfo(defaultValue = "") val trim: String = "",
+    @ColumnInfo(defaultValue = "") val engine: String = "",
+) {
+    val info get() = CarInfo(year, make, model, trim, engine)
+}
 
 /** 19.0 gallons from 2001 on (docs/SPEC.md 3.3). Can be changed in the settings. */
 val DEFAULT_CAR = Vehicle(DEFAULT_VEHICLE, "Grand Marquis", 19.0)
@@ -261,6 +271,15 @@ interface FuelDao {
     @Query("UPDATE Vehicle SET tankCapacityGal = :gallons WHERE id = :id")
     suspend fun updateTank(id: Long, gallons: Double)
 
+    @Transaction
+    suspend fun setCar(info: CarInfo) {
+        addVehicle(DEFAULT_CAR)
+        updateCar(DEFAULT_VEHICLE, info.year, info.make, info.model, info.trim, info.engine)
+    }
+
+    @Query("UPDATE Vehicle SET year = :year, make = :make, model = :model, trim = :trim, engine = :engine WHERE id = :id")
+    suspend fun updateCar(id: Long, year: String, make: String, model: String, trim: String, engine: String)
+
     /** Miles recorded after [since], going up while driving. The car may have been filled up in the middle of a trip. */
     fun milesSince(since: Long): Flow<Double> = flow {
         val meter = TripMeter()
@@ -283,8 +302,8 @@ interface FuelDao {
 }
 
 @Database(
-    version = 2,
-    autoMigrations = [AutoMigration(1, 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
     entities = [Vehicle::class, Trip::class, TrackPoint::class, FuelRecord::class, MaintenanceItem::class, Memory::class],
 )
 abstract class Db : RoomDatabase() {

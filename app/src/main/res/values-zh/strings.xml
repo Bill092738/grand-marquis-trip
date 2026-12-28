@@ -129,7 +129,7 @@
     <string name="reset">清空全部数据</string>
     <string name="reset_hold">请按住 5 秒。</string>
     <string name="reset_question">清空全部数据？</string>
-    <string name="reset_explain">所有行程、加油记录和累计数据都会清空，设置和油箱容量保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
+    <string name="reset_explain">所有行程、加油记录和累计数据都会清空，设置、油箱容量和车辆信息保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
     <string name="reset_do">清空</string>
     <string name="undo_explain">恢复到更改之前的数据，现在的数据留作下一次撤销，然后应用重新启动。</string>
     <string name="export_csv">导出 CSV…</string>
@@ -143,6 +143,20 @@
     <string name="sprint">0–60 计时</string>
     <string name="sprint_about">图个乐：GPS 太慢，测不准。</string>
     <string name="not_yet">还没做好。</string>
+    <string name="receipt_track">印上轨迹</string>
+    <string name="receipt_send">发送小票…</string>
+    <string name="receipt_cost">估算油费</string>
+    <string name="receipt_end">谢谢惠顾，一路平安</string>
+    <string name="older">更早的行程</string>
+    <string name="newer">更新的行程</string>
+    <string name="car_info">车辆信息</string>
+    <string name="car_info_why">填一次车辆信息，以后每张小票都会印上。</string>
+    <string name="car_year">年份</string>
+    <string name="car_make">品牌</string>
+    <string name="car_model">车型</string>
+    <string name="car_trim">配置</string>
+    <string name="car_engine">发动机</string>
+    <string name="car_once">只用于这张</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

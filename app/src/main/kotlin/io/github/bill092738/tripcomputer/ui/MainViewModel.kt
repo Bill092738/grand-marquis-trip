@@ -5,6 +5,7 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.graphics.Bitmap
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
@@ -12,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
+import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripRow
 import io.github.bill092738.tripcomputer.core.averageMpg
@@ -155,6 +157,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             TripRow(t.startTime, t.endTime ?: t.startTime, t.distanceMi, t.durationMs(0), t.movingMs, t.avgSpeedMph, t.maxSpeedMph, t.purpose.name, t.note)
         }
         writeCsv(rows, settings.value.units, ZoneId.systemDefault(), it)
+    }
+
+    fun setCar(info: CarInfo) { viewModelScope.launch { app.db.fuel().setCar(info) } }
+
+    fun sharePicture(context: Context, picture: Bitmap, trip: Trip) {
+        viewModelScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    File(outbox(context), "receipt-${fileTime(trip.startTime)}.png").also { f -> f.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+                }
+                context.share(file, "image/png")
+            } catch (e: IOException) {
+                Log.e("Share", "receipt not written", e)
+            }
+        }
     }
 
     private fun fileTime(ms: Long) = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date(ms))
