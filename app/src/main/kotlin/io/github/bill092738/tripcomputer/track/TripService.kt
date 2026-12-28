@@ -34,7 +34,7 @@ class TripService : LifecycleService() {
         when (intent?.action) {
             PAUSE -> lifecycleScope.launch { tracker.pause() }
             RESUME -> lifecycleScope.launch { tracker.resume() }
-            STOP -> stop()
+            STOP -> stop(intent.getLongExtra(AT, 0).takeIf { it > 0 })
             // No intent: the system killed the process and brought the service back.
             else -> if (!record(restarted = intent == null)) return START_NOT_STICKY
         }
@@ -55,6 +55,8 @@ class TripService : LifecycleService() {
         recording = lifecycleScope.launch {
             if (restarted && !tracker.hasUnfinished()) return@launch finish()
             tracker.start()
+            // The car may have gone just before the process was killed.
+            app.carLink.watch()
             launch {
                 combine(tracker.live, app.settings.settings, ::notification).collect {
                     getSystemService(NotificationManager::class.java).notify(NOTIFICATION, it)
@@ -65,9 +67,9 @@ class TripService : LifecycleService() {
         return true
     }
 
-    private fun stop() {
+    private fun stop(at: Long?) {
         lifecycleScope.launch {
-            tracker.finish()
+            tracker.finish(at)
             finish()
         }
     }
@@ -115,6 +117,8 @@ class TripService : LifecycleService() {
         const val PAUSE = "pause"
         const val RESUME = "resume"
         const val STOP = "stop"
+        /** With [STOP]: when the trip was over, epoch milliseconds. */
+        const val AT = "at"
 
         fun intent(context: Context, action: String) = Intent(context, TripService::class.java).setAction(action)
 

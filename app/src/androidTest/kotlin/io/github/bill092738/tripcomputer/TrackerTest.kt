@@ -62,6 +62,27 @@ class TrackerTest {
         assertTrue(trip.endLat!! > trip.startLat!!)
     }
 
+    /** The car was switched off, and only two minutes later is it sure that the trip is over. */
+    @Test fun walkingAwayFromTheCarDoesNotCount() = runTest {
+        val t = tracker()
+        t.start()
+        t.drive(101)
+        t.mark()
+        val over = now
+        val car = 40 + north / 111_035.0
+        t.drive(20)
+        t.finish(over)
+        val trip = dao.finished().first().single()
+        assertEquals(over, trip.endTime)
+        assertEquals(2000 / 1609.344, trip.distanceMi, 0.01)
+        assertEquals(101, dao.pointCount(trip.id))
+        assertEquals(car, trip.endLat!!, 1e-9)
+        for (m in dao.memories().first()) {
+            assertEquals(trip.distanceMi, m.distanceMi, 1e-9)
+            assertEquals(101_000L, m.durationMs)
+        }
+    }
+
     @Test fun pausesAreLeftOut() = runTest {
         val t = tracker()
         t.start()

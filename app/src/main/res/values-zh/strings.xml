@@ -206,6 +206,15 @@
     <string name="flyme_start">允许自启动</string>
     <string name="flyme_background">允许后台运行</string>
     <string name="open_power_settings">打开耗电设置</string>
+    <string name="auto">自动记录</string>
+    <string name="auto_about">手机连上车载蓝牙就开始记录，断开两分钟后结束。手动开始的行程只能手动结束。</string>
+    <string name="auto_on">跟随车载蓝牙</string>
+    <string name="auto_permission">要读取已配对的设备，需要“附近的设备”权限。</string>
+    <string name="auto_background">定位还要设为“始终允许”，否则行程没法自动开始。</string>
+    <string name="auto_bluetooth_off">蓝牙没有打开。</string>
+    <string name="auto_none">还没有配对的设备。</string>
+    <string name="auto_open">蓝牙设置</string>
+    <string name="auto_which">哪个是车？</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

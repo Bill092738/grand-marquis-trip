@@ -159,9 +159,10 @@ data class Memory(
         val same = trip.id == tripId
         val duration = trip.durationMs(now)
         return copy(
-            distanceMi = distanceMi + (trip.distanceMi - if (same) countedMi else 0.0).coerceAtLeast(0.0),
-            durationMs = durationMs + (duration - if (same) countedMs else 0).coerceAtLeast(0),
-            movingMs = movingMs + (trip.movingMs - if (same) countedMovingMs else 0).coerceAtLeast(0),
+            // A trip can also lose its last bit, when it turns out to have been over earlier.
+            distanceMi = (distanceMi + trip.distanceMi - if (same) countedMi else 0.0).coerceAtLeast(0.0),
+            durationMs = (durationMs + duration - if (same) countedMs else 0).coerceAtLeast(0),
+            movingMs = (movingMs + trip.movingMs - if (same) countedMovingMs else 0).coerceAtLeast(0),
             maxSpeedMph = maxOf(maxSpeedMph, topMph),
             updatedAt = now,
             tripId = trip.id,
@@ -228,6 +229,9 @@ interface TripDao {
 
     @Query("SELECT * FROM TrackPoint WHERE tripId = :tripId ORDER BY id")
     suspend fun points(tripId: Long): List<TrackPoint>
+
+    @Query("DELETE FROM TrackPoint WHERE tripId = :tripId AND timestamp > :after")
+    suspend fun deletePointsAfter(tripId: Long, after: Long)
 
     @Query("SELECT COUNT(*) FROM TrackPoint WHERE tripId = :tripId")
     suspend fun pointCount(tripId: Long): Int

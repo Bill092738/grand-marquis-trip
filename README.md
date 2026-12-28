@@ -62,7 +62,7 @@ Planned features. Checked ones work today.
 - [x] **Tracks.** See a trip as a line, and export trips as CSV and GPX.
 - [x] **Maintenance.** Reminders by miles or months.
 - [ ] **Parking spot.** Navigate back to where the car stands.
-- [ ] **Automatic recording.** Start and stop with the car's Bluetooth.
+- [x] **Automatic recording.** Start and stop with the car's Bluetooth.
 
 ## Install
 

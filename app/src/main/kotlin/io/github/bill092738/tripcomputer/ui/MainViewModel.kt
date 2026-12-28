@@ -78,6 +78,7 @@ sealed interface Screen {
     data object SetupList : Screen
     data object Months : Screen
     data object Backup : Screen
+    data object Auto : Screen
     data object Fun : Screen
     data object Receipt : Screen
     data object Sprint : Screen
@@ -119,7 +120,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         screen.value = when (screen.value) {
             is Screen.Detail -> Screen.History
             is Screen.FuelEntry, Screen.Months -> Screen.Fuel
-            Screen.Backup, Screen.Fun -> Screen.Settings
+            Screen.Backup, Screen.Fun, Screen.Auto -> Screen.Settings
             is Screen.UpkeepEntry -> Screen.Upkeep
             Screen.Receipt, Screen.Sprint -> Screen.Fun
             Screen.SetupList -> if (setup.value.complete) Screen.Settings else Screen.Dashboard
@@ -135,6 +136,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun start() {
+        app.carLink.startedByHand()
         if (setup.value.location) TripService.start(app) else open(Screen.SetupList)
     }
 
