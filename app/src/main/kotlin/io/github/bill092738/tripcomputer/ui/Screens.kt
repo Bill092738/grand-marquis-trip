@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,6 +65,7 @@ import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.data.Average
 import io.github.bill092738.tripcomputer.data.Night
 import io.github.bill092738.tripcomputer.data.Purpose
+import io.github.bill092738.tripcomputer.data.TrackPoint
 import io.github.bill092738.tripcomputer.data.Trip
 import java.text.DateFormat
 import java.util.Date
@@ -111,7 +113,11 @@ private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), 
     val trips by vm.trips.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     if (trips?.isEmpty() == true) Text(stringResource(R.string.no_trips), color = Quiet, fontSize = 24.dots)
+    val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize()) {
+        if (!trips.isNullOrEmpty()) item {
+            Press(stringResource(R.string.export_csv), Modifier.padding(top = 4.dp, bottom = 12.dp)) { vm.shareCsv(context) }
+        }
         items(trips.orEmpty(), key = { it.id }) { trip ->
             Row(
                 Modifier.fillMaxWidth().clickable { vm.open(Screen.Detail(trip.id)) }.padding(vertical = 14.dp),
@@ -150,6 +156,8 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
     }
     fun speed(mph: Double) = "${units.speed(mph).roundToInt()} ${speedUnit(units)}"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val track by produceState<List<TrackPoint>?>(null, trip.id) { value = vm.points(trip.id) }
+        track?.let { if (it.isEmpty()) Text(stringResource(R.string.no_track), color = Quiet, fontSize = 24.dots) else TrackBox(it) }
         Fact(R.string.distance, "${oneDecimal(units.distance(trip.distanceMi))} ${distanceUnit(units)}")
         Fact(R.string.date, day(trip.startTime))
         Fact(R.string.started, time(trip.startTime))
@@ -161,6 +169,11 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
         Fact(R.string.max_speed, speed(trip.maxSpeedMph))
         Choice(Purpose.entries, trip.purpose, { purposeName(it) }) { vm.describe(trip.id, note.trim(), it) }
         OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.dots), label = { Text(stringResource(R.string.note), fontSize = 24.dots) }, shape = RectangleShape)
+        if (!track.isNullOrEmpty()) {
+            val context = LocalContext.current
+            Press(stringResource(R.string.export_gpx), Modifier.padding(top = 10.dp)) { vm.shareGpx(context, trip.copy(note = note.trim())) }
+            Text(stringResource(R.string.export_gpx_why), color = Quiet, fontSize = 24.dots)
+        }
         TextKey({ asking = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
     }
     if (asking) Ask(

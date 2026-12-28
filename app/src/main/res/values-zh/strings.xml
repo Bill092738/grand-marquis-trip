@@ -132,6 +132,10 @@
     <string name="reset_explain">所有行程、加油记录和累计数据都会清空，设置和油箱容量保留，然后应用重新启动。之后可以在这一页用“撤销上次更改”恢复。</string>
     <string name="reset_do">清空</string>
     <string name="undo_explain">恢复到更改之前的数据，现在的数据留作下一次撤销，然后应用重新启动。</string>
+    <string name="export_csv">导出 CSV…</string>
+    <string name="export_gpx">导出 GPX…</string>
+    <string name="export_gpx_why">轨迹看得出你住哪里，只发给信得过的人。</string>
+    <string name="no_track">没有记录到轨迹。</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

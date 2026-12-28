@@ -69,7 +69,9 @@ Short stops, and several trips recorded one after another, belong to the same jo
 
 1. In the car, tap **Start trip**. The status changes to `● Recording`.
 2. You can switch to Google Maps or lock the screen; recording goes on. A notification shows distance and speed.
-3. When you arrive, tap **End**. The trip is under Menu → Trips. Tap it to add a note or delete it.
+3. When you arrive, tap **End**. The trip is under Menu → Trips. Tap it to see its track, add a note or delete it.
+
+The track is drawn with north up: an empty square where the trip started, a full one where it ended. There is no line across a pause. **Export GPX** gives it to another app, such as a map; remember that it shows where you live. **Export CSV** above the list of trips makes one table of all of them, for a spreadsheet.
 
 If you forget to start, those miles are missing, and **the range will be too high**.
 

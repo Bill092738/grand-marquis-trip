@@ -16,6 +16,9 @@ There are no releases to download yet. The versions below are builds from source
 - **Sounds** like those of a car from the 1980s: a tick for every key, two tones
   when a trip starts or a fill-up is saved. They are made in code, follow the
   volume of music and can be switched off in the settings.
+- **Tracks**: every trip shows the way it went as a line of dots, north up.
+- **Export**: a trip's track as GPX, and all trips as a table (CSV), through the
+  phone's share menu.
 
 ## [0.2.6] - 2026-12-28
 

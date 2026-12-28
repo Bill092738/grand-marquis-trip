@@ -1,8 +1,6 @@
 package io.github.bill092738.tripcomputer.ui
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
@@ -27,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.App
 import io.github.bill092738.tripcomputer.MainActivity
@@ -46,9 +43,6 @@ import kotlinx.coroutines.withContext
 private const val TYPE = "application/octet-stream"
 
 private fun name() = "grand-marquis-${SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())}.db"
-
-/** Emptied each time: a copy of all tracks is not to be left lying around. */
-private fun folder(context: Context) = File(context.cacheDir, "backup").apply { deleteRecursively(); mkdirs() }
 
 private const val RESET_HOLD_MS = 5000L
 
@@ -89,7 +83,7 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
     }
 
     suspend fun copyOut(to: Uri) = withContext(Dispatchers.IO) {
-        val file = File(folder(context), name())
+        val file = File(outbox(context), name())
         try {
             Backup.write(context, app.db, file)
             // "wt": a file that is there already is replaced, not only written over.
@@ -101,16 +95,13 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
     }
 
     suspend fun send() {
-        val file = File(folder(context), name())
+        val file = File(outbox(context), name())
         Backup.write(context, app.db, file)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        val intent = Intent(Intent.ACTION_SEND).setType(TYPE).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        intent.clipData = ClipData.newRawUri(null, uri)
-        context.startActivity(Intent.createChooser(intent, null))
+        context.share(file, TYPE)
     }
 
     suspend fun copyIn(from: Uri): Change.Restore? = withContext(Dispatchers.IO) {
-        val file = File(folder(context), "restore.db")
+        val file = File(outbox(context), "restore.db")
         val input = context.contentResolver.openInputStream(from) ?: throw IOException("No file")
         input.use { i -> file.outputStream().use { i.copyTo(it) } }
         Backup.read(context, file)?.let { Change.Restore(file, it) }
@@ -177,7 +168,7 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
                         Change.Undo -> Backup.stageUndo(context, app.db)
                         Change.Reset -> Backup.stageEmpty(context, app.db)
                     }
-                    folder(context)
+                    outbox(context)
                     restart()
                     null
                 }
