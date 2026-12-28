@@ -136,6 +136,13 @@
     <string name="export_gpx">导出 GPX…</string>
     <string name="export_gpx_why">轨迹看得出你住哪里，只发给信得过的人。</string>
     <string name="no_track">没有记录到轨迹。</string>
+    <string name="entertainment">娱乐</string>
+    <string name="entertainment_about">行程小票、0–60 计时，停车时玩。</string>
+    <string name="receipt">行程小票</string>
+    <string name="receipt_about">把一次行程打成小票，可以发给别人。</string>
+    <string name="sprint">0–60 计时</string>
+    <string name="sprint_about">图个乐：GPS 太慢，测不准。</string>
+    <string name="not_yet">还没做好。</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

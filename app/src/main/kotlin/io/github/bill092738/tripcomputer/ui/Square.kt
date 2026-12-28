@@ -49,11 +49,11 @@ fun ticking(press: () -> Unit): () -> Unit {
 }
 
 private val KEY_SHADOW = 5.dp
-private val DIALOG_SHADOW = 10.dp
+val DIALOG_SHADOW = 10.dp
 
 /** A hard shadow to the lower right, as in an old BIOS: this lies on top. It is drawn outside, and needs that much room there. */
 @Composable
-private fun Modifier.raised(by: Dp): Modifier {
+fun Modifier.raised(by: Dp): Modifier {
     val color = MaterialTheme.colorScheme.outline
     return drawBehind {
         val d = by.roundToPx().toFloat()

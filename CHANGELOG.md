@@ -19,6 +19,8 @@ There are no releases to download yet. The versions below are builds from source
 - **Tracks**: every trip shows the way it went as a line of dots, north up.
 - **Export**: a trip's track as GPX, and all trips as a table (CSV), through the
   phone's share menu.
+- **Entertainment**: a section of its own at the top of the settings, for what is
+  only for fun and only for a parked car.
 
 ## [0.2.6] - 2026-12-28
 
