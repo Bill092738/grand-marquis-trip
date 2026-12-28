@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">Grand Marquis Trip</string>
     <!-- Under the icon, where the full name is cut off. -->
-    <string name="launcher_name" translatable="false">GM Trip</string>
+    <string name="launcher_name" translatable="false">Marquis</string>
     <string name="channel_trip">Trip being recorded</string>
     <string name="notification_mi">%1$.1f mi · %2$d mph</string>
     <string name="notification_km">%1$.1f km · %2$d km/h</string>

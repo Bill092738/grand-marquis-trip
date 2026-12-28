@@ -11,6 +11,13 @@ There are no releases to download yet. The versions below are builds from source
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-28
+
+### Changed
+
+- The short name under the icon is Marquis instead of GM Trip, which sounded like
+  General Motors.
+
 ## [0.2.5] - 2026-12-28
 
 ### Changed
