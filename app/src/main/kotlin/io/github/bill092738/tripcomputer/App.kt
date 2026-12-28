@@ -11,6 +11,7 @@ import androidx.core.content.edit
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.data.Backup
 import io.github.bill092738.tripcomputer.data.SettingsStore
+import io.github.bill092738.tripcomputer.sound.Buzzer
 import io.github.bill092738.tripcomputer.track.Tracker
 import io.github.bill092738.tripcomputer.track.TripService
 import io.github.bill092738.tripcomputer.track.locations
@@ -22,12 +23,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 
 /** Everything that lives as long as the process, wired by hand. */
 class App : Application() {
     val db by lazy { Backup.open(this) }
     val tracker by lazy { Tracker(db.trips()) }
     val settings by lazy { SettingsStore(this) }
+    val buzzer by lazy { Buzzer(this) }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
      * One subscription for the screen and the service together. GPS stays on while one hands over to
@@ -40,12 +44,13 @@ class App : Application() {
             delay(5000)
             true
         }
-        all.shareIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.WhileSubscribed(5000))
+        all.shareIn(scope, SharingStarted.WhileSubscribed(5000))
     }
 
     override fun onCreate() {
         super.onCreate()
         TripService.createChannel(this)
+        scope.launch { settings.settings.collect { buzzer.muted = !it.sounds } }
     }
 
     /** The channel's name is shown in the phone's settings, in the language it was made in. */

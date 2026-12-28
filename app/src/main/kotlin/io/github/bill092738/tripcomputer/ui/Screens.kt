@@ -189,6 +189,13 @@ private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> Str
     }
 
 @Composable
+private fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) =
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), Modifier.weight(1f), fontSize = 24.dots)
+        SquareSwitch(on, stringResource(label), change)
+    }
+
+@Composable
 private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.settings), vm) {
     val s by vm.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -201,10 +208,8 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
         }
         Text(stringResource(R.string.night), color = Quiet, fontSize = 24.dots)
         Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 24.dots)
-            SquareSwitch(s.keepScreenOn, stringResource(R.string.keep_screen_on)) { vm.save(s.copy(keepScreenOn = it)) }
-        }
+        Toggle(R.string.keep_screen_on, s.keepScreenOn) { vm.save(s.copy(keepScreenOn = it)) }
+        Toggle(R.string.sounds, s.sounds) { vm.save(s.copy(sounds = it)) }
         val car by vm.car.collectAsStateWithLifecycle()
         val tank = s.units.fuel(car.tankCapacityGal)
         val liters = s.units == Units.KILOMETERS

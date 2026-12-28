@@ -21,6 +21,7 @@ data class Settings(
     val average: Average = Average.WITH_STOPS,
     val night: Night = Night.ALWAYS,
     val keepScreenOn: Boolean = true,
+    val sounds: Boolean = true,
     /** What the display showed last. */
     val item: Item = Item.SPEED,
     val memory: Int = Memory.JOURNEY,
@@ -33,6 +34,7 @@ class SettingsStore(private val context: Context) {
     private val average = stringPreferencesKey("average")
     private val night = stringPreferencesKey("night")
     private val keepScreenOn = booleanPreferencesKey("keepScreenOn")
+    private val sounds = booleanPreferencesKey("sounds")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -43,6 +45,7 @@ class SettingsStore(private val context: Context) {
             average = Average.entries.find { it.name == p[average] } ?: d.average,
             night = Night.entries.find { it.name == p[night] } ?: d.night,
             keepScreenOn = p[keepScreenOn] ?: d.keepScreenOn,
+            sounds = p[sounds] ?: d.sounds,
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -54,6 +57,7 @@ class SettingsStore(private val context: Context) {
             p[average] = s.average.name
             p[night] = s.night.name
             p[keepScreenOn] = s.keepScreenOn
+            p[sounds] = s.sounds
             p[item] = s.item.name
             p[memory] = s.memory
         }

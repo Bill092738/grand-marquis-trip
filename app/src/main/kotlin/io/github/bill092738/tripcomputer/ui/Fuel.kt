@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
+import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Doubt
 import io.github.bill092738.tripcomputer.core.Units
@@ -179,9 +180,11 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
     val after = (list.filter { it.id != id } + record).sortedWith(compareBy({ it.timestamp }, { if (it === record && id == 0L) Long.MAX_VALUE else it.id }))
     val at = after.indexOfFirst { it === record }
     var saved by remember { mutableStateOf(false) }
+    val beep = LocalBeep.current
     fun save() {
         if (saved) return
         saved = true
+        beep(Beep.CONFIRM)
         vm.saveFuel(record)
         vm.back()
     }

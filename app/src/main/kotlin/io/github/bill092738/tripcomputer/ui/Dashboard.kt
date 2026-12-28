@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
+import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripMeter
@@ -208,7 +209,7 @@ fun Dashboard(vm: MainViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(Sizes.GAP)) {
                 val trip = live.trip
                 Key(stringResource(R.string.menu)) { menu = if (menu == null) Entry.DISPLAY else null }
-                if (trip == null) Key(stringResource(R.string.start_trip), weight = 2.3f, lit = true, press = vm::start)
+                if (trip == null) Key(stringResource(R.string.start_trip), weight = 2.3f, lit = true, beep = Beep.CONFIRM, press = vm::start)
                 else {
                     val paused = trip.pausedAt != null
                     Key(stringResource(if (paused) R.string.resume else R.string.pause), lit = paused) { if (paused) vm.resume() else vm.pause() }
@@ -454,13 +455,15 @@ private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range:
 @Composable
 fun RowScope.Key(
     text: String, explain: String? = null, weight: Float = 1f, small: String? = null, lit: Boolean = false,
-    enabled: Boolean = true, height: Dp? = Sizes.KEY, raised: Boolean = true, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS, press: () -> Unit,
+    enabled: Boolean = true, height: Dp? = Sizes.KEY, raised: Boolean = true, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS,
+    beep: Beep = Beep.TICK, press: () -> Unit,
 ) = SlowHold(holdMs) {
+    val play = LocalBeep.current
     val on = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline
     Column(
         Modifier.weight(weight).then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight())
             .square(lit, enabled, raised)
-            .combinedClickable(enabled, role = Role.Button, onLongClick = hold, onClick = press)
+            .combinedClickable(enabled, role = Role.Button, onLongClick = hold, onClick = { play(beep); press() })
             .semantics { if (explain != null) contentDescription = explain },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
