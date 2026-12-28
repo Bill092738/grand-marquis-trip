@@ -98,7 +98,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
             t
         }
         val before = _live.value
-        val altitude = fix.altitudeM?.let { smooth(before.altitude, it, fix.aboveSea, fix.timeMs) }
+        val altitude = fix.altitudeM?.let { smooth(before.altitude, it, fix.altitudeEstimated, fix.timeMs) }
         _live.value = Live(speed, fix.accuracyM, fix.timeMs, trip, heading(before.heading, fix.bearing, speed), altitude)
     }
 

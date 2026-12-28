@@ -434,7 +434,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         }
         BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
         val why = when {
-            settings.item == Item.ALTITUDE && altitude?.aboveSea == false -> stringResource(R.string.altitude_gps)
+            settings.item == Item.ALTITUDE && altitude != null -> stringResource(if (altitude.estimated) R.string.altitude_estimated else R.string.altitude_sea)
             settings.item == Item.COMPASS && live.heading == null -> stringResource(R.string.compass_needs)
             settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
             settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)
