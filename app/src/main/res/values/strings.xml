@@ -145,7 +145,6 @@
     <string name="receipt_about">A trip as a printed slip, to send.</string>
     <string name="sprint">0–60 timer</string>
     <string name="sprint_about">Just for fun: GPS is too slow to measure it.</string>
-    <string name="not_yet">Coming soon.</string>
     <string name="receipt_track">Print the track</string>
     <string name="receipt_send">Send receipt…</string>
     <string name="receipt_cost">Fuel cost, est.</string>
@@ -224,6 +223,13 @@
     <string name="rest_title">Time for a break</string>
     <string name="rest_text">Two hours on the road.</string>
     <string name="dim">Brightness by light sensor</string>
+    <string name="sprint_stop">Stop the car.</string>
+    <string name="sprint_ready">Ready. The clock starts when you do.</string>
+    <string name="sprint_running">Eyes on the road.</string>
+    <string name="sprint_done">Done.</string>
+    <string name="sprint_best">Best</string>
+    <string name="sprint_clear">Clear best time</string>
+    <string name="sprint_note">For entertainment only. GPS reports one speed a second, so this can be off by half a second or more. Only on a closed road, never in traffic.</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
