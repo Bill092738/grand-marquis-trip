@@ -15,7 +15,7 @@ For version 0.2.6. The language of the app can be changed in the settings. The p
 From top to bottom:
 
 1. **Clock**.
-2. **Status**: recording on the left (Standby, ● Recording, Paused), GPS on the right. `GPS ±16 ft` means the position is good to about 16 feet; smaller is better.
+2. **Status**: recording on the left (Standby or `Service due`, ● Recording, Paused), GPS on the right. `GPS ±16 ft` means the position is good to about 16 feet; smaller is better.
 3. **Name of the value**. `Journey 1` or `Total 2` beside it says which memory the number comes from (section 4).
 4. **Main value**, one at a time.
 5. **Bottom row**: three more values, see section 3.
@@ -100,7 +100,16 @@ If a number looks wrong, the app asks first; you can still save it. Tap a fill-u
 
 The tank is set to 19.0 gallons (2001 model). You can change it in the settings.
 
-## 7. Settings
+## 7. Maintenance
+
+With the car stopped, open Menu → Maintenance. Add a reminder from the ones offered, or your own: every so many miles, months, or both, whichever comes first. Enter when it was last done; a new one starts with today and the odometer as it should be by now.
+
+- When something is due, the status line shows `Service due` instead of `Standby`. There are no notifications.
+- After the work, tap the reminder, then **Done today** and **Save**.
+- Miles are counted from the last fill-up and the trips since, so at least one fill-up is needed.
+- The intervals offered are only a start. Check them against your car's manual, and the dates on your inspection sticker and registration.
+
+## 8. Settings
 
 With the car stopped, open Menu → Settings: language, units, average speed with or without stops, dark screen, keep the screen on while recording, sounds, fuel tank, backup and reset.
 
@@ -112,19 +121,19 @@ The window **Entertainment** at the top is no setting. It leads to what is only 
 
 - **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. **Print the track** is off at first, as it shows where you drove.
 
-## 8. Backup and reset
+## 9. Backup and reset
 
 Under Settings → Backup, reset:
 
-- **Save to a file**: all trips, fill-ups, totals and the size of the tank in one file.
+- **Save to a file**: all trips, fill-ups, maintenance, totals and the size of the tank in one file.
 - **Send…**: the same file to cloud storage or email. It holds your tracks, which show where you live, so send it only to yourself.
 - **Restore a backup**: **replaces** everything in the app with the backup. The app asks first, then starts again.
-- **Erase everything**: like the reset button in a car that takes a pin. **Hold it for 5 seconds**, then confirm. Trips, fill-ups and totals go; settings and the size of the tank and the vehicle information stay.
+- **Erase everything**: like the reset button in a car that takes a pin. **Hold it for 5 seconds**, then confirm. Trips, fill-ups, maintenance and totals go; settings and the size of the tank and the vehicle information stay.
 - **Undo last change**: appears after a restore or an erase and brings back what was there before. Only the last change is kept.
 
 You cannot restore or erase while recording; end the trip first. Language, units and other settings are not in the backup. Uninstalling the app deletes all data, including the copy for undo, so save a backup first.
 
-## 9. If something looks wrong
+## 10. If something looks wrong
 
 | What you see | Why, and what to do |
 |---|---|

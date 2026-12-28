@@ -86,6 +86,8 @@ fun MainScreen(vm: MainViewModel) {
             Screen.Months -> MonthsPage(vm)
             Screen.Backup -> BackupPage(vm)
             Screen.Fun -> FunPage(vm)
+            Screen.Upkeep -> UpkeepPage(vm)
+            is Screen.UpkeepEntry -> UpkeepEntryPage(vm, s.id, s.preset)
             Screen.Receipt -> ReceiptPage(vm)
             Screen.Sprint -> SprintPage(vm)
             is Screen.FuelEntry -> FuelEntryPage(vm, s.id)

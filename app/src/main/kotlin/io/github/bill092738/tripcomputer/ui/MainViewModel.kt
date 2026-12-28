@@ -17,12 +17,14 @@ import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripRow
 import io.github.bill092738.tripcomputer.core.averageMpg
+import io.github.bill092738.tripcomputer.core.due
 import io.github.bill092738.tripcomputer.core.gallonsLeft
 import io.github.bill092738.tripcomputer.core.writeCsv
 import io.github.bill092738.tripcomputer.core.writeGpx
 import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
 import io.github.bill092738.tripcomputer.data.FuelRecord
+import io.github.bill092738.tripcomputer.data.MaintenanceItem
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.TrackPoint
@@ -31,6 +33,7 @@ import io.github.bill092738.tripcomputer.track.TripService
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
@@ -74,6 +77,9 @@ sealed interface Screen {
     data object Fun : Screen
     data object Receipt : Screen
     data object Sprint : Screen
+    data object Upkeep : Screen
+    /** [id] 0 is a new one, made from [preset] if there is one. */
+    data class UpkeepEntry(val id: Long, val preset: Preset?) : Screen
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -98,6 +104,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             gallonsLeft(fills, miles, car.tankCapacityGal, mpg)?.let { Range(it * mpg, average == null) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Where the odometer should be by now. Null before the first fill-up. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val odometer = fuel.flatMapLatest { fills ->
+        val last = fills?.lastOrNull() ?: return@flatMapLatest flowOf(null)
+        app.db.fuel().milesSince(last.timestamp).map { last.odometerMi + it }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** What is to be done to the car, the most urgent first. Null while loading. */
+    val upkeep = combine(app.db.upkeep().all(), odometer) { items, odometer ->
+        val zone = ZoneId.systemDefault()
+        items.map { it to due(it, odometer, LocalDate.now(zone), zone) }.sortedBy { it.second.urgency }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun saveUpkeep(item: MaintenanceItem) { viewModelScope.launch { app.db.upkeep().save(item) } }
+    fun deleteUpkeep(id: Long) { viewModelScope.launch { app.db.upkeep().delete(id) } }
     val setup = MutableStateFlow(readSetup())
     val screen = MutableStateFlow<Screen>(if (setup.value.location) Screen.Dashboard else Screen.SetupList)
 
@@ -108,6 +130,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             is Screen.Detail -> Screen.History
             is Screen.FuelEntry, Screen.Months -> Screen.Fuel
             Screen.Backup, Screen.Fun -> Screen.Settings
+            is Screen.UpkeepEntry -> Screen.Upkeep
             Screen.Receipt, Screen.Sprint -> Screen.Fun
             Screen.SetupList -> if (setup.value.complete) Screen.Settings else Screen.Dashboard
             else -> Screen.Dashboard

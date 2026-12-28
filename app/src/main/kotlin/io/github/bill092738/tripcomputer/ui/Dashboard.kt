@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Clock
+import io.github.bill092738.tripcomputer.core.DueState
 import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
@@ -110,6 +111,7 @@ private val DRIFT = listOf(0 to 0, 2 to 0, 2 to 2, 0 to 2, -2 to 2, -2 to 0, -2 
 
 private enum class Entry(val label: Int, val moving: Boolean = true) {
     DISPLAY(R.string.menu_display), TRIPS(R.string.history), FUEL(R.string.fuel, moving = false),
+    UPKEEP(R.string.upkeep, moving = false),
     STATUS(R.string.menu_status), SETTINGS(R.string.settings, moving = false),
 }
 
@@ -144,6 +146,8 @@ fun Dashboard(vm: MainViewModel) {
     val fuel by vm.fuel.collectAsStateWithLifecycle()
     val average = remember(fuel) { averageMpg(fuel.orEmpty()) }
     val range by vm.range.collectAsStateWithLifecycle()
+    val upkeep by vm.upkeep.collectAsStateWithLifecycle()
+    val due = upkeep?.any { it.second.state == DueState.DUE } == true
     val now = rememberNow()
     val stored = memories.find { it.id == settings.memory } ?: Memory(settings.memory)
     val memory = live.trip?.let { stored.plus(it, now) } ?: stored
@@ -168,6 +172,7 @@ fun Dashboard(vm: MainViewModel) {
             Entry.TRIPS -> vm.open(Screen.History)
             Entry.STATUS -> vm.open(Screen.SetupList)
             Entry.FUEL -> vm.open(Screen.Fuel)
+            Entry.UPKEEP -> vm.open(Screen.Upkeep)
             Entry.SETTINGS -> vm.open(Screen.Settings)
         }
         menu = null
@@ -183,7 +188,7 @@ fun Dashboard(vm: MainViewModel) {
         val shown = menu
         Lcd(modifier, ::step, ::ok, clear) { height ->
             Column {
-                Header(live, setup, settings.units, now, wide)
+                Header(live, setup, settings.units, now, wide, due)
                 Line()
                 if (!setup.complete) Inverse(stringResource(R.string.setup_needed)) { vm.open(Screen.SetupList) }
             }
@@ -301,7 +306,7 @@ private fun Inverse(text: String, press: () -> Unit) = Box(
 ) { Dots(text, Sizes.SMALL, color = Paper) }
 
 @Composable
-private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Boolean) {
+private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Boolean, due: Boolean) {
     val accuracy = live.accuracyM
     val within = accuracy?.let { if (units == Units.MILES) "±${(it / 0.3048).roundToInt()} ft" else "±${it.roundToInt()} m" }
     val gps = when {
@@ -313,7 +318,8 @@ private fun Header(live: Live, setup: Setup, units: Units, now: Long, wide: Bool
     }
     val trip = live.trip
     val state = when {
-        trip == null -> stringResource(R.string.state_idle)
+        // Only before setting off: on the way nothing can be done about it.
+        trip == null -> stringResource(if (due) R.string.upkeep_due else R.string.state_idle)
         trip.pausedAt != null -> stringResource(R.string.state_paused)
         else -> "● ${stringResource(R.string.state_recording)}"
     }
