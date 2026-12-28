@@ -7,6 +7,7 @@
 **The trip computer your old car never had.**
 
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff)
 ![Platform](https://img.shields.io/badge/platform-Android%2010%2B-2e7d32)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555)
@@ -156,9 +157,9 @@ be installed without deleting the trips first.
 
 ## License
 
-No license has been chosen for the app's own code yet.
+The app's own code is released under the [MIT License](LICENSE) © 2026 Bill Zhao.
 
-The font is made from Jersey 10 and Fusion Pixel and is under the SIL Open Font License 1.1, like both of them.
+The font is not: it is made from Jersey 10 and Fusion Pixel and is under the SIL Open Font License 1.1, like both of them.
 Their licenses are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
 
 Grand Marquis Trip is a private project and is not affiliated with Ford, Mercury or Volkswagen.
