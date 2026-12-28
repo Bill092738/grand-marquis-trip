@@ -92,14 +92,14 @@ object Backup {
         if (!next.renameTo(staged(context))) throw IOException("Could not keep the file")
     }
 
-    /** Like a new app from the next start on, only the size of the tank stays. [stageUndo] brings everything back. */
+    /** Like a new app from the next start on, only what is known of the car stays. [stageUndo] brings everything back. */
     suspend fun stageEmpty(context: Context, db: Db) = withContext(Dispatchers.IO) {
         val empty = File(context.noBackupFilesDir, "empty.db")
         SQLiteDatabase.deleteDatabase(empty)
         try {
             val new = Room.databaseBuilder(context, Db::class.java, empty.absolutePath).build()
             try {
-                new.fuel().setTank((db.fuel().vehicle(DEFAULT_VEHICLE).first() ?: DEFAULT_CAR).tankCapacityGal)
+                new.fuel().addVehicle(db.fuel().vehicle(DEFAULT_VEHICLE).first() ?: DEFAULT_CAR)
                 new.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
             } finally {
                 new.close()

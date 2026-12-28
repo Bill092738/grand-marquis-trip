@@ -53,9 +53,6 @@ fun FunPage(vm: MainViewModel) = Page(stringResource(R.string.entertainment), vm
 }
 
 @Composable
-fun ReceiptPage(vm: MainViewModel) = Page(stringResource(R.string.receipt), vm) { NotYet() }
-
-@Composable
 fun SprintPage(vm: MainViewModel) = Page(stringResource(R.string.sprint), vm) { NotYet() }
 
 @Composable

@@ -206,7 +206,7 @@ private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> Str
     }
 
 @Composable
-private fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) =
+fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) =
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(label), Modifier.weight(1f), fontSize = 24.dots)
         SquareSwitch(on, stringResource(label), change)

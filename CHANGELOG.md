@@ -21,6 +21,9 @@ There are no releases to download yet. The versions below are builds from source
   phone's share menu.
 - **Entertainment**: a section of its own at the top of the settings, for what is
   only for fun and only for a parked car.
+- **Trip receipt**: a trip as a slip printed in dots, to send as a picture, with
+  the car's year, make, model, trim and engine on it. What is left blank is not
+  printed. The track is only printed if you ask for it.
 
 ## [0.2.6] - 2026-12-28
 

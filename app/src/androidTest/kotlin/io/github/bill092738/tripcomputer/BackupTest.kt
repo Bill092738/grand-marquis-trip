@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.data.Backup
 import io.github.bill092738.tripcomputer.data.Db
 import io.github.bill092738.tripcomputer.data.FuelRecord
@@ -61,10 +62,12 @@ class BackupTest {
     @Test fun eraseKeepsTheTankAndCanBeUndone() = runBlocking {
         fill(100.0)
         db.fuel().setTank(20.0)
+        db.fuel().setCar(CarInfo(make = "Mercury"))
         Backup.stageEmpty(context, db)
         restart()
         assertEquals(emptyList<Double>(), miles())
         assertEquals(20.0, db.fuel().vehicle(1).first()!!.tankCapacityGal, 0.0)
+        assertEquals("Mercury", db.fuel().vehicle(1).first()!!.make)
         fill(300.0)
         Backup.stageUndo(context, db)
         restart()

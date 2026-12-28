@@ -110,6 +110,8 @@ Menu → Vehicle status checks location, notifications and running in the backgr
 
 The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.
 
+- **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. **Print the track** is off at first, as it shows where you drove.
+
 ## 8. Backup and reset
 
 Under Settings → Backup, reset:
@@ -117,7 +119,7 @@ Under Settings → Backup, reset:
 - **Save to a file**: all trips, fill-ups, totals and the size of the tank in one file.
 - **Send…**: the same file to cloud storage or email. It holds your tracks, which show where you live, so send it only to yourself.
 - **Restore a backup**: **replaces** everything in the app with the backup. The app asks first, then starts again.
-- **Erase everything**: like the reset button in a car that takes a pin. **Hold it for 5 seconds**, then confirm. Trips, fill-ups and totals go; settings and the size of the tank stay.
+- **Erase everything**: like the reset button in a car that takes a pin. **Hold it for 5 seconds**, then confirm. Trips, fill-ups and totals go; settings and the size of the tank and the vehicle information stay.
 - **Undo last change**: appears after a restore or an erase and brings back what was there before. Only the last change is kept.
 
 You cannot restore or erase while recording; end the trip first. Language, units and other settings are not in the backup. Uninstalling the app deletes all data, including the copy for undo, so save a backup first.
