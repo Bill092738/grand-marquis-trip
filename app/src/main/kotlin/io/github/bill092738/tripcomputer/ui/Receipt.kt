@@ -2,6 +2,7 @@ package io.github.bill092738.tripcomputer.ui
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,8 @@ import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.Place
 import io.github.bill092738.tripcomputer.core.Row as Slip
+import io.github.bill092738.tripcomputer.core.SITE
+import io.github.bill092738.tripcomputer.core.SITE_QR
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.core.costPerMile
@@ -61,13 +66,19 @@ import kotlinx.coroutines.withContext
 private const val DOT_PX = 4
 private const val PAPER_DOTS = 216
 private const val EDGE_DOTS = 10
+/** Of a square of the QR code. With one, a phone would have trouble reading it off another. */
+private const val QR_DOTS = 2
+/** Around the paper in the picture that is sent. */
+private const val FRAME_DOTS = 14
 
-/** Prints [rows] on a strip of paper, dot by dot. */
+/** Prints [rows] on a strip of paper, dot by dot. Around the torn edges it is transparent. */
 fun printReceipt(context: Context, rows: List<Slip>, places: List<Place>): Bitmap {
     val font = ResourcesCompat.getFont(context, R.font.dots)
     fun ink(dots: Int) = Paint().apply { typeface = font; textSize = 12f * dots * DOT_PX; color = Color.BLACK; isAntiAlias = false }
     val small = ink(1)
     val large = ink(2)
+    // Three quarters of the size and still whole pixels; only for Latin, which has no half dots.
+    val tiny = ink(1).apply { textSize = 12f * 3 }
     val width = PAPER_DOTS * DOT_PX
     val room = (width - 2 * EDGE_DOTS * DOT_PX).toFloat()
     val left = (EDGE_DOTS * DOT_PX).toFloat()
@@ -112,6 +123,19 @@ fun printReceipt(context: Context, rows: List<Slip>, places: List<Place>): Bitma
                 }
                 y += high * DOT_PX
             }
+            Slip.About -> {
+                val side = SITE_QR.size * QR_DOTS * DOT_PX
+                y += 4 * DOT_PX
+                if (canvas != null) for ((r, squares) in SITE_QR.withIndex()) for ((c, square) in squares.withIndex()) if (square == '#') {
+                    val dot = QR_DOTS * DOT_PX.toFloat()
+                    canvas.drawRect(left + c * dot, y + r * dot, left + (c + 1) * dot, y + (r + 1) * dot, small)
+                }
+                val lines = listOf(context.getString(R.string.app_name)) + SITE.removePrefix("https://").removeSuffix("/").split("/", limit = 2).let { (host, path) -> listOf(host, "/$path") }
+                val high = 13 * DOT_PX
+                val top = y + (side - lines.size * high) / 2
+                for ((i, text) in lines.withIndex()) canvas?.drawText(text, left + side + 9 * DOT_PX, (top + i * high + high * 3 / 4).toFloat(), tiny)
+                y += side
+            }
         }
         return y + 12 * DOT_PX
     }
@@ -120,13 +144,22 @@ fun printReceipt(context: Context, rows: List<Slip>, places: List<Place>): Bitma
     val canvas = Canvas(picture)
     canvas.drawColor(Color.WHITE)
     lay(canvas)
-    // Torn off above and below: teeth of black, as wide as they are far apart.
+    // Torn off above and below: teeth as wide as they are far apart.
+    val gone = Paint().apply { blendMode = BlendMode.CLEAR }
     for (d in 0 until PAPER_DOTS step 6) for ((from, high) in listOf(0 to 1, 1 to 2)) {
         for (top in listOf(0, picture.height - high * DOT_PX)) {
-            canvas.drawRect(((d + from) * DOT_PX).toFloat(), top.toFloat(), ((d + 4 - from) * DOT_PX).toFloat(), (top + high * DOT_PX).toFloat(), small)
+            canvas.drawRect(((d + from) * DOT_PX).toFloat(), top.toFloat(), ((d + 4 - from) * DOT_PX).toFloat(), (top + high * DOT_PX).toFloat(), gone)
         }
     }
     return picture
+}
+
+/** The [paper] lying on [ground], so that it is seen as a slip wherever it is sent. */
+fun framed(paper: Bitmap, ground: Int): Bitmap {
+    val frame = FRAME_DOTS * DOT_PX
+    return createBitmap(paper.width + 2 * frame, paper.height + 2 * frame).also {
+        Canvas(it).run { drawColor(ground); drawBitmap(paper, frame.toFloat(), frame.toFloat(), null) }
+    }
 }
 
 private fun rows(context: Context, trip: Trip, settings: Settings, fills: List<FuelRecord>, car: CarInfo, track: Boolean): List<Slip> {
@@ -135,7 +168,7 @@ private fun rows(context: Context, trip: Trip, settings: Settings, fills: List<F
     val cost = tripCost(trip.distanceMi, costPerMile(fills))?.let(::dollars) ?: "---"
     val start = Date(trip.startTime)
     return receipt(
-        title = context.getString(R.string.app_name),
+        title = context.getString(R.string.receipt),
         date = "${day(trip.startTime)}  ${DateFormat.getTimeInstance(DateFormat.SHORT).format(start)}",
         car = car,
         facts = listOfNotNull(
@@ -176,6 +209,8 @@ fun ReceiptPage(vm: MainViewModel) = Page(stringResource(R.string.receipt), vm) 
         val places = if (track) vm.points(trip.id) else emptyList()
         value = withContext(Dispatchers.Default) { printReceipt(context, rows(context, trip, settings, fills.orEmpty(), car, track && places.isNotEmpty()), places) }
     }
+    // By day darker than the page, or white paper would hardly show.
+    val ground = MaterialTheme.colorScheme.run { if (background == Dark.background) background else secondaryContainer }.toArgb()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth().padding(end = 6.dp), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
             Key("▼", stringResource(R.string.older), height = 60.dp, enabled = at < list.lastIndex) { at++ }
@@ -186,7 +221,7 @@ fun ReceiptPage(vm: MainViewModel) = Page(stringResource(R.string.receipt), vm) 
         Toggle(R.string.receipt_track, track) { track = it }
         Press(stringResource(R.string.car_info)) { editing = true }
         if (car.blank) Text(stringResource(R.string.car_info_why), color = Quiet, fontSize = 24.dots)
-        Press(stringResource(R.string.receipt_send), Modifier.padding(bottom = 16.dp), lit = true, enabled = picture != null) { picture?.let { vm.sharePicture(context, it, trip) } }
+        Press(stringResource(R.string.receipt_send), Modifier.padding(bottom = 16.dp), lit = true, enabled = picture != null) { picture?.let { vm.sharePicture(context, framed(it, ground), trip) } }
     }
     if (editing) CarDialog(car, { editing = false }) { new, keep ->
         if (keep) { vm.setCar(new); own = null } else own = new
