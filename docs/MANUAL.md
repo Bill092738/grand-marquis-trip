@@ -14,7 +14,7 @@ For version 0.2.6. The language of the app can be changed in the settings. The p
 
 From top to bottom:
 
-1. **Clock**.
+1. **Clock**, with seconds.
 2. **Status**: recording on the left (Standby or `Service due`, ● Recording, Paused), GPS on the right. `GPS ±16 ft` means the position is good to about 16 feet; smaller is better.
 3. **Name of the value**. `Journey 1` or `Total 2` beside it says which memory the number comes from (section 4).
 4. **Main value**, one at a time.
