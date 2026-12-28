@@ -75,7 +75,28 @@ recording with the car's Bluetooth.
   is the joke and the point.
 - **Trip receipt.** At journey end, render a dot-matrix "receipt"
   image (distance, time, mpg, cost) to share. Best done together
-  with the track view.
+  with the track view. Author addition 2026-12-28: the receipt
+  carries a **vehicle information block** the user fills in once
+  (year, make, model, trim, engine — e.g. "2001 Mercury Grand
+  Marquis GS, 4.6L V8") and can edit per receipt, so the ticket
+  names the actual car instead of being generic. Stored with the
+  vehicle record; every field optional, blank fields simply do
+  not print.
+
+## Where the fun features live (author-specified 2026-12-28)
+
+Entertainment features — the ones not meant to be touched while
+driving (trip receipt, 0–60 timer, and kin) — do not sit in the
+driving display or its rotation. Their home is the **Settings
+screen, pinned at the top as their own entry, visually separate
+from the settings below**: a single monochrome dialog-style panel
+with a drop shadow, in the app's BIOS/dot-matrix language, sitting
+above the ordinary settings list. Tapping it opens the
+entertainment section: a menu of those features (generate trip
+receipt first among them), each opening its own screen. The
+separation is the point — driving functions stay glanceable and
+untouchable at speed; parked-car fun is one deliberate tap into a
+visibly different place.
 
 ## Sound design (author-specified 2026-12-28)
 
