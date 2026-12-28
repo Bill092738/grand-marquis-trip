@@ -37,6 +37,16 @@ class ReadabilityTest {
         }
     }
 
+    /** Pages for a parked car are smaller, but no smaller than ordinary text on a phone; and really smaller than the display. */
+    @Test fun parkedPages() {
+        for (density in listOf(1.5f, 2f, 2.625f, 2.75f, 3f, 3.5f, 4f)) {
+            val text = evenDots(24 * PARKED * density) / density
+            assertTrue("$density: $text", text in 16f..24f)
+            assertTrue("$density", evenDots(32 * PARKED * density) / density >= text)
+        }
+        assertTrue(PARKED_KEY >= 48.dp)
+    }
+
     @Test fun sizes() {
         assertTrue(Sizes.NUMBER >= 32.dp && Sizes.CLOCK >= 32.dp)
         assertTrue(Sizes.SMALL >= 24.dp && Sizes.LABEL >= 24.dp)

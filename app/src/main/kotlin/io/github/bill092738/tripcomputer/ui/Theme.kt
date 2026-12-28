@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.Font
@@ -71,9 +72,31 @@ val DotFont = FontFamily(Font(R.font.dots))
  * out uneven, and half a dot, by which Chinese is bolder, blurred.
  */
 val Int.dots: TextUnit
-    @Composable get() = with(LocalDensity.current) { evenDots(this@dots.sp.toPx()).toSp() }
+    @Composable get() {
+        val size = if (LocalParked.current) this * PARKED else toFloat()
+        return with(LocalDensity.current) { evenDots(size.sp.toPx()).toSp() }
+    }
+
+/** Pages that are only read standing, the phone perhaps in the hand: smaller type, more of it, and air between the lines. */
+val LocalParked = staticCompositionLocalOf { false }
+internal const val PARKED = 0.75f
+
+/** The type of a page for a parked car. The display and what is used on the way or at the pump keep theirs. */
+@Composable
+fun Parked(content: @Composable () -> Unit) = CompositionLocalProvider(LocalParked provides true) {
+    MaterialTheme(MaterialTheme.colorScheme, typography = Dense, content = content)
+}
 
 internal fun evenDots(px: Float): Float = (px / 24).roundToInt().coerceAtLeast(1) * 24f
+
+private val Dense = Typography(fontFamily = DotFont).run {
+    copy(
+        headlineSmall = headlineSmall.copy(lineHeight = 32.sp),
+        bodyLarge = bodyLarge.copy(lineHeight = 24.sp),
+        bodyMedium = bodyMedium.copy(lineHeight = 24.sp),
+        labelLarge = labelLarge.copy(lineHeight = 24.sp),
+    )
+}
 
 /** Lines further apart, as text is larger here than Material expects. */
 private val Roomy = Typography(fontFamily = DotFont).run {

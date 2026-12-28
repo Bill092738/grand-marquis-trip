@@ -233,6 +233,9 @@
     <string name="stations">Station prices</string>
     <string name="stations_about">What each charged last, in the past 90 days.</string>
     <string name="stations_none">Note the station and the total with a fill-up, and its price appears here.</string>
+    <string name="section_display">Display</string>
+    <string name="section_sounds">On the way</string>
+    <string name="section_car">Car and data</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>

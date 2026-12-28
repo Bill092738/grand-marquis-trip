@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,10 +25,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import io.github.bill092738.tripcomputer.core.Beep
@@ -73,19 +72,19 @@ fun Modifier.square(lit: Boolean, enabled: Boolean = true, raised: Boolean = tru
 /** A key as wide as its text. */
 @Composable
 fun Press(text: String, modifier: Modifier = Modifier, lit: Boolean = false, enabled: Boolean = true, role: Role = Role.Button, press: () -> Unit) = Box(
-    modifier.heightIn(min = 60.dp).square(lit, enabled).clickable(enabled, role = role, onClick = ticking(press))
+    modifier.heightIn(min = if (LocalParked.current) 48.dp else 60.dp).square(lit, enabled).clickable(enabled, role = role, onClick = ticking(press))
         .semantics { if (role == Role.RadioButton) selected = lit }.padding(horizontal = 16.dp),
     contentAlignment = Alignment.Center,
 ) { Text(text, color = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline, fontSize = 24.dots) }
 
+/** Only the picture of a switch: what is pressed is the whole line it stands in. */
 @Composable
-fun SquareSwitch(on: Boolean, explain: String, change: (Boolean) -> Unit) {
-    val beep = LocalBeep.current
+fun SquareSwitch(on: Boolean) {
+    val size = if (LocalParked.current) DpSize(60.dp, 34.dp) else DpSize(76.dp, 44.dp)
     Box(
-        Modifier.size(76.dp, 44.dp).border(LINE, Ink).toggleable(on, role = Role.Switch) { beep(Beep.TICK); change(it) }
-            .semantics { contentDescription = explain }.padding(8.dp),
+        Modifier.size(size).border(LINE, Ink).padding(size.height / 6),
         contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-    ) { Box(Modifier.width(28.dp).fillMaxHeight().then(if (on) Modifier.background(Ink) else Modifier.border(LINE, Ink))) }
+    ) { Box(Modifier.width(size.width * 0.37f).fillMaxHeight().then(if (on) Modifier.background(Ink) else Modifier.border(LINE, Ink))) }
 }
 
 @Composable

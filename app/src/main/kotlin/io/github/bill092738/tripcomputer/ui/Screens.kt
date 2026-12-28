@@ -27,9 +27,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -39,6 +41,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
@@ -100,24 +103,36 @@ fun MainScreen(vm: MainViewModel) {
     val red = Red
     Surface(Modifier.fillMaxSize().drawWithContent { drawContent(); if (tooFast) frame(red, 10.dp.toPx()) }, color = MaterialTheme.colorScheme.background) {
         BreakFlash(vm)
-        when (val s = screen) {
-            Screen.Dashboard -> Dashboard(vm)
-            Screen.History -> History(vm)
-            is Screen.Detail -> Detail(vm, s.id)
-            Screen.Settings -> SettingsPage(vm)
-            Screen.SetupList -> SetupPage(vm)
-            Screen.Fuel -> FuelPage(vm)
-            Screen.Months -> MonthsPage(vm)
-            Screen.Stations -> StationsPage(vm)
-            Screen.Backup -> BackupPage(vm)
-            Screen.Fun -> FunPage(vm)
-            Screen.Auto -> AutoPage(vm)
-            Screen.Upkeep -> UpkeepPage(vm)
-            is Screen.UpkeepEntry -> UpkeepEntryPage(vm, s.id, s.preset)
-            Screen.Receipt -> ReceiptPage(vm)
-            Screen.Sprint -> SprintPage(vm)
-            is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
-        }
+        val shown = screen
+        if (shown.parked) Parked { Shown(vm, shown) } else Shown(vm, shown)
+    }
+}
+
+/** Set in the smaller type: settings and what is only done standing. */
+private val Screen.parked get() = when (this) {
+    Screen.Settings, Screen.SetupList, Screen.Auto, Screen.Backup, Screen.Fun, Screen.Receipt, Screen.Upkeep, is Screen.UpkeepEntry -> true
+    else -> false
+}
+
+@Composable
+private fun Shown(vm: MainViewModel, screen: Screen) {
+    when (val s = screen) {
+        Screen.Dashboard -> Dashboard(vm)
+        Screen.History -> History(vm)
+        is Screen.Detail -> Detail(vm, s.id)
+        Screen.Settings -> SettingsPage(vm)
+        Screen.SetupList -> SetupPage(vm)
+        Screen.Fuel -> FuelPage(vm)
+        Screen.Months -> MonthsPage(vm)
+        Screen.Stations -> StationsPage(vm)
+        Screen.Backup -> BackupPage(vm)
+        Screen.Fun -> FunPage(vm)
+        Screen.Auto -> AutoPage(vm)
+        Screen.Upkeep -> UpkeepPage(vm)
+        is Screen.UpkeepEntry -> UpkeepEntryPage(vm, s.id, s.preset)
+        Screen.Receipt -> ReceiptPage(vm)
+        Screen.Sprint -> SprintPage(vm)
+        is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
     }
 }
 
@@ -260,11 +275,16 @@ private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> Str
     }
 
 @Composable
-fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) =
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) {
+    val beep = LocalBeep.current
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { beep(Beep.TICK); change(it) }.heightIn(min = if (LocalParked.current) 48.dp else 64.dp),
+        Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+    ) {
         Text(stringResource(label), Modifier.weight(1f), fontSize = 24.dots)
-        SquareSwitch(on, stringResource(label), change)
+        SquareSwitch(on)
     }
+}
 
 @Composable
 private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.settings), vm) {
@@ -273,20 +293,26 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
     val pinned = LocalConfiguration.current.run { screenHeightDp > screenWidthDp }
     val panel = @Composable { FunPanel { vm.open(Screen.Fun) } }
     if (pinned) panel()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.spacedBy(SETTINGS_GAP)) {
         if (!pinned) panel()
+        Section(R.string.section_display)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Language()
-        Text(stringResource(R.string.units), color = Quiet, fontSize = 24.dots)
-        Choice(Units.entries, s.units, { stringResource(if (it == Units.MILES) R.string.units_mi else R.string.units_km) }) { vm.save(s.copy(units = it)) }
-        Text(stringResource(R.string.average_speed), color = Quiet, fontSize = 24.dots)
-        Choice(Average.entries, s.average, { stringResource(if (it == Average.MOVING) R.string.average_without_stops else R.string.average_with_stops) }) {
-            vm.save(s.copy(average = it))
+        Setting(R.string.units) {
+            Choice(Units.entries, s.units, { stringResource(if (it == Units.MILES) R.string.units_mi else R.string.units_km) }) { vm.save(s.copy(units = it)) }
         }
-        Text(stringResource(R.string.night), color = Quiet, fontSize = 24.dots)
-        Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
+        Setting(R.string.average_speed) {
+            Choice(Average.entries, s.average, { stringResource(if (it == Average.MOVING) R.string.average_without_stops else R.string.average_with_stops) }) {
+                vm.save(s.copy(average = it))
+            }
+        }
+        Setting(R.string.night) {
+            Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
+        }
         Toggle(R.string.keep_screen_on, s.keepScreenOn) { vm.save(s.copy(keepScreenOn = it)) }
         val activity = LocalActivity.current
         if (activity != null && remember { hasLightSensor(activity) }) Toggle(R.string.dim, s.dimByLight) { vm.save(s.copy(dimByLight = it)) }
+
+        Section(R.string.section_sounds)
         Toggle(R.string.sounds, s.sounds) { vm.save(s.copy(sounds = it)) }
         Toggle(R.string.speed_warnings, s.speedWarnings) { vm.save(s.copy(speedWarnings = it)) }
         if (s.speedWarnings) {
@@ -297,28 +323,47 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
             Stepper(R.string.speed_remind, shown(s.remindMph)) { vm.save(s.copy(remindMph = moved(s.remindMph, it).coerceIn(20.0, s.warnMph - apart))) }
             Stepper(R.string.speed_warn, shown(s.warnMph)) { vm.save(s.copy(warnMph = moved(s.warnMph, it).coerceIn(s.remindMph + apart, 120.0))) }
             val beep = LocalBeep.current
-            Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds) { beep(Beep.POLITE); beep(Beep.HARSH) }
+            Press(stringResource(R.string.speed_listen), enabled = s.sounds) { beep(Beep.POLITE); beep(Beep.HARSH) }
         }
         Toggle(R.string.rest_reminder, s.restReminder) { vm.save(s.copy(restReminder = it)) }
-        Text(stringResource(if (s.units == Units.MILES) R.string.mile_mi else R.string.mile_km), color = Quiet, fontSize = 24.dots)
-        Choice(Mile.entries, s.mile, { stringResource(when (it) { Mile.VOICE -> R.string.mile_voice; Mile.NOTES -> R.string.mile_notes; Mile.OFF -> R.string.mile_off }) }) { vm.save(s.copy(mile = it)) }
-        if (s.mile != Mile.OFF) Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds, press = vm::listenToMile)
+        Setting(if (s.units == Units.MILES) R.string.mile_mi else R.string.mile_km) {
+            Choice(Mile.entries, s.mile, { stringResource(when (it) { Mile.VOICE -> R.string.mile_voice; Mile.NOTES -> R.string.mile_notes; Mile.OFF -> R.string.mile_off }) }) { vm.save(s.copy(mile = it)) }
+        }
+        if (s.mile != Mile.OFF) Press(stringResource(R.string.speed_listen), enabled = s.sounds, press = vm::listenToMile)
+
+        Section(R.string.section_car)
         val car by vm.car.collectAsStateWithLifecycle()
         val tank = s.units.fuel(car.tankCapacityGal)
         val liters = s.units == Units.KILOMETERS
         fun step(by: Int) = vm.setTank(((tank + by * if (liters) 1.0 else 0.5).coerceIn(s.units.fuel(5.0), s.units.fuel(50.0))) / s.units.fuel(1.0))
         Stepper(R.string.tank, "${oneDecimal(tank)} ${if (liters) "L" else "gal"}", ::step)
-        Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.auto)) { vm.open(Screen.Auto) } }
-        Row(Modifier.padding(top = 16.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
-        Row(Modifier.padding(top = 16.dp, bottom = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
+        for ((label, to) in listOf(R.string.auto to Screen.Auto, R.string.backup to Screen.Backup, R.string.menu_status to Screen.SetupList)) {
+            Row(Modifier.padding(end = 6.dp)) { Key(stringResource(label)) { vm.open(to) } }
+        }
+        Spacer(Modifier.height(8.dp))
     }
+}
+
+/** Between one setting and the next. Twice as much as within one, so that what belongs together is seen at once. */
+private val SETTINGS_GAP = 16.dp
+
+@Composable
+private fun Section(name: Int) = Column(Modifier.padding(top = 10.dp)) {
+    Text(stringResource(name), fontSize = 32.dots, lineHeight = 32.sp)
+    HorizontalDivider(Modifier.padding(top = 4.dp), thickness = 2.dp, color = Quiet)
+}
+
+@Composable
+private fun Setting(label: Int, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(SETTINGS_GAP / 2)) {
+    Text(stringResource(label), color = Quiet, fontSize = 24.dots)
+    content()
 }
 
 /** A number that is changed in steps. */
 @Composable
 private fun Stepper(label: Int, value: String, step: (Int) -> Unit) =
-    Row(Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 8.dp), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
-        Column(Modifier.weight(2f)) {
+    Row(Modifier.fillMaxWidth().padding(end = 6.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(2.6f)) {
             Text(stringResource(label), color = Quiet, fontSize = 24.dots)
             Text(value, style = Digits, fontSize = 32.dots)
         }
@@ -332,9 +377,10 @@ private fun Stepper(label: Int, value: String, step: (Int) -> Unit) =
 private fun Language() {
     val manager = LocalContext.current.getSystemService(LocaleManager::class.java)
     val now = LocalConfiguration.current.locales[0].language
-    Text(stringResource(R.string.language), color = Quiet, fontSize = 24.dots)
-    Choice(listOf("en", "zh"), if (now == "zh") now else "en", { if (it == "zh") "中文" else "English" }) {
-        manager.applicationLocales = LocaleList.forLanguageTags(it)
+    Setting(R.string.language) {
+        Choice(listOf("en", "zh"), if (now == "zh") now else "en", { if (it == "zh") "中文" else "English" }) {
+            manager.applicationLocales = LocaleList.forLanguageTags(it)
+        }
     }
 }
 
