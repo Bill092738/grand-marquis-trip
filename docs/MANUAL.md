@@ -124,6 +124,8 @@ Menu → Vehicle status checks location, notifications and running in the backgr
 
 They work behind other apps too while a trip is being recorded. **Listen** plays both, so you can set the volume before driving. With sounds off, only the red border is left.
 
+**Every 20 miles** of the journey (30 km in kilometers) you hear a short line with the distance and, in turn, the time, the average speed or the fuel used. It uses the phone's own voice, in the language of the app, and only one that works without the internet. While a navigation app speaks, it waits. Choose **Notes** for four rising notes instead, or **Nothing**. Without a suitable voice you hear the notes.
+
 The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.
 
 - **Trip receipt**: choose a trip with ▲ and ▼, then **Send receipt**. Distance, time, speeds, average economy and the estimated fuel cost are printed. Under **Vehicle information** enter year, make, model, trim and engine: **Save** keeps them for every receipt, **This receipt only** changes just this one. What is left blank is not printed. **Print the track** is off at first, as it shows where you drove.

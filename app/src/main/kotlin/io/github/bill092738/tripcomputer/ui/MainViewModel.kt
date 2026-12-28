@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
 import io.github.bill092738.tripcomputer.core.CarInfo
 import io.github.bill092738.tripcomputer.core.EPA_MPG
+import io.github.bill092738.tripcomputer.core.Milestones
 import io.github.bill092738.tripcomputer.core.TripRow
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.due
@@ -25,6 +26,7 @@ import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.MaintenanceItem
+import io.github.bill092738.tripcomputer.data.Memory
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.TrackPoint
@@ -195,6 +197,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: IOException) {
                 Log.e("Share", "receipt not written", e)
             }
+        }
+    }
+
+    /** As at the second mark, with the journey as it is. */
+    fun listenToMile() {
+        viewModelScope.launch {
+            val journey = memories.value.find { it.id == Memory.JOURNEY } ?: Memory(Memory.JOURNEY)
+            val mark = 2 * Milestones.every(settings.value.units)
+            app.mileVoice.tell(mark, journey.copy(durationMs = 38 * 60_000L))
         }
     }
 

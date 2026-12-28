@@ -70,6 +70,7 @@ import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.data.Average
+import io.github.bill092738.tripcomputer.data.Mile
 import io.github.bill092738.tripcomputer.data.Night
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.TrackPoint
@@ -256,6 +257,9 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
             val beep = LocalBeep.current
             Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds) { beep(Beep.POLITE); beep(Beep.HARSH) }
         }
+        Text(stringResource(if (s.units == Units.MILES) R.string.mile_mi else R.string.mile_km), color = Quiet, fontSize = 24.dots)
+        Choice(Mile.entries, s.mile, { stringResource(when (it) { Mile.VOICE -> R.string.mile_voice; Mile.NOTES -> R.string.mile_notes; Mile.OFF -> R.string.mile_off }) }) { vm.save(s.copy(mile = it)) }
+        if (s.mile != Mile.OFF) Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds, press = vm::listenToMile)
         val car by vm.car.collectAsStateWithLifecycle()
         val tank = s.units.fuel(car.tankCapacityGal)
         val liters = s.units == Units.KILOMETERS
