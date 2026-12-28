@@ -108,6 +108,7 @@ fun MainScreen(vm: MainViewModel) {
             Screen.SetupList -> SetupPage(vm)
             Screen.Fuel -> FuelPage(vm)
             Screen.Months -> MonthsPage(vm)
+            Screen.Stations -> StationsPage(vm)
             Screen.Backup -> BackupPage(vm)
             Screen.Fun -> FunPage(vm)
             Screen.Auto -> AutoPage(vm)

@@ -28,7 +28,7 @@ class ScreensTest {
         val fuel = app.db.fuel()
         val (trip, fill) = runBlocking {
             trips.addVehicle(DEFAULT_CAR)
-            fuel.save(FuelRecord(timestamp = 1, gallons = 10.0, totalCost = 30.0, odometerMi = 1.0))
+            fuel.save(FuelRecord(timestamp = 1, gallons = 10.0, totalCost = 30.0, odometerMi = 1.0, stationNote = "test"))
             trips.insert(Trip(startTime = 1, endTime = 2, note = "test")) to fuel.all().first().first { it.timestamp == 1L }.id
         }
         try {
@@ -38,7 +38,7 @@ class ScreensTest {
                     Thread.sleep(1500)
                     for (screen in listOf(
                         Screen.Dashboard, Screen.History, Screen.Detail(trip), Screen.Fuel, Screen.FuelEntry(0), Screen.FuelEntry(fill),
-                        Screen.Settings, Screen.SetupList, Screen.Months, Screen.Backup, Screen.Fun, Screen.Receipt, Screen.Sprint, Screen.Auto, Screen.Upkeep, Screen.UpkeepEntry(0, Preset.OIL), Screen.Dashboard,
+                        Screen.Settings, Screen.SetupList, Screen.Months, Screen.Stations, Screen.Backup, Screen.Fun, Screen.Receipt, Screen.Sprint, Screen.Auto, Screen.Upkeep, Screen.UpkeepEntry(0, Preset.OIL), Screen.Dashboard,
                     )) {
                         scenario.onActivity { it.viewModels<MainViewModel>().value.open(screen) }
                         Thread.sleep(500)

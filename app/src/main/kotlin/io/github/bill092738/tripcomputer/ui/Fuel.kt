@@ -50,10 +50,11 @@ import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Doubt
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
-import io.github.bill092738.tripcomputer.core.doubts
 import io.github.bill092738.tripcomputer.core.costPerMile
+import io.github.bill092738.tripcomputer.core.doubts
 import io.github.bill092738.tripcomputer.core.months
 import io.github.bill092738.tripcomputer.core.mpgOfEach
+import io.github.bill092738.tripcomputer.core.stations
 import io.github.bill092738.tripcomputer.core.typed
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import java.text.DateFormat
@@ -88,6 +89,7 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
                 Key(stringResource(R.string.fuel_add), weight = 1.5f, lit = true) { vm.open(Screen.FuelEntry(0)) }
                 Key(stringResource(R.string.monthly)) { vm.open(Screen.Months) }
             }
+            if (list.isNotEmpty()) Press(stringResource(R.string.stations), Modifier.padding(bottom = 12.dp)) { vm.open(Screen.Stations) }
             if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.dots)
         }
         items(list.indices.reversed().toList(), key = { list[it].id }) { i ->
@@ -131,6 +133,33 @@ fun MonthsPage(vm: MainViewModel) = Page(stringResource(R.string.monthly), vm) {
                     if (m.unpriced > 0) Text(pluralStringResource(R.plurals.unpriced, m.unpriced, m.unpriced), color = Quiet, fontSize = 24.dots)
                 }
                 Text(if (m.cost > 0) "$" + fixed(m.cost, 2) else "---", style = Digits, fontSize = 40.dots)
+            }
+            HorizontalDivider(thickness = 2.dp)
+        }
+    }
+}
+
+@Composable
+fun StationsPage(vm: MainViewModel) = Page(stringResource(R.string.stations), vm) {
+    val fills by vm.fuel.collectAsStateWithLifecycle()
+    val units = vm.settings.collectAsStateWithLifecycle().value.units
+    val list = fills ?: return@Page
+    val stations = remember(list) { stations(list.map { it.stationNote to it }, Clock.now()) }
+    Text(stringResource(if (stations.isEmpty()) R.string.stations_none else R.string.stations_about), color = Quiet, fontSize = 24.dots)
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(stations, key = { it.name.lowercase() }) { s ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.name, fontSize = 24.dots, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(day(s.at), color = Quiet, fontSize = 24.dots)
+                    // What it would save or cost to go there instead of to the cheapest.
+                    val more = (s.price - stations.first().price) / units.fuel(1.0)
+                    if (more >= 0.0005) Text("+$" + fixed(more, 3), color = Quiet, fontSize = 24.dots)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("$" + fixed(s.price / units.fuel(1.0), 3), style = Digits, fontSize = 40.dots)
+                    Text("/ ${fuelUnit(units)}", color = Quiet, fontSize = 24.dots)
+                }
             }
             HorizontalDivider(thickness = 2.dp)
         }
