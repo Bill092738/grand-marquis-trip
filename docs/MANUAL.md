@@ -108,6 +108,8 @@ With the car stopped, open Menu → Settings: language, units, average speed wit
 
 Menu → Vehicle status checks location, notifications and running in the background. Tapping “Setup not finished” on the display leads there too.
 
+The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.
+
 ## 8. Backup and reset
 
 Under Settings → Backup, reset:

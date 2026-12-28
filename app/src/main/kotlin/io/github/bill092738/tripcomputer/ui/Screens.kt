@@ -85,6 +85,9 @@ fun MainScreen(vm: MainViewModel) {
             Screen.Fuel -> FuelPage(vm)
             Screen.Months -> MonthsPage(vm)
             Screen.Backup -> BackupPage(vm)
+            Screen.Fun -> FunPage(vm)
+            Screen.Receipt -> ReceiptPage(vm)
+            Screen.Sprint -> SprintPage(vm)
             is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
         }
     }
@@ -94,7 +97,8 @@ fun MainScreen(vm: MainViewModel) {
 fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), fontSize = 32.dots, maxLines = 1)
+            // A long one still has to fit beside the key.
+            Text(title, Modifier.weight(1f), fontSize = if (title.length > 11) 24.dots else 32.dots, maxLines = 1)
             TextKey(vm::back) { Text(stringResource(R.string.back), fontSize = 24.dots) }
         }
         content()
@@ -211,7 +215,12 @@ private fun Toggle(label: Int, on: Boolean, change: (Boolean) -> Unit) =
 @Composable
 private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.settings), vm) {
     val s by vm.settings.collectAsStateWithLifecycle()
+    // It stays in place while the settings scroll below, unless the phone lies on its side and has no room for that.
+    val pinned = LocalConfiguration.current.run { screenHeightDp > screenWidthDp }
+    val panel = @Composable { FunPanel { vm.open(Screen.Fun) } }
+    if (pinned) panel()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!pinned) panel()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Language()
         Text(stringResource(R.string.units), color = Quiet, fontSize = 24.dots)
         Choice(Units.entries, s.units, { stringResource(if (it == Units.MILES) R.string.units_mi else R.string.units_km) }) { vm.save(s.copy(units = it)) }
