@@ -34,7 +34,7 @@ dialogs like an old BIOS. It is meant for any old car in time.
 > works out fuel economy, range and cost. It has recorded its first real drives on
 > a Meizu 21; a drive of more than two hours is still to be tested. Track view,
 > export and maintenance reminders come next. See the
-> [roadmap](docs/SPEC.md#7-开发顺序建议) (Chinese).
+> [changelog](CHANGELOG.md) and the [roadmap](docs/SPEC.md#7-开发顺序建议) (Chinese).
 
 ## Contents
 
@@ -153,6 +153,7 @@ be installed without deleting the trips first.
 | --- | --- |
 | [docs/MANUAL.md](docs/MANUAL.md) | How to use the display, fill-ups, backup and reset |
 | [docs/MANUAL.zh.md](docs/MANUAL.zh.md) | 使用说明（中文） |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [docs/SPEC.md](docs/SPEC.md) | Specification, decisions and roadmap (Chinese) |
 
 ## License

@@ -1,0 +1,98 @@
+# Changelog
+
+Notable changes to Grand Marquis Trip, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/): while the version starts with 0,
+anything may still change. Minor versions finish a step of the
+[roadmap](docs/SPEC.md#7-开发顺序建议) (Chinese); patch versions bring fixes and
+smaller additions.
+
+There are no releases to download yet. The versions below are builds from source.
+
+## [Unreleased]
+
+## [0.2.3] - 2026-12-28
+
+### Added
+
+- The app's code is under the MIT License. The font stays under the SIL Open
+  Font License.
+
+### Changed
+
+- The icon is drawn in dots, like the display.
+- The README presents the project as Grand Marquis Trip.
+
+## [0.2.2] - 2026-12-28
+
+### Added
+
+- The manual in English, beside the Chinese one.
+
+### Fixed
+
+- In English, the recording status and the GPS status ran into each other. "Not
+  recording" is now "Standby".
+
+## [0.2.1] - 2026-12-28
+
+### Added
+
+- Keys and dialogs have a hard gray shadow, as in an old BIOS, to show what lies
+  on top. The page behind a dialog no longer goes dark.
+
+### Changed
+
+- A real pixel font, joined from Jersey 10 and Fusion Pixel, for all text.
+- Square corners and thick lines everywhere, and one frame around the keypad for
+  fill-ups.
+
+### Fixed
+
+- Digits and Chinese had bumps and notches, and the 0 was lopsided: they were
+  ordinary letters cut into dots by a filter, which is gone.
+
+## [0.2.0] - 2026-12-27
+
+Fuel complete (step 3), and backup.
+
+### Added
+
+- **Range**, estimated from the last full tank and the miles since.
+- **Fuel cost** per mile, spending by month, the price per gallon, and a note on
+  the station.
+- The **size of the tank** can be set. 19.0 gallons unless changed.
+- **Backup**: save everything to a file, send it, and restore it.
+- **Erase everything**, held for five seconds and then confirmed. The last
+  restore or erase can be undone.
+- Three small values under the large one instead of two.
+- A manual for the display, in Chinese.
+
+### Fixed
+
+- A fill-up in the middle of a trip now splits its miles. Before, the miles
+  after it were missing from the expected odometer reading.
+
+## [0.1.0] - 2026-12-27
+
+The first version: display, recording and history (steps 1 and 2), and fill-ups.
+
+### Added
+
+- **Speed, distance, time and averages** from GPS, one large value at a time,
+  after the display between the gauges of a Volkswagen.
+- **Recording in the background**, with the screen locked too. A trip goes on by
+  itself if the phone kills the app.
+- **Two memories**: one for the journey, which clears itself after two hours, and
+  one for the total.
+- **Trip history** with notes and purpose.
+- **Fill-ups** on a large keypad, with fuel economy per tank and on average.
+- Text sizes and contrast after Google's design rules for cars, and a pure black
+  background.
+- English and Chinese, miles and kilometers.
+
+### Fixed
+
+- Speed no longer goes blank for good when the phone corrects its clock on the way.
+- The app asks for GPS again after the location service fails.
+- Full storage no longer stops a recording.
