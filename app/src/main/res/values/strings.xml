@@ -182,6 +182,18 @@
     <string name="speed_remind">One reminder over</string>
     <string name="speed_warn">Warning over</string>
     <string name="speed_listen">Listen</string>
+    <string name="mile_mi">Every 20 miles</string>
+    <string name="mile_km">Every 30 km</string>
+    <string name="mile_voice">Voice</string>
+    <string name="mile_notes">Notes</string>
+    <string name="mile_off">Nothing</string>
+    <string name="say_miles">%1$d miles</string>
+    <string name="say_km">%1$d kilometers</string>
+    <string name="say_distance">%1$s done. Nice driving.</string>
+    <string name="say_time">%1$s in %2$s.</string>
+    <string name="say_average_mph">%1$s. Average speed: %2$d miles per hour.</string>
+    <string name="say_average_kmh">%1$s. Average speed: %2$d kilometers per hour.</string>
+    <string name="say_fuel">%1$s, on about %2$s of gas.</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
@@ -189,5 +201,21 @@
     <plurals name="days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="say_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="say_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="say_gallons">
+        <item quantity="one">%1$d gallon</item>
+        <item quantity="other">%1$d gallons</item>
+    </plurals>
+    <plurals name="say_liters">
+        <item quantity="one">%1$d liter</item>
+        <item quantity="other">%1$d liters</item>
     </plurals>
 </resources>

@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.map
 
 enum class Average { WITH_STOPS, MOVING }
 enum class Night { SYSTEM, ALWAYS }
+/** What is heard every twenty miles. */
+enum class Mile { VOICE, NOTES, OFF }
 
 /** What the display can show, in the order of the rocker. */
 enum class Item(val inMemory: Boolean = true) { TIME, ECONOMY(inMemory = false), RANGE(inMemory = false), DISTANCE, AVERAGE, TOP, SPEED(inMemory = false) }
@@ -27,6 +29,7 @@ data class Settings(
     /** One reminder above this, and a warning for as long as the car is above the other. */
     val remindMph: Double = 70.0,
     val warnMph: Double = 80.0,
+    val mile: Mile = Mile.VOICE,
     /** What the display showed last. */
     val item: Item = Item.SPEED,
     val memory: Int = Memory.JOURNEY,
@@ -43,6 +46,7 @@ class SettingsStore(private val context: Context) {
     private val speedWarnings = booleanPreferencesKey("speedWarnings")
     private val remindMph = doublePreferencesKey("remindMph")
     private val warnMph = doublePreferencesKey("warnMph")
+    private val mile = stringPreferencesKey("mile")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -57,6 +61,7 @@ class SettingsStore(private val context: Context) {
             speedWarnings = p[speedWarnings] ?: d.speedWarnings,
             remindMph = p[remindMph] ?: d.remindMph,
             warnMph = p[warnMph] ?: d.warnMph,
+            mile = Mile.entries.find { it.name == p[mile] } ?: d.mile,
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -72,6 +77,7 @@ class SettingsStore(private val context: Context) {
             p[speedWarnings] = s.speedWarnings
             p[remindMph] = s.remindMph
             p[warnMph] = s.warnMph
+            p[mile] = s.mile.name
             p[item] = s.item.name
             p[memory] = s.memory
         }

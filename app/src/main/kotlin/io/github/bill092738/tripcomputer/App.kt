@@ -14,6 +14,7 @@ import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.SettingsStore
 import io.github.bill092738.tripcomputer.sound.Buzzer
 import io.github.bill092738.tripcomputer.track.CoPilot
+import io.github.bill092738.tripcomputer.track.MileVoice
 import io.github.bill092738.tripcomputer.track.Tracker
 import io.github.bill092738.tripcomputer.track.TripService
 import io.github.bill092738.tripcomputer.track.locations
@@ -37,6 +38,7 @@ class App : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val now by lazy { settings.settings.stateIn(scope, SharingStarted.Eagerly, Settings()) }
     val coPilot by lazy { CoPilot(tracker.live, now, buzzer::play) }
+    val mileVoice by lazy { MileVoice(this, db, now, buzzer::play) }
 
     /**
      * One subscription for the screen and the service together. GPS stays on while one hands over to
@@ -58,6 +60,7 @@ class App : Application() {
         scope.launch { settings.settings.collect { buzzer.muted = !it.sounds } }
         // In its own time: the database is opened here, and must not hold up the start.
         scope.launch { coPilot.run() }
+        scope.launch { mileVoice.run() }
     }
 
     /** The channel's name is shown in the phone's settings, in the language it was made in. */

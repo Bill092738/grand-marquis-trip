@@ -30,6 +30,9 @@ There are no releases to download yet. The versions below are builds from source
 - **Speed warnings**: one gentle pair of beeps over 70 mph, and over 80 mph a
   harsh one every ten seconds with a red border around the display. Both limits
   can be changed, and the whole thing switched off.
+- **Every 20 miles** of a journey a short spoken line: the distance, and in turn
+  the time, the average speed or the fuel used. It waits for navigation, speaks
+  the app's language, and can be four rising notes instead, or nothing.
 
 ## [0.2.6] - 2026-12-28
 

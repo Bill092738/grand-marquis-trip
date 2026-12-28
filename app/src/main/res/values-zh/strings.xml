@@ -179,10 +179,34 @@
     <string name="speed_remind">超过时提醒一次</string>
     <string name="speed_warn">超过时持续警告</string>
     <string name="speed_listen">试听</string>
+    <string name="mile_mi">每 20 英里</string>
+    <string name="mile_km">每 30 公里</string>
+    <string name="mile_voice">语音</string>
+    <string name="mile_notes">音符</string>
+    <string name="mile_off">不出声</string>
+    <string name="say_miles">%1$d 英里</string>
+    <string name="say_km">%1$d 公里</string>
+    <string name="say_distance">已经开了%1$s，开得不错。</string>
+    <string name="say_time">%1$s，用了%2$s。</string>
+    <string name="say_average_mph">%1$s，平均时速 %2$d 英里。</string>
+    <string name="say_average_kmh">%1$s，平均时速 %2$d 公里。</string>
+    <string name="say_fuel">%1$s，大约用了%2$s油。</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>
     <plurals name="days">
         <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="say_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="say_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="say_gallons">
+        <item quantity="other">%1$d 加仑</item>
+    </plurals>
+    <plurals name="say_liters">
+        <item quantity="other">%1$d 升</item>
     </plurals>
 </resources>
