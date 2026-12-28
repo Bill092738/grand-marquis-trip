@@ -125,7 +125,7 @@ private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), 
                     val about = listOf(purposeName(trip.purpose), trip.note).filter { it.isNotBlank() }.joinToString(" · ")
                     Text(about, color = Quiet, fontSize = 24.sp, maxLines = 1)
                 }
-                
+
                 Text("${oneDecimal(settings.units.distance(trip.distanceMi))} ${distanceUnit(settings.units)}", style = Digits, fontSize = 34.sp)
             }
             HorizontalDivider()

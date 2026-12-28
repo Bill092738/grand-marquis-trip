@@ -8,8 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
+import io.github.bill092738.tripcomputer.R
 
 // Black and white, like the display.
 private val White = Color.White
@@ -50,8 +54,11 @@ internal val Light = lightColorScheme(
     error = Color(0xFF9A2508),
 )
 
+/** The app's own: the font chosen for the phone may have thin strokes, or be too wide for the layout. */
+val Sans = FontFamily(Font(R.font.roboto_regular), Font(R.font.roboto_medium, FontWeight.Medium))
+
 /** Lines further apart, as text is larger here than Material expects. */
-private val Roomy = Typography().run {
+private val Roomy = Typography(fontFamily = Sans).run {
     copy(
         bodyLarge = bodyLarge.copy(lineHeight = 30.sp),
         bodyMedium = bodyMedium.copy(lineHeight = 30.sp),

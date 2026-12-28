@@ -46,7 +46,7 @@
     <string name="night_system">Follow phone</string>
     <string name="night_always">Always</string>
     <string name="keep_screen_on">Keep screen on while recording</string>
-    <string name="setup">Permissions and background</string>
+    <string name="setup">Permissions</string>
     <string name="setup_intro">Recording has to go on behind Google Maps and with the screen locked. All of these need to be on.</string>
     <string name="setup_location">Precise location</string>
     <string name="setup_location_why">Speed and distance come from GPS.</string>

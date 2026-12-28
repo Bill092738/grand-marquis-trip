@@ -78,7 +78,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Digits of one width, so that nothing moves as they change. */
-val Digits = TextStyle(fontFeatureSettings = "tnum", fontWeight = FontWeight.Medium)
+val Digits = TextStyle(fontFamily = Sans, fontFeatureSettings = "tnum", fontWeight = FontWeight.Medium)
 
 /** Without a fix for this long, the speed is no longer true. */
 private const val STALE_MS = 4000

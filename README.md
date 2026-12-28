@@ -35,3 +35,5 @@ keep a copy, or a new computer cannot update the app without deleting its trips.
 
 `core/TripMeter.kt` turns GPS fixes into distance, `core/Fuel.kt` fill-ups into mpg. `track/` has the recorder and its foreground
 service. `data/` is the database (Room) and settings. `ui/` is Jetpack Compose.
+
+The text is set in Roboto (`app/src/main/res/font`), © Google Inc., [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
