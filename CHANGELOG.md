@@ -44,6 +44,8 @@ There are no releases to download yet. The versions below are builds from source
   app asks for the permission for nearby devices.
 - **Parking spot**: the key P on the display opens Google Maps with the way back
   on foot to where the last trip ended.
+- **Rest reminder**: after two hours of driving without a break the display says
+  so once, with a gentle beep.
 
 ## [0.2.6] - 2026-12-28
 

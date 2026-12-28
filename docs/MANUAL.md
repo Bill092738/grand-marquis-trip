@@ -133,6 +133,8 @@ Menu → Vehicle status checks location, notifications and running in the backgr
 
 They work behind other apps too while a trip is being recorded. **Listen** plays both, so you can set the volume before driving. With sounds off, only the red border is left.
 
+**Suggest a break after 2 hours**: when you have been driving for two hours, the display says so for a few seconds, with one gentle beep, and does not repeat it. Standing for ten minutes counts as a break; a red light does not.
+
 **Every 20 miles** of the journey (30 km in kilometers) you hear a short line with the distance and, in turn, the time, the average speed or the fuel used. It uses the phone's own voice, in the language of the app, and only one that works without the internet. While a navigation app speaks, it waits. Choose **Notes** for four rising notes instead, or **Nothing**. Without a suitable voice you hear the notes.
 
 The window **Entertainment** at the top is no setting. It leads to what is only for fun and only for a parked car.

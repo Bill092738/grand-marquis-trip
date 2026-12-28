@@ -1,8 +1,10 @@
 package io.github.bill092738.tripcomputer.track
 
 import io.github.bill092738.tripcomputer.core.Beep
+import io.github.bill092738.tripcomputer.core.RestWatch
 import io.github.bill092738.tripcomputer.core.SpeedWatch
 import io.github.bill092738.tripcomputer.data.Settings
+import io.github.bill092738.tripcomputer.ui.driving
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,11 +22,19 @@ class CoPilot(private val live: StateFlow<Live>, private val settings: StateFlow
     val tooFast: StateFlow<Boolean> = _tooFast.asStateFlow()
 
     private val watch = SpeedWatch()
+    private val rest = RestWatch()
+    private val _breakAt = MutableStateFlow<Long?>(null)
+    /** When it was last time for a break; the display flashes then. */
+    val breakAt: StateFlow<Long?> = _breakAt.asStateFlow()
 
     suspend fun run() {
         live.distinctUntilChangedBy { it.fixAt }.collectLatest {
             if (it.fixAt == null) return@collectLatest
             speed(it.speedMph, it.fixAt)
+            if (rest.on(it.driving(it.fixAt), it.fixAt) && settings.value.restReminder) {
+                beep(Beep.POLITE)
+                _breakAt.value = it.fixAt
+            }
             // No fix after this one, as in a tunnel: nobody knows how fast the car is.
             delay(GPS_LOST_MS)
             speed(null, it.fixAt + GPS_LOST_MS)

@@ -30,6 +30,7 @@ data class Settings(
     val remindMph: Double = 70.0,
     val warnMph: Double = 80.0,
     val mile: Mile = Mile.VOICE,
+    val restReminder: Boolean = true,
     /** Trips start and end with the Bluetooth device at [carAddress]. */
     val autoRecord: Boolean = false,
     val carAddress: String? = null,
@@ -52,6 +53,7 @@ class SettingsStore(private val context: Context) {
     private val mile = stringPreferencesKey("mile")
     private val autoRecord = booleanPreferencesKey("autoRecord")
     private val carAddress = stringPreferencesKey("carAddress")
+    private val restReminder = booleanPreferencesKey("restReminder")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -69,6 +71,7 @@ class SettingsStore(private val context: Context) {
             mile = Mile.entries.find { it.name == p[mile] } ?: d.mile,
             autoRecord = p[autoRecord] ?: d.autoRecord,
             carAddress = p[carAddress],
+            restReminder = p[restReminder] ?: d.restReminder,
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -87,6 +90,7 @@ class SettingsStore(private val context: Context) {
             p[mile] = s.mile.name
             p[autoRecord] = s.autoRecord
             s.carAddress?.let { p[carAddress] = it }
+            p[restReminder] = s.restReminder
             p[item] = s.item.name
             p[memory] = s.memory
         }

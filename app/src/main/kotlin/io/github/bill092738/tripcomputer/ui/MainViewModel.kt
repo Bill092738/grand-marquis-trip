@@ -93,6 +93,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val tracker = app.tracker
     val live = tracker.live
     val tooFast = app.coPilot.tooFast
+    val breakAt = app.coPilot.breakAt
     val settings = app.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     /** Null while loading. */
     val trips = app.db.trips().finished().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
