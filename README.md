@@ -14,7 +14,7 @@ seconds to clear. 界面仿大众仪表中间的黑白液晶屏：▲▼ 换项�
 **Status / 进度**: speed display, trip recording, history, fill-ups and average fuel economy work. So do range, fuel cost, backup and reset.
 Track view, export and maintenance come next. English by default, Chinese in the settings.
 速度显示、行程记录、历史、加油录入、油耗、续航、油费、备份与重置已完成；轨迹、导出、保养提醒待做。默认英文，设置里可换中文。
-How to use it: [docs/MANUAL.md](docs/MANUAL.md) (Chinese) · 使用说明。The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).
+How to use it: [manual](docs/MANUAL.md) · [使用说明](docs/MANUAL.zh.md). The full plan is in [docs/SPEC.md](docs/SPEC.md) (Chinese).
 
 ## Build · 构建
 

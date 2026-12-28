@@ -4,7 +4,7 @@
     <string name="channel_trip">Trip being recorded</string>
     <string name="notification_mi">%1$.1f mi · %2$d mph</string>
     <string name="notification_km">%1$.1f km · %2$d km/h</string>
-    <string name="state_idle">Not recording</string>
+    <string name="state_idle">Standby</string>
     <string name="state_recording">Recording</string>
     <string name="state_paused">Paused</string>
     <string name="start_trip">Start trip</string>

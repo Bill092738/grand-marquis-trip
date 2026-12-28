@@ -1,128 +1,130 @@
-# 使用说明：中央显示屏
+# Manual: the central display
 
-适用于 0.2.1 版。按键名称写作“中文（English）”，界面语言在设置里切换。图中是示例数据。
+English · [中文](MANUAL.zh.md)
 
-> **行车安全**：开车前先选好要看的项目，行驶中只扫一眼。加油录入和设置在 5 mph 以上会锁住。
+For version 0.2.2. The language of the app can be changed in the settings. The pictures show sample data, taken without a GPS position, so the speed reads `---`.
 
-## 1. 显示屏一览
+> **Drive safely**: choose what to show before you set off, and only glance at it on the way. Fuel and settings are locked from 5 mph on.
 
-| 车速 | 平均速度（累计） | 估算续航 |
+## 1. The display at a glance
+
+| Speed | Average (total) | Estimated range |
 |---|---|---|
-| ![车速](manual/speed.png) | ![平均速度](manual/average.png) | ![估算续航](manual/range.png) |
+| ![Speed](manual/en/speed.png) | ![Average speed](manual/en/average.png) | ![Estimated range](manual/en/range.png) |
 
-从上到下：
+From top to bottom:
 
-1. **时钟**。
-2. **状态行**：左边是记录状态（未开始、● 记录中、已暂停），右边是 GPS 状态。`GPS ±16 ft` 表示位置误差约 16 英尺，越小越好。
-3. **项目名称**。右边有 `本次 1` 或 `累计 2` 时，表示这个数字来自哪个记忆（见第 4 节）。
-4. **主数值**：一次只显示一项。
-5. **底栏**：另外三项小数字，见第 3 节。
+1. **Clock**.
+2. **Status**: recording on the left (Standby, ● Recording, Paused), GPS on the right. `GPS ±16 ft` means the position is good to about 16 feet; smaller is better.
+3. **Name of the value**. `Journey 1` or `Total 2` beside it says which memory the number comes from (section 4).
+4. **Main value**, one at a time.
+5. **Bottom row**: three more values, see section 3.
 
-`---` 表示暂时没有可靠的数字，不是故障。
+`---` means there is no reliable number yet. It is not a fault.
 
-## 2. 按键
+## 2. Keys
 
-| 按键 | 点一下 | 按住 |
+| Key | Tap | Hold |
 |---|---|---|
-| ▲ ▼ | 上一项、下一项；菜单里是上下移动 | – |
-| OK / RESET | 切换“本次”和“累计”；菜单里是进入 | 2 秒：清零当前记忆 |
-| 菜单（Menu） | 打开或关闭菜单，10 秒不操作会自动关闭 | – |
-| 开始行程（Start trip） | 开始记录 | – |
-| 暂停（Pause）、结束（End） | 记录中才出现 | – |
+| ▲ ▼ | Previous or next value; up or down in the menu | – |
+| OK / RESET | Switches between Journey and Total; opens the chosen line in the menu | 2 seconds: clears the current memory |
+| Menu | Opens or closes the menu, which closes by itself after 10 seconds | – |
+| Start trip | Starts recording | – |
+| Pause, End | Only there while recording | – |
 
-也可以直接在显示屏上操作：上下滑相当于 ▲▼，点一下相当于 OK，按住相当于 RESET。
+The display itself works too: swipe up or down for ▲▼, tap for OK, hold for RESET.
 
-按住 OK 清零，只在主数值属于某个记忆时有效（行驶时间、里程、平均速度、最高速度）。
+Holding OK only clears when the main value belongs to a memory: driving time, distance, average and top speed.
 
-## 3. 显示项目
+## 3. Values
 
-按 ▼ 依次是：
+In the order of ▼:
 
-| 项目 | 说明 |
+| Value | Meaning |
 |---|---|
-| 行驶时间（Driving time） | 时:分。暂停的时间不算，等红灯算 |
-| 累计平均油耗（Average economy） | 从第一次加满到最后一次加满。加满两次后才有 |
-| 估算续航（Est. range） | 剩余油量还能开多远。加满一次后才有，见第 6 节 |
-| 里程（Distance） | |
-| 平均速度（Average） | 开出约 100 米后才显示。含不含停车在设置里选 |
-| 最高速度（Top speed） | |
-| 车速（Speed） | GPS 实时车速 |
+| Driving time | Hours:minutes. Waiting at a light counts, a pause does not |
+| Average economy | From the first full tank to the last. Needs two full fill-ups |
+| Est. range | How far the fuel left will go. Needs one full fill-up, see section 6 |
+| Distance | |
+| Average | Average speed, shown after about 100 m (330 ft). With or without stops, as set in the settings |
+| Top speed | |
+| Speed | Speed now, from GPS |
 
-应用会记住上次停在哪一项。
+The app remembers which value was shown last.
 
-**底栏**按“车速、平均速度、里程、续航”的顺序，去掉主屏正在显示的那一项，取前三个。例如主屏是车速，底栏就是平均速度、里程、续航；主屏是平均速度，底栏就是车速、里程、续航。
-里程写着“本次 mi”（trip）还是“累计 mi”（total），取决于当前的记忆，按 OK 切换。
+**The bottom row** shows the first three of speed, average speed, distance and range, leaving out the one that is the main value. With speed on top it shows average, distance and range; with average on top it shows speed, distance and range.
+Distance is labeled `trip mi` or `total mi` after the current memory. OK switches.
 
-## 4. 两个记忆
+## 4. The two memories
 
-| | 1 本次（Journey） | 2 累计（Total） |
+| | 1 Journey | 2 Total |
 |---|---|---|
-| 用途 | 这一趟出行 | 长期累计，例如一整箱油或一个月 |
-| 自动清零 | 停下超过 2 小时后再开 | 从不 |
-| 手动清零 | 切到它，按住 OK 2 秒 | 同左 |
+| For | This outing | The long run, such as a tank or a month |
+| Clears itself | When you set off after more than 2 hours | Never |
+| Clear by hand | Switch to it, hold OK for 2 seconds | The same |
 
-中途短暂停车、分几段记录，都算同一个“本次”。清零记忆不会删除行程和加油记录；删除行程也不会改变记忆。
+Short stops, and several trips recorded one after another, belong to the same journey. Clearing a memory deletes no trips or fill-ups, and deleting a trip does not change the memories.
 
-## 5. 记录行程
+## 5. Recording a trip
 
-1. 上车后点**开始行程**，状态行出现 `● 记录中`。
-2. 可以切到 Google Maps，也可以锁屏，记录不会停。通知栏会显示里程和车速。
-3. 到达后点**结束**。行程在“菜单 → 行程（Trips）”里，点开可以写备注或删除。
+1. In the car, tap **Start trip**. The status changes to `● Recording`.
+2. You can switch to Google Maps or lock the screen; recording goes on. A notification shows distance and speed.
+3. When you arrive, tap **End**. The trip is under Menu → Trips. Tap it to add a note or delete it.
 
-忘了开始，这段路就不会算进里程，**续航也会偏高**。
+If you forget to start, those miles are missing, and **the range will be too high**.
 
-## 6. 加油、油耗与续航
+## 6. Fill-ups, economy and range
 
-| 菜单 | 加油 | 录入 |
+| Menu | Fuel | Fill-up |
 |---|---|---|
-| ![菜单](manual/menu.png) | ![加油](manual/fuel.png) | ![录入](manual/entry.png) |
+| ![Menu](manual/en/menu.png) | ![Fuel](manual/en/fuel.png) | ![Fill-up](manual/en/entry.png) |
 
-停车后进入“菜单 → 加油（Fuel）→ 记一次加油（Add fill-up）”：
+With the car stopped, open Menu → Fuel → Add fill-up:
 
-1. **总里程**：抄仪表上的总里程。没输入时会显示一个 `~` 开头的推算值，用来核对。
-2. **油量**：抄油枪上的**实际加仑数**，不是油箱容量。
-3. **总价**：可以不填；填了会自动算出每加仑单价。
-4. **已加满 / 未加满**（Full tank / Partial）：点一下切换。
-5. 需要的话改日期、写加油站备注，然后**保存**。
+1. **Odometer**: copy it from the dashboard. Until you type, a value starting with `~` shows what it should be about.
+2. **Fuel**: the gallons **shown on the pump**, not the size of the tank.
+3. **Total**: optional. With it the app works out the price per gallon.
+4. **Full tank / Partial**: tap to switch.
+5. Change the date or add a note on the station if you like, then **Save**.
 
-数字明显不对时会先提醒，确认无误仍可保存。点列表里的记录可以修改或删除。
+If a number looks wrong, the app asks first; you can still save it. Tap a fill-up in the list to change or delete it.
 
-- **油耗**：两次加满之间的里程 ÷ 这期间加的油。第一次加满只当起点，它的加仑数不参与油耗计算。中间没加满的油会算进下一次加满。
-- **续航**：（油箱容量 + 之后零星加的油 − 已开里程 ÷ 平均油耗）× 平均油耗，向下取到 5 的倍数。有平均油耗之前，暂按 EPA 综合油耗 18 mpg 计算，屏幕下方会注明。
-- **每英里油费**：只统计价格填全了的油箱。
-- **月度油费（Monthly）**：按月合计；有没填价格的记录会注明次数。
+- **Economy**: the miles between two full tanks, divided by the fuel put in since the first. The first full tank is only the starting point, so its gallons do not count. A partial fill-up counts towards the next full one.
+- **Range**: (size of the tank + partial fill-ups since − miles driven ÷ average economy) × average economy, rounded down to a multiple of 5. Until there is an average, the EPA's combined 18 mpg is used, and the display says so.
+- **Fuel cost** per mile: only counts tanks where every price is known.
+- **Monthly**: spending by month, with the number of fill-ups that have no price.
 
-> **续航只是估算，不能代替油表。** 剩余油量是按里程算出来的，没有传感器。以油表为准，别按续航数字开到见底。
+> **The range is an estimate and does not replace the fuel gauge.** What is left is worked out from the miles driven; there is no sensor. Go by the gauge, and do not run the tank down to the range shown.
 
-油箱容量默认 19.0 加仑（2001 款），可以在设置里改。
+The tank is set to 19.0 gallons (2001 model). You can change it in the settings.
 
-## 7. 设置
+## 7. Settings
 
-停车后进入“菜单 → 设置（Settings）”：语言、单位、平均速度是否含停车、深色界面、记录时屏幕常亮、油箱容量、备份与重置。
+With the car stopped, open Menu → Settings: language, units, average speed with or without stops, dark screen, keep the screen on while recording, fuel tank, backup and reset.
 
-“菜单 → 车辆状态（Vehicle status）”检查定位、通知和后台权限。屏幕上出现“设置未完成”时，点它也会到这里。
+Menu → Vehicle status checks location, notifications and running in the background. Tapping “Setup not finished” on the display leads there too.
 
-## 8. 备份与重置
+## 8. Backup and reset
 
-在“设置 → 备份与重置（Backup, reset）”：
+Under Settings → Backup, reset:
 
-- **存为文件（Save to a file）**：把全部行程、加油记录、累计数据和油箱容量存成一个文件。
-- **发送（Send）**：把同样的文件发到网盘或邮件。文件里有行车轨迹，能看出住址，只发给自己。
-- **从备份恢复（Restore a backup）**：用备份**替换**现有的全部数据，确认后应用重新启动。
-- **清空全部数据（Erase everything）**：相当于仪表台上要用针按的复位孔。**按住 5 秒**，再确认一次。行程、加油记录和累计数据全部清空，设置和油箱容量保留。
-- **撤销上次更改（Undo last change）**：恢复或清空之后才出现，可以回到更改前的数据。只保留最近一次。
+- **Save to a file**: all trips, fill-ups, totals and the size of the tank in one file.
+- **Send…**: the same file to cloud storage or email. It holds your tracks, which show where you live, so send it only to yourself.
+- **Restore a backup**: **replaces** everything in the app with the backup. The app asks first, then starts again.
+- **Erase everything**: like the reset button in a car that takes a pin. **Hold it for 5 seconds**, then confirm. Trips, fill-ups and totals go; settings and the size of the tank stay.
+- **Undo last change**: appears after a restore or an erase and brings back what was there before. Only the last change is kept.
 
-行程记录中不能恢复或清空，请先结束行程。语言、单位等设置不在备份里。卸载应用会删除全部数据，包括可撤销的那一份，请先存好备份。
+You cannot restore or erase while recording; end the trip first. Language, units and other settings are not in the backup. Uninstalling the app deletes all data, including the copy for undo, so save a backup first.
 
-## 9. 常见情况
+## 9. If something looks wrong
 
-| 显示 | 原因与处理 |
+| What you see | Why, and what to do |
 |---|---|
-| `GPS 搜索中`（GPS search） | 刚打开，还没定位。到开阔处等一会儿 |
-| `GPS 丢失`（GPS lost） | 隧道、车库。车速显示 `---`；恢复后按直线补上里程 |
-| `GPS 精度差`（GPS poor） | 误差超过 30 米，这时的定位不计入里程 |
-| `GPS 未授权`（GPS off） | 到“车辆状态”里打开定位权限 |
-| 油耗显示 `---` | 还没有两次加满的记录，或者总里程填错了 |
-| 续航明显偏高 | 有路段没记录。下次加满并录入后恢复正常 |
-| 加油、设置进不去 | 车速在 5 mph 以上，停车后再进 |
-| 记录中途断了 | 到“车辆状态”检查权限；Flyme 还要在“耗电和后台”里打开自启动和后台运行 |
+| `GPS search` | Just opened, no position yet. Wait a moment under open sky |
+| `GPS lost` | A tunnel or a garage. Speed shows `---`; the gap is added as a straight line afterwards |
+| `GPS poor` | Off by more than 30 m (100 ft). Such positions do not count towards the distance |
+| `GPS off` | Allow location under Vehicle status |
+| Economy shows `---` | There are no two full fill-ups yet, or an odometer reading is wrong |
+| Range is clearly too high | Some driving was not recorded. It is right again after the next full fill-up is entered |
+| Fuel or Settings will not open | The car is moving at 5 mph or more. Stop first |
+| Recording broke off | Check Vehicle status. On Flyme, also allow starting by itself (允许自启动) and running in the background (允许后台运行) under 耗电和后台 |
