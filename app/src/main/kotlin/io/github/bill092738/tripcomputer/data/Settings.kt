@@ -24,6 +24,8 @@ data class Settings(
     val average: Average = Average.WITH_STOPS,
     val night: Night = Night.ALWAYS,
     val keepScreenOn: Boolean = true,
+    /** The brightness goes by the light sensor, instead of being left to the phone. */
+    val dimByLight: Boolean = true,
     val sounds: Boolean = true,
     val speedWarnings: Boolean = true,
     /** One reminder above this, and a warning for as long as the car is above the other. */
@@ -54,6 +56,7 @@ class SettingsStore(private val context: Context) {
     private val autoRecord = booleanPreferencesKey("autoRecord")
     private val carAddress = stringPreferencesKey("carAddress")
     private val restReminder = booleanPreferencesKey("restReminder")
+    private val dimByLight = booleanPreferencesKey("dimByLight")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -72,6 +75,7 @@ class SettingsStore(private val context: Context) {
             autoRecord = p[autoRecord] ?: d.autoRecord,
             carAddress = p[carAddress],
             restReminder = p[restReminder] ?: d.restReminder,
+            dimByLight = p[dimByLight] ?: d.dimByLight,
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -91,6 +95,7 @@ class SettingsStore(private val context: Context) {
             p[autoRecord] = s.autoRecord
             s.carAddress?.let { p[carAddress] = it }
             p[restReminder] = s.restReminder
+            p[dimByLight] = s.dimByLight
             p[item] = s.item.name
             p[memory] = s.memory
         }

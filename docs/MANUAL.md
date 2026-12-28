@@ -122,6 +122,8 @@ With the car stopped, open Menu → Maintenance. Add a reminder from the ones of
 
 With the car stopped, open Menu → Settings: language, units, average speed with or without stops, dark screen, keep the screen on while recording, sounds, fuel tank, backup and reset.
 
+**Brightness by light sensor** makes the display bright in the sun and dim at night or in a tunnel, a little slowly so that street lamps do not make it flicker. Switched off, the brightness is the one set on the phone. It only affects this app.
+
 **Sounds** are beeps like those of an old car. They follow the volume of music, make music quieter for a moment, and keep low while a navigation app is speaking. Switched off, the app is silent.
 
 Menu → Vehicle status checks location, notifications and running in the background. It also warns when the phone's location is off or power saving is on, and says whether the last trip was recorded without a gap: that is the best sign that every switch is right. For Flyme (Meizu) it shows how the switches the app cannot see should look, with keys that open them. Tapping “Setup not finished” on the display leads there too.

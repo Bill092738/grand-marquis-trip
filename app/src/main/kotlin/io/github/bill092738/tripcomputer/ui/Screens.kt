@@ -284,6 +284,8 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
         Text(stringResource(R.string.night), color = Quiet, fontSize = 24.dots)
         Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
         Toggle(R.string.keep_screen_on, s.keepScreenOn) { vm.save(s.copy(keepScreenOn = it)) }
+        val activity = LocalActivity.current
+        if (activity != null && remember { hasLightSensor(activity) }) Toggle(R.string.dim, s.dimByLight) { vm.save(s.copy(dimByLight = it)) }
         Toggle(R.string.sounds, s.sounds) { vm.save(s.copy(sounds = it)) }
         Toggle(R.string.speed_warnings, s.speedWarnings) { vm.save(s.copy(speedWarnings = it)) }
         if (s.speedWarnings) {

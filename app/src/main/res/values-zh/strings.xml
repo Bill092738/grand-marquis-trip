@@ -220,6 +220,7 @@
     <string name="rest_reminder">两小时后提醒休息</string>
     <string name="rest_title">休息一下吧</string>
     <string name="rest_text">已经连续开了两小时。</string>
+    <string name="dim">亮度随光线调节</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

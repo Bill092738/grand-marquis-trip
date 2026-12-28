@@ -223,6 +223,7 @@
     <string name="rest_reminder">Suggest a break after 2 hours</string>
     <string name="rest_title">Time for a break</string>
     <string name="rest_text">Two hours on the road.</string>
+    <string name="dim">Brightness by light sensor</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
