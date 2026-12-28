@@ -16,6 +16,7 @@ import androidx.room.Update
 import androidx.room.Upsert
 import io.github.bill092738.tripcomputer.core.Fill
 import io.github.bill092738.tripcomputer.core.Fix
+import io.github.bill092738.tripcomputer.core.Place
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.metersToMiles
 import io.github.bill092738.tripcomputer.core.mphToMps
@@ -83,14 +84,14 @@ data class Trip(
 data class TrackPoint(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val tripId: Long,
-    val segment: Int,
-    val timestamp: Long,
-    val lat: Double,
-    val lon: Double,
+    override val segment: Int,
+    override val timestamp: Long,
+    override val lat: Double,
+    override val lon: Double,
     val speedMph: Double?,
     val bearing: Float?,
     val accuracyM: Float,
-)
+) : Place
 
 @Entity(
     foreignKeys = [ForeignKey(Vehicle::class, ["id"], ["vehicleId"])],
@@ -213,6 +214,9 @@ interface TripDao {
 
     @Query("SELECT * FROM TrackPoint WHERE tripId = :tripId ORDER BY id DESC LIMIT 1")
     suspend fun lastPoint(tripId: Long): TrackPoint?
+
+    @Query("SELECT * FROM TrackPoint WHERE tripId = :tripId ORDER BY id")
+    suspend fun points(tripId: Long): List<TrackPoint>
 
     @Query("SELECT COUNT(*) FROM TrackPoint WHERE tripId = :tripId")
     suspend fun pointCount(tripId: Long): Int

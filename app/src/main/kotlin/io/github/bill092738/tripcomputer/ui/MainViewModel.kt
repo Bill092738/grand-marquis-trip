@@ -3,22 +3,36 @@ package io.github.bill092738.tripcomputer.ui
 import android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.app.Application
+import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
 import io.github.bill092738.tripcomputer.core.EPA_MPG
+import io.github.bill092738.tripcomputer.core.TripRow
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.gallonsLeft
+import io.github.bill092738.tripcomputer.core.writeCsv
+import io.github.bill092738.tripcomputer.core.writeGpx
 import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
 import io.github.bill092738.tripcomputer.data.DEFAULT_VEHICLE
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
+import io.github.bill092738.tripcomputer.data.TrackPoint
+import io.github.bill092738.tripcomputer.data.Trip
 import io.github.bill092738.tripcomputer.track.TripService
+import java.io.File
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.time.ZoneId
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +43,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What recording needs from the phone, as far as an app can see. */
 data class Setup(
@@ -122,6 +137,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun save(s: Settings) { viewModelScope.launch { app.settings.save(s) } }
     fun describe(id: Long, note: String, purpose: Purpose) { viewModelScope.launch { app.db.trips().describe(id, note, purpose) } }
     fun delete(id: Long) { viewModelScope.launch { app.db.trips().delete(id) } }
+
+    suspend fun points(tripId: Long): List<TrackPoint> = app.db.trips().points(tripId)
+
+    /** The track of [trip] to other apps. */
+    fun shareGpx(context: Context, trip: Trip) = share(context, "trip-${fileTime(trip.startTime)}.gpx", "application/gpx+xml") {
+        writeGpx(trip.note.ifBlank { fileTime(trip.startTime) }, points(trip.id), it)
+    }
+
+    /** A table of all trips to other apps. */
+    fun shareCsv(context: Context) = share(context, "trips-${fileTime(System.currentTimeMillis())}.csv", "text/csv") {
+        val rows = app.db.trips().finished().first().map { t ->
+            TripRow(t.startTime, t.endTime ?: t.startTime, t.distanceMi, t.durationMs(0), t.movingMs, t.avgSpeedMph, t.maxSpeedMph, t.purpose.name, t.note)
+        }
+        writeCsv(rows, settings.value.units, ZoneId.systemDefault(), it)
+    }
+
+    private fun fileTime(ms: Long) = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date(ms))
+
+    private fun share(context: Context, name: String, type: String, write: suspend (Appendable) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) { File(outbox(context), name).also { f -> f.bufferedWriter().use { write(it) } } }
+                context.share(file, type)
+            } catch (e: IOException) {
+                Log.e("Share", "$name not written", e)
+            }
+        }
+    }
 
     private fun send(action: String) { app.startService(TripService.intent(app, action)) }
 
