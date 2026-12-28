@@ -246,6 +246,8 @@
     <string name="southwest">SW</string>
     <string name="west">W</string>
     <string name="northwest">NW</string>
+    <string name="altitude">Altitude</string>
+    <string name="altitude_gps">GPS height, not sea level</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>

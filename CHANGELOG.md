@@ -53,6 +53,8 @@ There are no releases to download yet. The versions below are builds from source
 - **Station prices**: the stations of the last 90 days by what they charged last,
   the cheapest first.- **Heading** on the display, as one of eight points and in degrees. Standing, it
   keeps the last one.
+- **Altitude** on the display, above sea level from Android 14 on. On older phones
+  it is the height GPS gives, and says so.
 
 ### Changed
 

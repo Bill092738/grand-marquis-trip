@@ -15,6 +15,9 @@ data class Fix(
     val accuracyM: Float,
     val speedMps: Double? = null,
     val bearing: Float? = null,
+    val altitudeM: Double? = null,
+    /** Whether [altitudeM] is above the sea, or only above the ellipsoid. */
+    val aboveSea: Boolean = false,
 )
 
 /** Metres between two positions on the WGS84 ellipsoid; better than 0.1% at the distances between fixes. */

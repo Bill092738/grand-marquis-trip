@@ -76,6 +76,7 @@ import io.github.bill092738.tripcomputer.core.centreShift
 import io.github.bill092738.tripcomputer.core.hoursMinutes
 import io.github.bill092738.tripcomputer.core.pointOf
 import io.github.bill092738.tripcomputer.core.showOnMap
+import io.github.bill092738.tripcomputer.core.shownAltitude
 import io.github.bill092738.tripcomputer.core.walkTo
 import io.github.bill092738.tripcomputer.core.wholeDegrees
 import io.github.bill092738.tripcomputer.data.Average
@@ -394,6 +395,8 @@ private fun averageMph(settings: Settings, memory: Memory): Double? {
 private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, live: Live, wide: Boolean) {
     val units = settings.units
     val moving = settings.average == Average.MOVING
+    // Like the speed it is no longer true without GPS.
+    val altitude = live.altitude?.takeIf { speedMph != null }
     val label: Int
     val value: String
     val unit: String
@@ -415,6 +418,11 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
             value = if (heading == null) DASHES else stringResource(POINTS.getValue(pointOf(heading)))
             unit = if (heading == null) "" else "${wholeDegrees(heading)}°"
         }
+        Item.ALTITUDE -> {
+            label = R.string.altitude
+            value = altitude?.let { shownAltitude(it.meters, units).toString() } ?: DASHES
+            unit = if (units == Units.MILES) "ft" else "m"
+        }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -426,6 +434,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         }
         BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
         val why = when {
+            settings.item == Item.ALTITUDE && altitude?.aboveSea == false -> stringResource(R.string.altitude_gps)
             settings.item == Item.COMPASS && live.heading == null -> stringResource(R.string.compass_needs)
             settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
             settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)

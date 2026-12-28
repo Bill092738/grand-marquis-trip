@@ -51,6 +51,7 @@ In the order of ▼:
 | Top speed | |
 | Speed | Speed now, from GPS |
 | Heading | One of eight points, with the degrees. Known from moving, so standing it keeps the last one |
+| Altitude | Above sea level, to the nearest 10 ft (5 m). Before Android 14 it is the height GPS gives, which can be off by 100 ft or more; the display then says so |
 
 The app remembers which value was shown last.
 
