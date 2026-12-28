@@ -230,6 +230,9 @@
     <string name="stations">油价比较</string>
     <string name="stations_about">各加油站最近一次的单价，只看 90 天内。</string>
     <string name="stations_none">加油时填上加油站备注和总价，这里就会列出单价。</string>
+    <string name="section_display">显示</string>
+    <string name="section_sounds">行车提醒</string>
+    <string name="section_car">车辆与数据</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

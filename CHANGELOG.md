@@ -52,6 +52,12 @@ There are no releases to download yet. The versions below are builds from source
   keeps the best time. For fun only: GPS is too slow to measure it.
 - **Station prices**: the stations of the last 90 days by what they charged last,
   the cheapest first.
+### Changed
+
+- Settings, vehicle status, maintenance, backup and entertainment are set in
+  smaller type with more room between the lines, and the settings are grouped.
+  The whole line of a switch can be pressed. The display itself, fuel and trips
+  keep their large type.
 
 ## [0.2.6] - 2026-12-28
 

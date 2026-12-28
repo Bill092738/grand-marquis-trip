@@ -482,23 +482,28 @@ private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range:
     }
 }
 
+/** Of a page for a parked car. Android asks for at least 48 dp for a finger. */
+val PARKED_KEY = 52.dp
+
 @Composable
 fun RowScope.Key(
     text: String, explain: String? = null, weight: Float = 1f, small: String? = null, lit: Boolean = false,
     enabled: Boolean = true, height: Dp? = Sizes.KEY, raised: Boolean = true, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS,
     beep: Beep = Beep.TICK, press: () -> Unit,
 ) = SlowHold(holdMs) {
+    val parked = LocalParked.current
+    val tall = if (parked && height != null) min(height, PARKED_KEY) else height
     val play = LocalBeep.current
     val on = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline
     Column(
-        Modifier.weight(weight).then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight())
+        Modifier.weight(weight).then(if (tall != null) Modifier.height(tall) else Modifier.fillMaxHeight())
             .square(lit, enabled, raised)
             .combinedClickable(enabled, role = Role.Button, onLongClick = hold, onClick = { play(beep); press() })
             .semantics { if (explain != null) contentDescription = explain },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Dots(text, if (text.length == 1) 32.dp else 26.dp, color = on)
+        Dots(text, (if (text.length == 1) 32.dp else 26.dp) * if (parked) PARKED else 1f, color = on)
         if (small != null) Dots(small, Sizes.SMALL, color = on)
     }
 }
