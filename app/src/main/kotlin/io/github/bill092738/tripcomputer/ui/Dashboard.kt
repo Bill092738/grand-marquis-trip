@@ -1,6 +1,10 @@
 package io.github.bill092738.tripcomputer.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Beep
@@ -65,6 +70,8 @@ import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.hoursMinutes
+import io.github.bill092738.tripcomputer.core.showOnMap
+import io.github.bill092738.tripcomputer.core.walkTo
 import io.github.bill092738.tripcomputer.data.Average
 import io.github.bill092738.tripcomputer.data.Item
 import io.github.bill092738.tripcomputer.data.Memory
@@ -149,6 +156,8 @@ fun Dashboard(vm: MainViewModel) {
     val range by vm.range.collectAsStateWithLifecycle()
     val upkeep by vm.upkeep.collectAsStateWithLifecycle()
     val due = upkeep?.any { it.second.state == DueState.DUE } == true
+    val parked by vm.parked.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val now = rememberNow()
     val stored = memories.find { it.id == settings.memory } ?: Memory(settings.memory)
     val memory = live.trip?.let { stored.plus(it, now) } ?: stored
@@ -215,7 +224,9 @@ fun Dashboard(vm: MainViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(Sizes.GAP)) {
                 val trip = live.trip
                 Key(stringResource(R.string.menu)) { menu = if (menu == null) Entry.DISPLAY else null }
-                if (trip == null) Key(stringResource(R.string.start_trip), weight = 2.3f, lit = true, beep = Beep.CONFIRM, press = vm::start)
+                val spot = parked
+                if (trip == null && spot != null) Key("P", stringResource(R.string.parking), weight = 0.6f) { context.walkToCar(spot.first, spot.second) }
+                if (trip == null) Key(stringResource(R.string.start_trip), weight = if (spot == null) 2.3f else 1.7f, lit = true, beep = Beep.CONFIRM, press = vm::start)
                 else {
                     val paused = trip.pausedAt != null
                     Key(stringResource(if (paused) R.string.resume else R.string.pause), lit = paused) { if (paused) vm.resume() else vm.pause() }
@@ -235,6 +246,18 @@ fun Dashboard(vm: MainViewModel) {
             keys(Modifier.fillMaxWidth())
         }
     }
+}
+
+/** Hands the place over to Google Maps, or to whatever map there is. */
+private fun Context.walkToCar(lat: Double, lon: Double) {
+    for (link in listOf(walkTo(lat, lon), showOnMap(lat, lon, getString(R.string.parking)))) {
+        try {
+            return startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // The next one.
+        }
+    }
+    Toast.makeText(this, R.string.parking_no_map, Toast.LENGTH_LONG).show()
 }
 
 val Ink @Composable get() = MaterialTheme.colorScheme.onBackground

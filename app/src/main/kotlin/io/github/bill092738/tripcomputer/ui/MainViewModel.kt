@@ -47,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -108,6 +109,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val zone = ZoneId.systemDefault()
         items.map { it to due(it, odometer, LocalDate.now(zone), zone) }.sortedBy { it.second.urgency }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Where the last trip ended, which is where the car stands. */
+    val parked = app.db.trips().last().map { t -> t?.endLat?.let { lat -> t.endLon?.let { lat to it } } }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveUpkeep(item: MaintenanceItem) { viewModelScope.launch { app.db.upkeep().save(item) } }
     fun deleteUpkeep(id: Long) { viewModelScope.launch { app.db.upkeep().delete(id) } }
