@@ -6,20 +6,36 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
+import io.github.bill092738.tripcomputer.core.Beep
+import io.github.bill092738.tripcomputer.core.Clock
+import io.github.bill092738.tripcomputer.core.Sprint
+import io.github.bill092738.tripcomputer.core.Units
+import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** What is only for fun, and only for a parked car. It is kept out of the display and its rotation. */
 private enum class Fun(val label: Int, val about: Int, val screen: Screen) {
@@ -52,8 +68,52 @@ fun FunPage(vm: MainViewModel) = Page(stringResource(R.string.entertainment), vm
     }
 }
 
-@Composable
-fun SprintPage(vm: MainViewModel) = Page(stringResource(R.string.sprint), vm) { NotYet() }
+private fun seconds(ms: Long) = String.format(Locale.getDefault(), "%.1f", ms / 1000.0)
 
+/** Follows the speed by itself: nothing on it has to be touched on the way. */
 @Composable
-private fun NotYet() = Text(stringResource(R.string.not_yet), color = Quiet, fontSize = 24.dots)
+fun SprintPage(vm: MainViewModel) = Page(stringResource(R.string.sprint), vm) {
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val live by vm.live.collectAsStateWithLifecycle()
+    val miles = s.units == Units.MILES
+    val best = if (miles) s.best60Ms else s.best100Ms
+    fun keep(ms: Long?) = vm.save(if (miles) s.copy(best60Ms = ms) else s.copy(best100Ms = ms))
+    val sprint = remember(miles) { Sprint(if (miles) 60.0 else 100 / s.units.speed(1.0)) }
+    var state by remember(sprint) { mutableStateOf(sprint.state) }
+    val beep = LocalBeep.current
+    LaunchedEffect(live.fixAt) {
+        val at = live.fixAt ?: return@LaunchedEffect
+        val before = state
+        val next = sprint.on(live.speedMph, at)
+        state = next
+        if (next is Sprint.State.Done && before !is Sprint.State.Done) {
+            beep(Beep.ARPEGGIO)
+            if (best == null || next.ms < best) keep(next.ms)
+        }
+    }
+    // Between two fixes the clock runs on.
+    val now by produceState(Clock.now(), state) { while (state is Sprint.State.Running) { value = Clock.now(); delay(100) } }
+    val big = when (val st = state) {
+        is Sprint.State.Running -> seconds((now - st.since).coerceAtLeast(0))
+        is Sprint.State.Done -> seconds(st.ms)
+        else -> "0.0"
+    }
+    val text = when (state) {
+        Sprint.State.Stop -> R.string.sprint_stop
+        Sprint.State.Ready -> R.string.sprint_ready
+        is Sprint.State.Running -> R.string.sprint_running
+        is Sprint.State.Done -> R.string.sprint_done
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
+        Text(if (miles) "0–60 mph" else "0–100 km/h", color = Quiet, fontSize = 32.dots)
+        Row {
+            Text(big, Modifier.alignByBaseline(), style = Digits, fontSize = 120.dots, lineHeight = 130.sp)
+            Text("s", Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 40.dots)
+        }
+        Text(stringResource(text), fontSize = 32.dots, lineHeight = 36.sp)
+        Fact(R.string.speed, "${speedText(s.units, live.speedNow(rememberNow()))} ${speedUnit(s.units)}")
+        Fact(R.string.sprint_best, best?.let { "${seconds(it)} s" } ?: "---")
+        Text(stringResource(R.string.sprint_note), Modifier.padding(top = 8.dp), color = Quiet, fontSize = 24.dots)
+        if (best != null) TextKey({ keep(null) }) { Text(stringResource(R.string.sprint_clear), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
+    }
+}

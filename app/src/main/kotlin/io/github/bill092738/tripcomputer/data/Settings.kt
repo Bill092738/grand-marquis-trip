@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.bill092738.tripcomputer.core.Units
@@ -33,6 +34,9 @@ data class Settings(
     val warnMph: Double = 80.0,
     val mile: Mile = Mile.VOICE,
     val restReminder: Boolean = true,
+    /** The best start to 60 mph, and to 100 km/h. */
+    val best60Ms: Long? = null,
+    val best100Ms: Long? = null,
     /** Trips start and end with the Bluetooth device at [carAddress]. */
     val autoRecord: Boolean = false,
     val carAddress: String? = null,
@@ -57,6 +61,8 @@ class SettingsStore(private val context: Context) {
     private val carAddress = stringPreferencesKey("carAddress")
     private val restReminder = booleanPreferencesKey("restReminder")
     private val dimByLight = booleanPreferencesKey("dimByLight")
+    private val best60Ms = longPreferencesKey("best60Ms")
+    private val best100Ms = longPreferencesKey("best100Ms")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -76,6 +82,8 @@ class SettingsStore(private val context: Context) {
             carAddress = p[carAddress],
             restReminder = p[restReminder] ?: d.restReminder,
             dimByLight = p[dimByLight] ?: d.dimByLight,
+            best60Ms = p[best60Ms],
+            best100Ms = p[best100Ms],
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -96,6 +104,8 @@ class SettingsStore(private val context: Context) {
             s.carAddress?.let { p[carAddress] = it }
             p[restReminder] = s.restReminder
             p[dimByLight] = s.dimByLight
+            s.best60Ms.let { if (it == null) p.remove(best60Ms) else p[best60Ms] = it }
+            s.best100Ms.let { if (it == null) p.remove(best100Ms) else p[best100Ms] = it }
             p[item] = s.item.name
             p[memory] = s.memory
         }

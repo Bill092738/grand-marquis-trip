@@ -48,6 +48,8 @@ There are no releases to download yet. The versions below are builds from source
   so once, with a gentle beep.
 - **Brightness by the light sensor**: bright in the sun, dim at night and in
   tunnels, without jumping at every street lamp. Can be left to the phone.
+- **0–60 timer** under Entertainment, 0–100 in kilometers. It starts by itself and
+  keeps the best time. For fun only: GPS is too slow to measure it.
 
 ## [0.2.6] - 2026-12-28
 
