@@ -16,10 +16,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.bill092738.tripcomputer.data.Night
+import io.github.bill092738.tripcomputer.ui.AppTheme
 import io.github.bill092738.tripcomputer.ui.LocalBeep
 import io.github.bill092738.tripcomputer.ui.MainScreen
 import io.github.bill092738.tripcomputer.ui.MainViewModel
-import io.github.bill092738.tripcomputer.ui.AppTheme
+import io.github.bill092738.tripcomputer.ui.dimByLight
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -46,6 +47,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(keepOn) {
                 if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            LaunchedEffect(settings.dimByLight) {
+                if (settings.dimByLight) repeatOnLifecycle(Lifecycle.State.RESUMED) { dimByLight(this@MainActivity) }
             }
             AppTheme(dark) { CompositionLocalProvider(LocalBeep provides (application as App).buzzer::play) { MainScreen(vm) } }
         }

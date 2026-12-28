@@ -46,6 +46,8 @@ There are no releases to download yet. The versions below are builds from source
   on foot to where the last trip ended.
 - **Rest reminder**: after two hours of driving without a break the display says
   so once, with a gentle beep.
+- **Brightness by the light sensor**: bright in the sun, dim at night and in
+  tunnels, without jumping at every street lamp. Can be left to the phone.
 
 ## [0.2.6] - 2026-12-28
 
