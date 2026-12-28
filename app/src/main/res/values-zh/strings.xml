@@ -59,7 +59,7 @@
     <string name="allow">去开启</string>
     <string name="done">已开启</string>
     <string name="setup_flyme">Flyme（魅族）还需手动检查</string>
-    <string name="setup_flyme_steps">应用读不到这几个开关。点下面的按钮打开应用设置，进入“耗电和后台”：\n1. 选“手动管理”\n2. 打开“允许自启动”\n3. 打开“允许后台运行”\n不同版本的 Flyme，名称可能略有不同。</string>
+    <string name="setup_flyme_steps">应用读不到这几个开关。点下面的按钮打开耗电设置；如果里面没有，就打开应用设置，进入“耗电和后台”。最后应该是这样，不同版本的 Flyme 名称可能略有不同。</string>
     <string name="open_app_settings">打开应用设置</string>
     <string name="end">结束</string>
     <string name="speed">车速</string>
@@ -193,6 +193,19 @@
     <string name="say_fuel">%1$s，大约用了%2$s油。</string>
     <string name="widget_about">续航和上次行程</string>
     <string name="widget_last">上次行程</string>
+    <string name="setup_gps">定位总开关已关闭</string>
+    <string name="setup_gps_why">手机现在不给任何应用定位。</string>
+    <string name="setup_saving">省电模式已打开</string>
+    <string name="setup_saving_why">锁屏后可能拖慢甚至中断记录。</string>
+    <string name="gap_title">上次行程，%1$s</string>
+    <string name="gap_none">全程记录，没有中断。</string>
+    <string name="gap_found">从 %2$s 起有 %1$s 没有记录。隧道、车库里属于正常；不是的话，就是手机限制了应用，请检查这一页的开关。</string>
+    <string name="gap_no_trip">有了第一段行程后，这里会显示记录有没有中断。</string>
+    <string name="flyme_page">耗电和后台</string>
+    <string name="flyme_manual">手动管理</string>
+    <string name="flyme_start">允许自启动</string>
+    <string name="flyme_background">允许后台运行</string>
+    <string name="open_power_settings">打开耗电设置</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

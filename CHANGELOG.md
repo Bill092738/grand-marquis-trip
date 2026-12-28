@@ -35,6 +35,9 @@ There are no releases to download yet. The versions below are builds from source
   the app's language, and can be four rising notes instead, or nothing.
 - **Home screen widget** with the range and the last trip, in dots like the
   display.
+- **Vehicle status** also says whether the last trip was recorded without a gap,
+  warns when the phone's location is off or power saving is on, shows how the
+  switches on Flyme should look, and opens the phone's power settings directly.
 
 ## [0.2.6] - 2026-12-28
 
