@@ -53,6 +53,7 @@ boundary — never mid-step — and write the report (§Report).
 | 16 | Fuel price comparison | feature/fuel-prices | — | Recent stations by unit price from existing fill-up data |
 | 17 | Automatic recording | feature/auto-record | — | Start/stop with chosen car Bluetooth device; BLUETOOTH_CONNECT permission flow; manual override always wins |
 | 18 | Keep-alive check page | feature/keepalive-check | — | Battery-whitelist/background-location/notification checks with jump buttons; Flyme manual steps illustrated in text (SPEC §3.6/§6) |
+| 19 | Settings typography rework | feature/settings-typography | — | Author feedback 2026-12-28: vehicle/settings pages use driving-display type sizes and feel cramped. These are parked-car pages (permissions, vehicle info, toggles) — set them in a smaller, denser type scale with proper spacing, still dot-matrix in character. Driving display pages keep their large type untouched. Check both languages and landscape; nothing may clip or crowd. |
 
 **Tonight's priority (author, 2026-12-28): the time-consuming
 steps first.** Quota is plentiful until the 06:00 reset and the
@@ -64,7 +65,7 @@ or wait for a cheaper session. Dependencies still bind: buzzer
 synth (1) before anything that beeps, entertainment section (9)
 before receipt/0–60 (10–11). A sensible tonight order:
 1 → 12 → 9 → 10 → 14 → 5 → 6 → 15 → 18 → 17 → 13 → 7 → 8 →
-11 → 16 → 2 → 3 → 4. Finishing fewer steps green beats more
+11 → 16 → 19 → 2 → 3 → 4. Finishing fewer steps green beats more
 steps half-done.
 
 ## More ideas, not yet specified (pick only after step 18)

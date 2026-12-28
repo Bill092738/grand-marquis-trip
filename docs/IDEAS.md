@@ -121,6 +121,16 @@ matches the MFA/BIOS look. Concretely:
 - Volume follows media volume, ducks under navigation prompts,
   and a mute setting silences all of it.
 
+## Settings typography (author feedback 2026-12-28)
+
+The vehicle/settings pages currently use the driving display's
+large type and feel cramped. Those pages are used parked —
+permissions, vehicle information, toggles — so their type can be
+smaller and denser, with breathing room between rows, while
+keeping the dot-matrix character. The driving display keeps its
+large type; glanceability at speed is not negotiable there, and
+not needed here.
+
 ## Open questions
 
 - Compass/altitude/cost as extra pages in the existing one-value
