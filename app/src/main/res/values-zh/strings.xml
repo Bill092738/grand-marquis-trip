@@ -244,7 +244,8 @@
     <string name="west">西</string>
     <string name="northwest">西北</string>
     <string name="altitude">海拔</string>
-    <string name="altitude_gps">GPS 高度，不是海拔</string>
+    <string name="altitude_sea">高于海平面</string>
+    <string name="altitude_estimated">高于海平面，估算值</string>
     <string name="cost_needs">两次加满并填价格后显示</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>

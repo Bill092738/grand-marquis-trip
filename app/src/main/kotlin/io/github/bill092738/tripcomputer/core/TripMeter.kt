@@ -15,9 +15,10 @@ data class Fix(
     val accuracyM: Float,
     val speedMps: Double? = null,
     val bearing: Float? = null,
+    /** Above the sea, never above the ellipsoid. */
     val altitudeM: Double? = null,
-    /** Whether [altitudeM] is above the sea, or only above the ellipsoid. */
-    val aboveSea: Boolean = false,
+    /** Whether [altitudeM] is by our own [Geoid] and not by Android. */
+    val altitudeEstimated: Boolean = false,
 )
 
 /** Metres between two positions on the WGS84 ellipsoid; better than 0.1% at the distances between fixes. */
