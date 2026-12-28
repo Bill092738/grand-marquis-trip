@@ -233,6 +233,16 @@
     <string name="section_display">显示</string>
     <string name="section_sounds">行车提醒</string>
     <string name="section_car">车辆与数据</string>
+    <string name="compass">方向</string>
+    <string name="compass_needs">开动后才知道</string>
+    <string name="north">北</string>
+    <string name="northeast">东北</string>
+    <string name="east">东</string>
+    <string name="southeast">东南</string>
+    <string name="south">南</string>
+    <string name="southwest">西南</string>
+    <string name="west">西</string>
+    <string name="northwest">西北</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

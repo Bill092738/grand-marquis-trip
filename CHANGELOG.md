@@ -51,7 +51,9 @@ There are no releases to download yet. The versions below are builds from source
 - **0–60 timer** under Entertainment, 0–100 in kilometers. It starts by itself and
   keeps the best time. For fun only: GPS is too slow to measure it.
 - **Station prices**: the stations of the last 90 days by what they charged last,
-  the cheapest first.
+  the cheapest first.- **Heading** on the display, as one of eight points and in degrees. Standing, it
+  keeps the last one.
+
 ### Changed
 
 - Settings, vehicle status, maintenance, backup and entertainment are set in

@@ -50,6 +50,7 @@ In the order of ▼:
 | Average | Average speed, shown after about 100 m (330 ft). With or without stops, as set in the settings |
 | Top speed | |
 | Speed | Speed now, from GPS |
+| Heading | One of eight points, with the degrees. Known from moving, so standing it keeps the last one |
 
 The app remembers which value was shown last.
 

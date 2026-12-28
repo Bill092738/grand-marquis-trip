@@ -68,13 +68,16 @@ import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.DueState
 import io.github.bill092738.tripcomputer.core.EPA_MPG
+import io.github.bill092738.tripcomputer.core.Point
 import io.github.bill092738.tripcomputer.core.TripMeter
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.centreShift
 import io.github.bill092738.tripcomputer.core.hoursMinutes
+import io.github.bill092738.tripcomputer.core.pointOf
 import io.github.bill092738.tripcomputer.core.showOnMap
 import io.github.bill092738.tripcomputer.core.walkTo
+import io.github.bill092738.tripcomputer.core.wholeDegrees
 import io.github.bill092738.tripcomputer.data.Average
 import io.github.bill092738.tripcomputer.data.Item
 import io.github.bill092738.tripcomputer.data.Memory
@@ -209,7 +212,7 @@ fun Dashboard(vm: MainViewModel) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (shown != null) Menu(shown, standing, height, ::enter)
-                else Value(settings, memory, speed, average, range, wide)
+                else Value(settings, memory, speed, average, range, live, wide)
             }
             if (shown == null || !wide) {
                 Column {
@@ -309,12 +312,14 @@ private const val DIGIT_DOTS = 8
 private const val POINT_DOTS = 3
 
 /** The width of a number in dots. */
-private fun dotsOf(number: String) = number.sumOf { if (it == '.' || it == ':') POINT_DOTS else if (it == 'M') 10 else DIGIT_DOTS }
+private fun dotsOf(number: String) = number.sumOf { when { it == '.' || it == ':' -> POINT_DOTS; it == 'M' || it == 'W' -> 11; it >= '\u3000' -> 13; else -> DIGIT_DOTS } }
 
 /** The largest size, in dots of whole pixels, at which [number] fits into [width] and [height]. */
 @Composable
 private fun fit(number: String, width: Dp, height: Dp): Dp = with(LocalDensity.current) {
-    (floor(minOf(width.toPx() / dotsOf(number), height.toPx() / LINE_DOTS)).coerceAtLeast(1f) * 12).toDp()
+    val dots = floor(minOf(width.toPx() / dotsOf(number), height.toPx() / LINE_DOTS)).coerceAtLeast(1f)
+    // Chinese has halves of dots, which have to be whole pixels too.
+    ((if (number.any { it >= '\u3000' }) (dots - dots % 2).coerceAtLeast(2f) else dots) * 12).toDp()
 }
 
 /** Text of the display and of keys. Its size does not follow the phone's font size: there is only so much room. */
@@ -386,7 +391,7 @@ private fun averageMph(settings: Settings, memory: Memory): Double? {
 }
 
 @Composable
-private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, wide: Boolean) {
+private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Double?, range: Range?, live: Live, wide: Boolean) {
     val units = settings.units
     val moving = settings.average == Average.MOVING
     val label: Int
@@ -404,6 +409,12 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         }
         Item.TOP -> { label = R.string.max_speed; value = speedText(units, memory.maxSpeedMph.takeIf { it > 0 }); unit = speedUnit(units) }
         Item.SPEED -> { label = R.string.speed; value = speedText(units, speedMph); unit = speedUnit(units) }
+        Item.COMPASS -> {
+            label = R.string.compass
+            val heading = live.heading
+            value = if (heading == null) DASHES else stringResource(POINTS.getValue(pointOf(heading)))
+            unit = if (heading == null) "" else "${wholeDegrees(heading)}°"
+        }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -415,6 +426,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         }
         BigNumber(value, unit, wide, Modifier.weight(1f).fillMaxWidth())
         val why = when {
+            settings.item == Item.COMPASS && live.heading == null -> stringResource(R.string.compass_needs)
             settings.item == Item.ECONOMY && mpg == null -> stringResource(R.string.economy_needs)
             settings.item == Item.RANGE && range == null -> stringResource(R.string.range_needs)
             settings.item == Item.RANGE && range?.assumed == true ->
@@ -424,6 +436,11 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         if (why != null) Dots(why, Sizes.SMALL, Modifier.padding(bottom = 8.dp))
     }
 }
+
+private val POINTS = mapOf(
+    Point.N to R.string.north, Point.NE to R.string.northeast, Point.E to R.string.east, Point.SE to R.string.southeast,
+    Point.S to R.string.south, Point.SW to R.string.southwest, Point.W to R.string.west, Point.NW to R.string.northwest,
+)
 
 /** A number that looks centred, whatever its digits. */
 @Composable
