@@ -13,6 +13,7 @@ import io.github.bill092738.tripcomputer.data.Backup
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.SettingsStore
 import io.github.bill092738.tripcomputer.sound.Buzzer
+import io.github.bill092738.tripcomputer.track.CarLink
 import io.github.bill092738.tripcomputer.track.CoPilot
 import io.github.bill092738.tripcomputer.track.MileVoice
 import io.github.bill092738.tripcomputer.track.Tracker
@@ -39,6 +40,7 @@ class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val now by lazy { settings.settings.stateIn(scope, SharingStarted.Eagerly, Settings()) }
     val coPilot by lazy { CoPilot(tracker.live, now, buzzer::play) }
+    val carLink by lazy { CarLink(this) }
     val mileVoice by lazy { MileVoice(this, db, now, buzzer::play) }
 
     /**

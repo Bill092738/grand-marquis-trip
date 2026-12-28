@@ -75,6 +75,12 @@ The track is drawn with north up: an empty square where the trip started, a full
 
 If you forget to start, those miles are missing, and **the range will be too high**.
 
+**Automatic recording** (in the settings): switch on **Follow the car**, allow nearby devices, and choose the car from the paired devices. From then on a trip starts when the phone connects to it.
+
+- When the connection is gone for two minutes and the car stands, the trip ends, with the time the connection broke off as its end. If the radio only drops out on the road, recording goes on.
+- Your own keys always win: a trip you started yourself is only ended by you, and one you ended does not start again until the phone connects anew.
+- It needs location allowed all the time, and on Flyme the switches under Vehicle status.
+
 **On the home screen**: hold an empty spot, choose Widgets and look for Grand Marquis Trip. The widget shows the estimated range and the last trip. It changes when a trip ends or a fill-up is entered, not while driving. Tap it to open the app.
 
 ## 6. Fill-ups, economy and range

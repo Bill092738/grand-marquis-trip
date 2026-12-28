@@ -72,7 +72,7 @@
     <string name="menu">Menu</string>
     <string name="menu_display">Trip computer</string>
     <string name="menu_status">Vehicle status</string>
-    <string name="when_standing">%1$s: stop first</string>
+    <string name="when_standing">%1$s (parked)</string>
     <string name="previous">Previous value</string>
     <string name="next">Next value</string>
     <string name="ok_explain">OK. Tap for the other memory, hold for two seconds to clear it.</string>
@@ -209,6 +209,15 @@
     <string name="flyme_start">Start by itself (允许自启动)</string>
     <string name="flyme_background">Run in background (允许后台运行)</string>
     <string name="open_power_settings">Open power settings</string>
+    <string name="auto">Automatic recording</string>
+    <string name="auto_about">A trip starts when the phone connects to the car\'s Bluetooth, and ends two minutes after it is gone. A trip you start yourself is only ended by you.</string>
+    <string name="auto_on">Follow the car</string>
+    <string name="auto_permission">To see which devices are paired, the app needs the permission for nearby devices.</string>
+    <string name="auto_background">Location also has to be allowed all the time, or a trip cannot start by itself.</string>
+    <string name="auto_bluetooth_off">Bluetooth is off.</string>
+    <string name="auto_none">No device is paired yet.</string>
+    <string name="auto_open">Bluetooth settings</string>
+    <string name="auto_which">Which one is the car?</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>

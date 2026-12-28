@@ -30,6 +30,9 @@ data class Settings(
     val remindMph: Double = 70.0,
     val warnMph: Double = 80.0,
     val mile: Mile = Mile.VOICE,
+    /** Trips start and end with the Bluetooth device at [carAddress]. */
+    val autoRecord: Boolean = false,
+    val carAddress: String? = null,
     /** What the display showed last. */
     val item: Item = Item.SPEED,
     val memory: Int = Memory.JOURNEY,
@@ -47,6 +50,8 @@ class SettingsStore(private val context: Context) {
     private val remindMph = doublePreferencesKey("remindMph")
     private val warnMph = doublePreferencesKey("warnMph")
     private val mile = stringPreferencesKey("mile")
+    private val autoRecord = booleanPreferencesKey("autoRecord")
+    private val carAddress = stringPreferencesKey("carAddress")
     private val item = stringPreferencesKey("item")
     private val memory = intPreferencesKey("memory")
 
@@ -62,6 +67,8 @@ class SettingsStore(private val context: Context) {
             remindMph = p[remindMph] ?: d.remindMph,
             warnMph = p[warnMph] ?: d.warnMph,
             mile = Mile.entries.find { it.name == p[mile] } ?: d.mile,
+            autoRecord = p[autoRecord] ?: d.autoRecord,
+            carAddress = p[carAddress],
             item = Item.entries.find { it.name == p[item] } ?: d.item,
             memory = p[memory] ?: d.memory,
         )
@@ -78,6 +85,8 @@ class SettingsStore(private val context: Context) {
             p[remindMph] = s.remindMph
             p[warnMph] = s.warnMph
             p[mile] = s.mile.name
+            p[autoRecord] = s.autoRecord
+            s.carAddress?.let { p[carAddress] = it }
             p[item] = s.item.name
             p[memory] = s.memory
         }

@@ -103,6 +103,7 @@ fun MainScreen(vm: MainViewModel) {
             Screen.Months -> MonthsPage(vm)
             Screen.Backup -> BackupPage(vm)
             Screen.Fun -> FunPage(vm)
+            Screen.Auto -> AutoPage(vm)
             Screen.Upkeep -> UpkeepPage(vm)
             is Screen.UpkeepEntry -> UpkeepEntryPage(vm, s.id, s.preset)
             Screen.Receipt -> ReceiptPage(vm)
@@ -119,7 +120,7 @@ fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
             // A long one still has to fit beside the key.
-            Text(title, Modifier.weight(1f), fontSize = if (title.length > 11) 24.dots else 32.dots, maxLines = 1)
+            Text(title, Modifier.weight(1f), fontSize = if (title.length > 11) 24.dots else 32.dots, maxLines = if (title.length > 11) 2 else 1)
             TextKey(vm::back) { Text(stringResource(R.string.back), fontSize = 24.dots) }
         }
         content()
@@ -272,7 +273,8 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
         val liters = s.units == Units.KILOMETERS
         fun step(by: Int) = vm.setTank(((tank + by * if (liters) 1.0 else 0.5).coerceIn(s.units.fuel(5.0), s.units.fuel(50.0))) / s.units.fuel(1.0))
         Stepper(R.string.tank, "${oneDecimal(tank)} ${if (liters) "L" else "gal"}", ::step)
-        Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
+        Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.auto)) { vm.open(Screen.Auto) } }
+        Row(Modifier.padding(top = 16.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
         Row(Modifier.padding(top = 16.dp, bottom = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
     }
 }
@@ -301,7 +303,7 @@ private fun Language() {
     }
 }
 
-private fun Context.openSettings(action: String) {
+fun Context.openSettings(action: String) {
     try {
         startActivity(Intent(action, Uri.fromParts("package", packageName, null)))
     } catch (_: ActivityNotFoundException) {
@@ -309,7 +311,7 @@ private fun Context.openSettings(action: String) {
     }
 }
 
-private fun Context.openPhone(intent: Intent) {
+fun Context.openPhone(intent: Intent) {
     try { startActivity(intent) } catch (_: ActivityNotFoundException) { startActivity(Intent(Phone.ACTION_SETTINGS)) }
 }
 

@@ -112,12 +112,26 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
         trip.copy(pausedAt = null, pausedMs = trip.pausedMs + (now() - since).coerceAtLeast(0), segment = trip.segment + 1)
     }
 
-    suspend fun finish() = lock.withLock {
+    /** The trip was over [at] some time ago, or is just now. */
+    suspend fun finish(at: Long? = null) = lock.withLock {
         val trip = _live.value.trip ?: unfinished() ?: return@withLock
-        close(trip, trip.pausedAt ?: now())
+        if (at == null || trip.pausedAt != null) close(trip, trip.pausedAt ?: now())
+        else {
+            // Walking away from the car is not part of the trip.
+            dao.deletePointsAfter(trip.id, at)
+            val last = dao.lastPoint(trip.id)
+            val until = marked?.takeIf { it.id == trip.id } ?: trip
+            close(until.copy(endLat = last?.lat ?: until.endLat, endLon = last?.lon ?: until.endLon), at.coerceIn(trip.startTime, now()))
+        }
+        marked = null
         meter = TripMeter()
         _live.update { it.copy(trip = null) }
     }
+
+    /** The trip may be over here; [finish] with a time then goes back to this. */
+    suspend fun mark() = lock.withLock { marked = _live.value.trip }
+
+    private var marked: Trip? = null
 
     /** Empties one of the memories. The trips themselves stay. */
     suspend fun clearMemory(id: Int) = lock.withLock {

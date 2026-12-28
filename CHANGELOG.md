@@ -38,6 +38,10 @@ There are no releases to download yet. The versions below are builds from source
 - **Vehicle status** also says whether the last trip was recorded without a gap,
   warns when the phone's location is off or power saving is on, shows how the
   switches on Flyme should look, and opens the phone's power settings directly.
+- **Automatic recording** with the car's Bluetooth: a trip starts when the phone
+  connects to the chosen device and ends two minutes after it is gone. A trip
+  started by hand is only ended by hand. Off until switched on; only then the
+  app asks for the permission for nearby devices.
 
 ## [0.2.6] - 2026-12-28
 
