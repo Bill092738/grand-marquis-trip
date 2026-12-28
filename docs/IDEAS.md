@@ -77,14 +77,37 @@ recording with the car's Bluetooth.
   image (distance, time, mpg, cost) to share. Best done together
   with the track view.
 
+## Sound design (author-specified 2026-12-28)
+
+**All sound effects are synthesised in code; no audio files.**
+The reference is what a piezo buzzer / beeper can produce: square
+and pulse waves, simple beeps, chirps and two-tone chimes — the
+vocabulary of 1980s–90s car electronics and BIOS beep codes, which
+matches the MFA/BIOS look. Concretely:
+
+- Generate PCM in code (sine/square/pulse oscillators with short
+  envelopes) and play through AudioTrack; no bundled samples, no
+  licences to worry about, APK stays tiny.
+- A small beep vocabulary, consistent everywhere: key press tick,
+  confirm two-tone, warning triple-beep, the 70 mph reminder as a
+  single polite beep pair, the 80 mph warning as a harsher
+  repeating buzz while the red border shows.
+- The every-20-miles celebration gets a little rising arpeggio
+  (three or four notes) instead of speech if TTS quality on Flyme
+  disappoints — decide after hearing both on device. Spoken lines
+  remain an option for that one feature; every other sound is
+  buzzer synthesis regardless.
+- Volume follows media volume, ducks under navigation prompts,
+  and a mute setting silences all of it.
+
 ## Open questions
 
 - Compass/altitude/cost as extra pages in the existing one-value
   rotation, or a second rotation group? (Author's call; rotation
   length affects glanceability while driving.)
-- Voice lines for the 20-mile mark and speed warnings: recorded
-  clips, system TTS, or both? TTS is flexible (numbers, two
-  languages) but voice quality on Flyme needs checking on device.
+- 20-mile mark: spoken line (system TTS; flexible numbers and two
+  languages, but Flyme voice quality needs checking on device) or
+  synthesised arpeggio like every other sound?
 - Widget: range only, or range + last trip + next maintenance?
 
 ## Verification note
