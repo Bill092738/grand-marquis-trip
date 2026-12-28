@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -68,11 +69,15 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Beep
+import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Gap
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.clock
@@ -85,6 +90,7 @@ import io.github.bill092738.tripcomputer.data.Trip
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @Composable
 fun MainScreen(vm: MainViewModel) {
@@ -93,6 +99,7 @@ fun MainScreen(vm: MainViewModel) {
     val tooFast by vm.tooFast.collectAsStateWithLifecycle()
     val red = Red
     Surface(Modifier.fillMaxSize().drawWithContent { drawContent(); if (tooFast) frame(red, 10.dp.toPx()) }, color = MaterialTheme.colorScheme.background) {
+        BreakFlash(vm)
         when (val s = screen) {
             Screen.Dashboard -> Dashboard(vm)
             Screen.History -> History(vm)
@@ -109,6 +116,30 @@ fun MainScreen(vm: MainViewModel) {
             Screen.Receipt -> ReceiptPage(vm)
             Screen.Sprint -> SprintPage(vm)
             is Screen.FuelEntry -> FuelEntryPage(vm, s.id)
+        }
+    }
+}
+
+/** For how long the display says that it is time for a break. Longer ago than this it is no news any more. */
+private const val BREAK_SHOWN_MS = 6000L
+
+/** One flash over the whole display after two hours of driving, and that was it. */
+@Composable
+private fun BreakFlash(vm: MainViewModel) {
+    val at by vm.breakAt.collectAsStateWithLifecycle()
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(at) {
+        val left = (at ?: return@LaunchedEffect) + BREAK_SHOWN_MS - Clock.now()
+        shown = left > 0
+        delay(left)
+        shown = false
+    }
+    if (!shown) return
+    // On top of everything, and gone at a touch.
+    Popup(onDismissRequest = { shown = false }) {
+        Column(Modifier.fillMaxSize().background(Paper).border(LINE * 4, Ink).clickable { shown = false }, Arrangement.Center, Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.rest_title), fontSize = 48.dots, lineHeight = 56.sp, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.rest_text), Modifier.padding(24.dp), fontSize = 32.dots, lineHeight = 40.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -265,6 +296,7 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
             val beep = LocalBeep.current
             Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds) { beep(Beep.POLITE); beep(Beep.HARSH) }
         }
+        Toggle(R.string.rest_reminder, s.restReminder) { vm.save(s.copy(restReminder = it)) }
         Text(stringResource(if (s.units == Units.MILES) R.string.mile_mi else R.string.mile_km), color = Quiet, fontSize = 24.dots)
         Choice(Mile.entries, s.mile, { stringResource(when (it) { Mile.VOICE -> R.string.mile_voice; Mile.NOTES -> R.string.mile_notes; Mile.OFF -> R.string.mile_off }) }) { vm.save(s.copy(mile = it)) }
         if (s.mile != Mile.OFF) Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds, press = vm::listenToMile)
