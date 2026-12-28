@@ -11,6 +11,12 @@ There are no releases to download yet. The versions below are builds from source
 
 ## [Unreleased]
 
+### Added
+
+- **Sounds** like those of a car from the 1980s: a tick for every key, two tones
+  when a trip starts or a fill-up is saved. They are made in code, follow the
+  volume of music and can be switched off in the settings.
+
 ## [0.2.6] - 2026-12-28
 
 ### Changed

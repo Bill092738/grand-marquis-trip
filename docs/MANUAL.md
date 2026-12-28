@@ -100,7 +100,9 @@ The tank is set to 19.0 gallons (2001 model). You can change it in the settings.
 
 ## 7. Settings
 
-With the car stopped, open Menu → Settings: language, units, average speed with or without stops, dark screen, keep the screen on while recording, fuel tank, backup and reset.
+With the car stopped, open Menu → Settings: language, units, average speed with or without stops, dark screen, keep the screen on while recording, sounds, fuel tank, backup and reset.
+
+**Sounds** are beeps like those of an old car. They follow the volume of music, make music quieter for a moment, and keep low while a navigation app is speaking. Switched off, the app is silent.
 
 Menu → Vehicle status checks location, notifications and running in the background. Tapping “Setup not finished” on the display leads there too.
 

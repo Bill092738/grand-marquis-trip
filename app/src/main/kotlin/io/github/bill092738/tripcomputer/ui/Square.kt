@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -31,10 +32,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
+import io.github.bill092738.tripcomputer.core.Beep
 
 // Everything that is pressed has square corners and thick lines, like the dots of the text.
 
 val LINE = 3.dp
+
+/** What sounds for a key. Silent unless the app provides it. */
+val LocalBeep = staticCompositionLocalOf<(Beep) -> Unit> { {} }
+
+/** [press], with the tick of a key. */
+@Composable
+fun ticking(press: () -> Unit): () -> Unit {
+    val beep = LocalBeep.current
+    return { beep(Beep.TICK); press() }
+}
+
 private val KEY_SHADOW = 5.dp
 private val DIALOG_SHADOW = 10.dp
 
@@ -60,19 +73,23 @@ fun Modifier.square(lit: Boolean, enabled: Boolean = true, raised: Boolean = tru
 /** A key as wide as its text. */
 @Composable
 fun Press(text: String, modifier: Modifier = Modifier, lit: Boolean = false, enabled: Boolean = true, role: Role = Role.Button, press: () -> Unit) = Box(
-    modifier.heightIn(min = 60.dp).square(lit, enabled).clickable(enabled, role = role, onClick = press)
+    modifier.heightIn(min = 60.dp).square(lit, enabled).clickable(enabled, role = role, onClick = ticking(press))
         .semantics { if (role == Role.RadioButton) selected = lit }.padding(horizontal = 16.dp),
     contentAlignment = Alignment.Center,
 ) { Text(text, color = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline, fontSize = 24.dots) }
 
 @Composable
-fun SquareSwitch(on: Boolean, explain: String, change: (Boolean) -> Unit) = Box(
-    Modifier.size(76.dp, 44.dp).border(LINE, Ink).toggleable(on, role = Role.Switch, onValueChange = change).semantics { contentDescription = explain }.padding(8.dp),
-    contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-) { Box(Modifier.width(28.dp).fillMaxHeight().then(if (on) Modifier.background(Ink) else Modifier.border(LINE, Ink))) }
+fun SquareSwitch(on: Boolean, explain: String, change: (Boolean) -> Unit) {
+    val beep = LocalBeep.current
+    Box(
+        Modifier.size(76.dp, 44.dp).border(LINE, Ink).toggleable(on, role = Role.Switch) { beep(Beep.TICK); change(it) }
+            .semantics { contentDescription = explain }.padding(8.dp),
+        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+    ) { Box(Modifier.width(28.dp).fillMaxHeight().then(if (on) Modifier.background(Ink) else Modifier.border(LINE, Ink))) }
+}
 
 @Composable
-fun TextKey(press: () -> Unit, content: @Composable RowScope.() -> Unit) = TextButton(press, shape = RectangleShape, content = content)
+fun TextKey(press: () -> Unit, content: @Composable RowScope.() -> Unit) = TextButton(ticking(press), shape = RectangleShape, content = content)
 
 @Composable
 fun Ask(

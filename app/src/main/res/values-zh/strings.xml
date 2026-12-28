@@ -45,6 +45,7 @@
     <string name="night_system">跟随系统</string>
     <string name="night_always">始终</string>
     <string name="keep_screen_on">记录时屏幕常亮</string>
+    <string name="sounds">声音</string>
     <string name="setup">权限与后台运行</string>
     <string name="setup_intro">切到 Google Maps 或锁屏后，记录也不能断。下面每一项都要打开。</string>
     <string name="setup_location">精确定位</string>
