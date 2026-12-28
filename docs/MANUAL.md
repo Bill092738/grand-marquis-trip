@@ -35,7 +35,7 @@ From top to bottom:
 
 The display itself works too: swipe up or down for ▲▼, tap for OK, hold for RESET.
 
-Holding OK only clears when the main value belongs to a memory: driving time, distance, average, top speed and fuel cost.
+Holding OK only clears when the main value belongs to a memory: driving time, distance, average, top speed, altitude (its climb and descent) and fuel cost.
 
 ## 3. Values
 
@@ -51,7 +51,7 @@ In the order of ▼:
 | Top speed | |
 | Speed | Speed now, from GPS |
 | Heading | One of eight points, with the degrees. Known from moving, so standing it keeps the last one |
-| Altitude | Above sea level, to the nearest 10 ft (5 m). Where Android does not know it (before Android 14) the app works it out from the GPS height; the display then says "estimated". That adds an error of about 1 ft, 12 ft at the worst in the lower 48 states, to that of GPS itself |
+| Altitude | Above sea level, to the nearest 10 ft (5 m). Where Android does not know it (before Android 14) the app works it out from the GPS height; the display then says "estimated". That adds an error of about 1 ft, 12 ft at the worst in the lower 48 states, to that of GPS itself. Below it stand the climb ▲ and descent ▼ of the current memory. A rise or dip of less than 33 ft (10 m) is not counted, as GPS wanders that much by itself; on a flat road expect up to about 130 ft an hour too much |
 | Fuel cost | What the distance cost in fuel, with the cost per mile below. An estimate from past tanks; needs two full fill-ups with their prices |
 
 The app remembers which value was shown last.
@@ -75,7 +75,7 @@ Short stops, and several trips recorded one after another, belong to the same jo
 2. You can switch to Google Maps or lock the screen; recording goes on. A notification shows distance and speed.
 3. When you arrive, tap **End**. The trip is under Menu → Trips. Tap it to see its track, add a note or delete it.
 
-The track is drawn with north up: an empty square where the trip started, a full one where it ended. There is no line across a pause. **Export GPX** gives it to another app, such as a map; remember that it shows where you live. **Export CSV** above the list of trips makes one table of all of them, for a spreadsheet.
+The track is drawn with north up: an empty square where the trip started, a full one where it ended. There is no line across a pause. **Export GPX** gives it to another app, such as a map; remember that it shows where you live. **Export CSV** above the list of trips makes one table of all of them, for a spreadsheet. The page of a trip, its receipt and both exports also have its climb and descent (GPX: the height of every point), unless it was recorded before the app kept heights.
 
 If you forget to start, those miles are missing, and **the range will be too high**.
 

@@ -183,7 +183,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** A table of all trips to other apps. */
     fun shareCsv(context: Context) = share(context, "trips-${fileTime(System.currentTimeMillis())}.csv", "text/csv") {
         val rows = app.db.trips().finished().first().map { t ->
-            TripRow(t.startTime, t.endTime ?: t.startTime, t.distanceMi, t.durationMs(0), t.movingMs, t.avgSpeedMph, t.maxSpeedMph, t.purpose.name, t.note)
+            TripRow(t.startTime, t.endTime ?: t.startTime, t.distanceMi, t.durationMs(0), t.movingMs, t.avgSpeedMph, t.maxSpeedMph, t.purpose.name, t.note, t.climbM, t.descentM)
         }
         writeCsv(rows, settings.value.units, ZoneId.systemDefault(), it)
     }

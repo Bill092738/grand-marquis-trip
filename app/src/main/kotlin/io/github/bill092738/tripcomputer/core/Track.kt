@@ -17,6 +17,8 @@ interface Place {
     val lon: Double
     val segment: Int
     val timestamp: Long
+    /** Above the sea. */
+    val altitudeM: Double? get() = null
 }
 
 /** A picture in dots, by rows. [start] and [end] are indices into [on]. */
@@ -96,7 +98,8 @@ fun writeGpx(name: String, places: List<Place>, out: Appendable) {
             segment = p.segment
         }
         val at = String.format(Locale.US, "lat=\"%.7f\" lon=\"%.7f\"", p.lat, p.lon)
-        out.append("<trkpt $at><time>${Instant.ofEpochMilli(p.timestamp)}</time></trkpt>\n")
+        val height = p.altitudeM?.let { String.format(Locale.US, "<ele>%.1f</ele>", it) }.orEmpty()
+        out.append("<trkpt $at>$height<time>${Instant.ofEpochMilli(p.timestamp)}</time></trkpt>\n")
     }
     if (segment != null) out.append("</trkseg>\n")
     out.append("</trk>\n</gpx>\n")
@@ -106,6 +109,8 @@ fun writeGpx(name: String, places: List<Place>, out: Appendable) {
 data class TripRow(
     val start: Long, val end: Long, val miles: Double, val durationMs: Long, val movingMs: Long,
     val averageMph: Double, val topMph: Double, val purpose: String, val note: String,
+    /** Blank if not known. */
+    val climbM: Double? = null, val descentM: Double? = null,
 )
 
 private fun cell(text: String) = if (text.any { it in ",\"\r\n" }) "\"" + text.replace("\"", "\"\"") + "\"" else text
@@ -114,13 +119,15 @@ private fun cell(text: String) = if (text.any { it in ",\"\r\n" }) "\"" + text.r
 fun writeCsv(rows: List<TripRow>, units: Units, zone: ZoneId, out: Appendable) {
     val distance = if (units == Units.MILES) "mi" else "km"
     val speed = if (units == Units.MILES) "mph" else "kmh"
-    out.append("start,end,distance_$distance,duration_min,moving_min,average_$speed,top_$speed,purpose,note\r\n")
+    val height = if (units == Units.MILES) "ft" else "m"
+    out.append("start,end,distance_$distance,duration_min,moving_min,average_$speed,top_$speed,purpose,note,climb_$height,descent_$height\r\n")
     fun time(ms: Long) = DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(Instant.ofEpochMilli(ms).atZone(zone).truncatedTo(ChronoUnit.SECONDS))
     fun number(v: Double, decimals: Int) = String.format(Locale.US, "%.${decimals}f", v)
     for (r in rows) out.append(
         listOf(
             time(r.start), time(r.end), number(units.distance(r.miles), 2), number(r.durationMs / 60_000.0, 1), number(r.movingMs / 60_000.0, 1),
             number(units.speed(r.averageMph), 1), number(units.speed(r.topMph), 1), r.purpose, r.note,
+            r.climbM?.let { number(units.height(it), 0) }.orEmpty(), r.descentM?.let { number(units.height(it), 0) }.orEmpty(),
         ).joinToString(",", postfix = "\r\n", transform = ::cell),
     )
 }

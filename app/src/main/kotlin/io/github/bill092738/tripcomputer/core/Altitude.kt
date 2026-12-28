@@ -19,4 +19,7 @@ fun smooth(before: Altitude?, meters: Double, estimated: Boolean, timeMs: Long):
 
 /** In tens of feet, or fives of metres: finer than that it is not known. */
 fun shownAltitude(meters: Double, units: Units): Int =
-    if (units == Units.MILES) (meters / METERS_PER_FOOT / 10).roundToInt() * 10 else (meters / 5).roundToInt() * 5
+    (units.height(meters) / if (units == Units.MILES) 10 else 5).roundToInt() * if (units == Units.MILES) 10 else 5
+
+/** In feet, or in metres. */
+fun Units.height(meters: Double) = if (this == Units.MILES) meters / METERS_PER_FOOT else meters

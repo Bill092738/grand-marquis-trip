@@ -3,6 +3,7 @@ package io.github.bill092738.tripcomputer.track
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import io.github.bill092738.tripcomputer.core.Altitude
+import io.github.bill092738.tripcomputer.core.ClimbMeter
 import io.github.bill092738.tripcomputer.core.Clock
 import io.github.bill092738.tripcomputer.core.Fix
 import io.github.bill092738.tripcomputer.core.TripMeter
@@ -45,6 +46,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
 
     private val lock = Mutex()
     private var meter = TripMeter()
+    private var climb = ClimbMeter()
 
     /** Goes on with the trip a killed process left behind, or starts a new one. */
     suspend fun start() = lock.withLock {
@@ -56,10 +58,12 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
                 milesToMeters(left.distanceMi), left.movingMs, mphToMps(left.maxSpeedMph), milesToMeters(left.speedDistanceMi),
                 last?.let { Fix(it.timestamp, it.lat, it.lon, it.accuracyM, it.speedMph?.let(::mphToMps), it.bearing) },
             )
+            climb = ClimbMeter.goOn(left.climbM, left.descentM, if (last == null) emptyList() else dao.heights(left.id, left.segment))
             show(left)
         } else {
             dao.addVehicle(DEFAULT_CAR)
             meter = TripMeter()
+            climb = ClimbMeter()
             val trip = Trip(startTime = now()).let { it.copy(id = dao.insert(it)) }
             clearJourneyAfterBreak(trip)
             show(trip)
@@ -78,6 +82,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
         val speed = mpsToMph(step.speedMps)
         val old = _live.value.trip
         val trip = if (old == null || old.pausedAt != null) old else {
+            val height = climb.add(fix, step.speedMps > 0)
             val t = old.copy(
                 distanceMi = metersToMiles(meter.distanceM),
                 movingMs = meter.movingMs,
@@ -87,8 +92,10 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
                 startLon = old.startLon ?: fix.lon,
                 endLat = fix.lat,
                 endLon = fix.lon,
+                climbM = climb.climbM,
+                descentM = climb.descentM,
             )
-            val point = TrackPoint(0, t.id, t.segment, fix.timeMs, fix.lat, fix.lon, fix.speedMps?.let(::mpsToMph), fix.bearing, fix.accuracyM)
+            val point = TrackPoint(0, t.id, t.segment, fix.timeMs, fix.lat, fix.lon, fix.speedMps?.let(::mpsToMph), fix.bearing, fix.accuracyM, height)
             try {
                 dao.record(point, t, now(), mpsToMph(step.steadyMps))
             } catch (e: SQLiteException) {
@@ -117,6 +124,7 @@ class Tracker(private val dao: TripDao, private val now: () -> Long = Clock::now
         )
         paused = null
         meter.breakTrack()
+        climb.breakTrack()
         trip.copy(pausedAt = null, pausedMs = trip.pausedMs + (now() - since).coerceAtLeast(0), segment = trip.segment + 1)
     }
 

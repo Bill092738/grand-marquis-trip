@@ -244,6 +244,8 @@
     <string name="west">西</string>
     <string name="northwest">西北</string>
     <string name="altitude">海拔</string>
+    <string name="climb">爬升</string>
+    <string name="descent">下降</string>
     <string name="altitude_sea">高于海平面</string>
     <string name="altitude_estimated">高于海平面，估算值</string>
     <string name="cost_needs">两次加满并填价格后显示</string>
