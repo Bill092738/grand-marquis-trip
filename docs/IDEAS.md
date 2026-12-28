@@ -131,6 +131,15 @@ keeping the dot-matrix character. The driving display keeps its
 large type; glanceability at speed is not negotiable there, and
 not needed here.
 
+## Display fixes (author feedback 2026-12-28)
+
+- **Clock shows seconds.** The home clock becomes HH:MM:SS in the
+  dot-matrix style.
+- **Numerals stay centred.** Three-digit distance values currently
+  sit left of centre. The main value (and the small values below)
+  must stay optically centred whatever the digit count — one to
+  four-plus digits, with or without a decimal point.
+
 ## Open questions
 
 - Compass/altitude/cost as extra pages in the existing one-value
