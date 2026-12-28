@@ -96,4 +96,14 @@ class FuelTest {
         assertEquals("123", type("1234"))
         assertEquals("123456", type("123456.7", 6, 0))
     }
+
+    @Test fun whatATripCosts() {
+        assertEquals(null, tripCost(50.0, null))
+        assertEquals(8.5, tripCost(50.0, 0.17)!!, 1e-9)
+        assertEquals("$0.00", dollars(tripCost(0.0, 0.17)!!))
+        assertEquals("$13.31", dollars(13.312))
+        assertEquals("$999.99", dollars(999.99))
+        assertEquals("$1000", dollars(999.996))
+        assertEquals("$1235", dollars(1234.56))
+    }
 }

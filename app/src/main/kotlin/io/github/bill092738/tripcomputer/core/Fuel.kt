@@ -3,6 +3,7 @@ package io.github.bill092738.tripcomputer.core
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.Locale
 
 /** What the arithmetic needs of a fill-up. Lists of them are in the order of time. */
 interface Fill {
@@ -83,6 +84,12 @@ fun costPerMile(fills: List<Fill>): Double? {
     }
     return if (allMiles > 0) allCost / allMiles else null
 }
+
+/** What [miles] cost in fuel, null without a price to go by, see [costPerMile]. */
+fun tripCost(miles: Double, perMile: Double?): Double? = perMile?.let { it * miles.coerceAtLeast(0.0) }
+
+/** Dollars and cents, and without the cents from a thousand on, where there is no room for them. */
+fun dollars(amount: Double): String = String.format(Locale.US, if (amount < 999.995) "$%.2f" else "$%.0f", amount)
 
 /** [unpriced] of the [fills] have no price, so [cost] is too low by them. */
 data class Month(val month: YearMonth, val fills: Int, val gallons: Double, val cost: Double, val unpriced: Int)

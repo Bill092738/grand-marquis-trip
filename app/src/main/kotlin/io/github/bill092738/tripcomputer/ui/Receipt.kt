@@ -43,15 +43,16 @@ import io.github.bill092738.tripcomputer.core.Row as Slip
 import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.core.costPerMile
+import io.github.bill092738.tripcomputer.core.dollars
 import io.github.bill092738.tripcomputer.core.drawTrack
 import io.github.bill092738.tripcomputer.core.receipt
+import io.github.bill092738.tripcomputer.core.tripCost
 import io.github.bill092738.tripcomputer.core.wrap
 import io.github.bill092738.tripcomputer.data.FuelRecord
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.Trip
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -131,7 +132,7 @@ fun printReceipt(context: Context, rows: List<Slip>, places: List<Place>): Bitma
 private fun rows(context: Context, trip: Trip, settings: Settings, fills: List<FuelRecord>, car: CarInfo, track: Boolean): List<Slip> {
     val units = settings.units
     fun speed(mph: Double) = "${units.speed(mph).roundToInt()} ${speedUnit(units)}"
-    val cost = costPerMile(fills)?.let { String.format(Locale.US, "$%.2f", it * trip.distanceMi) } ?: "---"
+    val cost = tripCost(trip.distanceMi, costPerMile(fills))?.let(::dollars) ?: "---"
     val start = Date(trip.startTime)
     return receipt(
         title = context.getString(R.string.app_name),

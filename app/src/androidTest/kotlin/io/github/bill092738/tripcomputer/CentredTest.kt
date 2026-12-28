@@ -42,7 +42,7 @@ class CentredTest {
                 val (value, unit, wide) = shown.value
                 BigNumber(value, unit, wide, if (wide) Modifier.requiredSize(400.dp, 140.dp) else Modifier.requiredSize(380.dp, 330.dp))
             } } } } }
-            for (wide in listOf(false, true)) for (value in listOf("0", "7", "42", "71", "128", "235", "1145", "20480", "0.0", "7.5", "12.3", "128.4", "999.9", "1284.5", "11.1", "0:07", "1:42", "103:51", "---")) {
+            for (wide in listOf(false, true)) for (value in listOf("0", "7", "42", "71", "128", "235", "1145", "20480", "0.0", "7.5", "12.3", "128.4", "999.9", "1284.5", "11.1", "0:07", "1:42", "103:51", "---", "$0.17", "$13.31", "$128.40", "$1285")) {
                 fun picture(unit: String): Bitmap {
                     scenario.onActivity { shown.value = Triple(value, unit, wide) }
                     Thread.sleep(60)
