@@ -10,10 +10,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.bill092738.tripcomputer.R
+import kotlin.math.roundToInt
 
 // Black and white, like the display.
 private val White = Color.White
@@ -54,15 +55,28 @@ internal val Light = lightColorScheme(
     error = Color(0xFF9A2508),
 )
 
-/** The app's own: the font chosen for the phone may have thin strokes, or be too wide for the layout. */
-val Sans = FontFamily(Font(R.font.roboto_regular), Font(R.font.roboto_medium, FontWeight.Medium))
+/**
+ * The app's own, drawn dot by dot on a grid of 12 to the em (tools/dots.py). The font chosen for the
+ * phone may have thin strokes, or be too wide for the layout.
+ */
+val DotFont = FontFamily(Font(R.font.dots))
+
+/**
+ * About this size, but so that every dot is a whole and even number of pixels. Otherwise strokes come
+ * out uneven, and half a dot, by which Chinese is bolder, blurred.
+ */
+val Int.dots: TextUnit
+    @Composable get() = with(LocalDensity.current) { evenDots(this@dots.sp.toPx()).toSp() }
+
+internal fun evenDots(px: Float): Float = (px / 24).roundToInt().coerceAtLeast(1) * 24f
 
 /** Lines further apart, as text is larger here than Material expects. */
-private val Roomy = Typography(fontFamily = Sans).run {
+private val Roomy = Typography(fontFamily = DotFont).run {
     copy(
-        bodyLarge = bodyLarge.copy(lineHeight = 30.sp),
-        bodyMedium = bodyMedium.copy(lineHeight = 30.sp),
-        labelLarge = labelLarge.copy(lineHeight = 30.sp),
+        headlineSmall = headlineSmall.copy(lineHeight = 40.sp),
+        bodyLarge = bodyLarge.copy(lineHeight = 32.sp),
+        bodyMedium = bodyMedium.copy(lineHeight = 32.sp),
+        labelLarge = labelLarge.copy(lineHeight = 32.sp),
     )
 }
 

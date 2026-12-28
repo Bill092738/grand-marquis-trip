@@ -88,7 +88,7 @@
     <string name="fuel_partial">Partial</string>
     <string name="date">Date</string>
     <string name="save">Save</string>
-    <string name="expected">≈%1$s</string>
+    <string name="expected">~%1$s</string>
     <string name="fuel_locked">Stop the car to go on. What you typed is kept.</string>
     <string name="check">Please check</string>
     <string name="save_anyway">Save anyway</string>
@@ -108,12 +108,12 @@
     <string name="range_needs">After a full fill-up</string>
     <string name="range_assumed">Assuming %1$s</string>
     <string name="cost">Fuel cost</string>
-    <string name="monthly">By month</string>
+    <string name="monthly">Monthly</string>
     <string name="station">Station, note</string>
     <string name="tank">Fuel tank</string>
     <string name="tank_less">Smaller tank</string>
     <string name="tank_more">Larger tank</string>
-    <string name="backup">Backup and reset</string>
+    <string name="backup">Backup, reset</string>
     <string name="backup_why">All trips, fill-ups and totals in one file. It holds your tracks, so it shows where you live: send it only to yourself.</string>
     <string name="backup_save">Save to a file</string>
     <string name="backup_share">Send…</string>

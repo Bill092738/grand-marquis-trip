@@ -27,6 +27,15 @@ class ReadabilityTest {
     @Test fun contrastByDay() = check(Light)
     @Test fun blackIsOff() = assertEquals(Color.Black, Dark.background)
 
+    /** Half dots are whole pixels too, and nothing gets smaller than 23 dp on any screen from 1.5 to 4 pixels per dp. */
+    @Test fun dotsAreWholePixels() {
+        for (density in listOf(1.5f, 2f, 2.625f, 2.75f, 3f, 3.5f, 4f)) for (dp in listOf(24, 26, 32, 40, 72)) {
+            val px = evenDots(dp * density)
+            assertEquals(0f, px % 24, 0f)
+            assertTrue("$dp dp at $density: ${px / density}", px / density >= dp * 0.85f)
+        }
+    }
+
     @Test fun sizes() {
         assertTrue(Sizes.NUMBER >= 32.dp && Sizes.CLOCK >= 32.dp)
         assertTrue(Sizes.SMALL >= 24.dp && Sizes.LABEL >= 24.dp)

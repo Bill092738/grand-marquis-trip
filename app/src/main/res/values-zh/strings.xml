@@ -88,7 +88,7 @@
     <string name="fuel_partial">未加满</string>
     <string name="date">日期</string>
     <string name="save">保存</string>
-    <string name="expected">≈%1$s</string>
+    <string name="expected">~%1$s</string>
     <string name="fuel_locked">停车后才能继续，已输入的内容会保留。</string>
     <string name="check">请核对</string>
     <string name="save_anyway">仍然保存</string>

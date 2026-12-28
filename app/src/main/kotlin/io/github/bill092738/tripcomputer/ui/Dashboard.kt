@@ -3,7 +3,6 @@ package io.github.bill092738.tripcomputer.ui
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -54,7 +51,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -75,11 +71,12 @@ import io.github.bill092738.tripcomputer.track.Live
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-/** Digits of one width, so that nothing moves as they change. */
-val Digits = TextStyle(fontFamily = Sans, fontFeatureSettings = "tnum", fontWeight = FontWeight.Medium)
+/** Its digits are of one width, so that nothing moves as they change. */
+val Digits = TextStyle(fontFamily = DotFont)
 
 /** Without a fix for this long, the speed is no longer true. */
 private const val STALE_MS = 4000
@@ -101,7 +98,7 @@ private const val DASHES = "---"
 object Sizes {
     val CLOCK = 56.dp
     val NUMBER = 44.dp
-    val LABEL = 28.dp
+    val LABEL = 32.dp
     val SMALL = 24.dp
     val KEY = 76.dp
     val GAP = 23.dp
@@ -184,7 +181,7 @@ fun Dashboard(vm: MainViewModel) {
     val display = @Composable { modifier: Modifier, wide: Boolean ->
         val shown = menu
         Lcd(modifier, ::step, ::ok, clear) { height ->
-            Column(Modifier.lcd()) {
+            Column {
                 Header(live, setup, settings.units, now, wide)
                 Line()
                 if (!setup.complete) Inverse(stringResource(R.string.setup_needed)) { vm.open(Screen.SetupList) }
@@ -194,7 +191,7 @@ fun Dashboard(vm: MainViewModel) {
                 else Value(settings, memory, speed, average, range, wide)
             }
             if (shown == null || !wide) {
-                Column(Modifier.lcd()) {
+                Column {
                     Line()
                     Footer(settings, memory, speed, range)
                 }
@@ -271,15 +268,30 @@ private fun SlowHold(holdMs: Long = CLEAR_HOLD_MS, content: @Composable () -> Un
     CompositionLocalProvider(LocalViewConfiguration provides slow, content)
 }
 
-/** Text of the display. Its size does not follow the phone's font size: the display has only so many dots. */
+/** In dots: a line of text is this high, a digit this wide with its gap, and a point or colon this. */
+private const val LINE_DOTS = 14
+private const val DIGIT_DOTS = 8
+private const val POINT_DOTS = 3
+
+/** The width of a number in dots. */
+private fun dotsOf(number: String) = number.sumOf { if (it == '.' || it == ':') POINT_DOTS else DIGIT_DOTS }
+
+/** The largest size, in dots of whole pixels, at which [number] fits into [width] and [height]. */
 @Composable
-fun Dots(text: String, size: Dp, modifier: Modifier = Modifier, color: Color = Ink) {
-    val sp = with(LocalDensity.current) { size.toSp() }
-    Text(text, modifier, color, style = Digits, fontSize = sp, lineHeight = sp * 1.17f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun fit(number: String, width: Dp, height: Dp): Dp = with(LocalDensity.current) {
+    (floor(minOf(width.toPx() / dotsOf(number), height.toPx() / LINE_DOTS)).coerceAtLeast(1f) * 12).toDp()
+}
+
+/** Text of the display and of keys. Its size does not follow the phone's font size: there is only so much room. */
+@Composable
+fun Dots(text: String, size: Dp, modifier: Modifier = Modifier, color: Color = Ink) = with(LocalDensity.current) {
+    // Only Chinese has halves of dots.
+    val px = if (text.any { it >= '\u3000' }) evenDots(size.toPx()) else (size.toPx() / 12).roundToInt() * 12f
+    Text(text, modifier, color, style = Digits, fontSize = px.toSp(), lineHeight = (px * LINE_DOTS / 12).toSp(), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
-private fun Line() = Spacer(Modifier.fillMaxWidth().height(2.dp).background(Ink))
+private fun Line() = Spacer(Modifier.fillMaxWidth().height(LINE).background(Ink))
 
 @Composable
 private fun Inverse(text: String, press: () -> Unit) = Box(
@@ -353,7 +365,7 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         Item.SPEED -> { label = R.string.speed; value = speedText(units, speedMph); unit = speedUnit(units) }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().height(44.dp).lcd(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             Dots(stringResource(label), Sizes.LABEL, Modifier.weight(1f))
             if (settings.item.inMemory) {
                 Dots(stringResource(if (memory.id == Memory.JOURNEY) R.string.memory_journey else R.string.memory_total), Sizes.SMALL, Modifier.padding(end = 8.dp))
@@ -362,19 +374,19 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             // As if there were always three digits, so that the size does not jump with each of them.
-            val chars = value.length.coerceAtLeast(3)
+            val widest = if (dotsOf(value) < 3 * DIGIT_DOTS) "000" else value
             if (wide) {
-                val room = maxWidth - Sizes.NUMBER * (0.62f * unit.length) - 12.dp
-                val size = min(maxHeight * 0.85f, room / (0.58f * chars))
+                val room = maxWidth - Sizes.NUMBER * (0.7f * unit.length) - 12.dp
+                val size = fit(widest, room, maxHeight)
                 Row {
-                    Dots(value, size, Modifier.alignByBaseline().lcd(COARSE))
-                    Dots(unit, Sizes.NUMBER, Modifier.alignByBaseline().padding(start = 12.dp).lcd())
+                    Dots(value, size, Modifier.alignByBaseline())
+                    Dots(unit, Sizes.NUMBER, Modifier.alignByBaseline().padding(start = 12.dp))
                 }
             } else {
-                val size = min((maxHeight - Sizes.NUMBER * 1.17f) * 0.85f, maxWidth / (0.58f * chars))
+                val size = fit(widest, maxWidth, maxHeight - Sizes.NUMBER * 1.3f)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Dots(value, size, Modifier.lcd(COARSE))
-                    Dots(unit, Sizes.NUMBER, Modifier.lcd())
+                    Dots(value, size)
+                    Dots(unit, Sizes.NUMBER)
                 }
             }
         }
@@ -385,12 +397,12 @@ private fun Value(settings: Settings, memory: Memory, speedMph: Double?, mpg: Do
                 stringResource(R.string.range_assumed, "${units.economy(EPA_MPG).roundToInt()} ${economyUnit(units)}")
             else -> null
         }
-        if (why != null) Dots(why, Sizes.SMALL, Modifier.padding(bottom = 8.dp).lcd())
+        if (why != null) Dots(why, Sizes.SMALL, Modifier.padding(bottom = 8.dp))
     }
 }
 
 @Composable
-private fun Menu(at: Entry, standing: Boolean, height: Dp, enter: (Entry) -> Unit) = Column(Modifier.fillMaxWidth().lcd()) {
+private fun Menu(at: Entry, standing: Boolean, height: Dp, enter: (Entry) -> Unit) = Column(Modifier.fillMaxWidth()) {
     val row = min(height * 0.7f / Entry.entries.size, 64.dp)
     for (entry in Entry.entries) {
         val chosen = entry == at
@@ -419,14 +431,14 @@ private fun Footer(settings: Settings, memory: Memory, speedMph: Double?, range:
                 val which = if (memory.id == Memory.JOURNEY) R.string.trip_short else R.string.total_short
                 "${stringResource(which)} ${distanceUnit(units)}" to oneDecimal(units.distance(memory.distanceMi))
             }
-            Item.RANGE -> "${stringResource(R.string.range_short)} ${distanceUnit(units)}" to rangeText(units, range)
+            Item.RANGE -> stringResource(R.string.range_short) to rangeText(units, range)
             else -> speedUnit(units) to speedText(units, speedMph)
         }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val third = maxWidth / 3
         // All of one size, by the longest.
-        val size = min(Sizes.NUMBER, (third - 6.dp) / (0.56f * shown.maxOf { it.second.length })).coerceAtLeast(32.dp)
+        val size = min(Sizes.NUMBER, fit(shown.map { it.second }.maxBy(::dotsOf), third - 6.dp, Sizes.NUMBER))
         Row(Modifier.fillMaxWidth()) {
             shown.forEachIndexed { i, (label, value) ->
                 Column(Modifier.width(third), horizontalAlignment = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End)[i]) {
@@ -444,18 +456,16 @@ fun RowScope.Key(
     text: String, explain: String? = null, weight: Float = 1f, small: String? = null, lit: Boolean = false,
     enabled: Boolean = true, height: Dp? = Sizes.KEY, hold: (() -> Unit)? = null, holdMs: Long = CLEAR_HOLD_MS, press: () -> Unit,
 ) = SlowHold(holdMs) {
-    // Outlined, not filled: on an OLED black is off.
     val on = if (lit) Paper else if (enabled) Ink else MaterialTheme.colorScheme.outline
-    val shape = RoundedCornerShape(12.dp)
     Column(
-        Modifier.weight(weight).then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight()).clip(shape)
-            .then(if (lit) Modifier.background(if (enabled) Ink else MaterialTheme.colorScheme.outline) else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, shape))
+        Modifier.weight(weight).then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight())
+            .square(lit, enabled)
             .combinedClickable(enabled, role = Role.Button, onLongClick = hold, onClick = press)
             .semantics { if (explain != null) contentDescription = explain },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Dots(text, if (text.length == 1) 32.dp else if (small != null) Sizes.LABEL else 26.dp, color = on)
+        Dots(text, if (text.length == 1) 32.dp else 26.dp, color = on)
         if (small != null) Dots(small, Sizes.SMALL, color = on)
     }
 }

@@ -16,10 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.App
@@ -139,7 +136,7 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.spacedBy(Sizes.GAP)) {
-        Text(stringResource(R.string.backup_why), color = Quiet, fontSize = 24.sp)
+        Text(stringResource(R.string.backup_why), color = Quiet, fontSize = 24.dots)
         Row(Modifier.fillMaxWidth()) { Key(stringResource(R.string.backup_save), lit = true, enabled = !busy) { ask { save.launch(name()) } } }
         Row(Modifier.fillMaxWidth()) { Key(stringResource(R.string.backup_share), enabled = !busy) { run { send(); null } } }
         val recording = live.trip != null
@@ -152,15 +149,15 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
             Key(stringResource(R.string.reset), enabled = !busy && !recording, hold = { message = null; asking = Change.Reset }, holdMs = RESET_HOLD_MS) { message = R.string.reset_hold }
         }
         val text = message ?: if (recording) R.string.restore_recording else null
-        if (text != null) Text(stringResource(text), fontSize = 24.sp)
+        if (text != null) Text(stringResource(text), fontSize = 24.dots)
     }
 
     val change = asking
-    if (change != null) AlertDialog(
+    if (change != null) Ask(
         onDismissRequest = { asking = null },
         title = {
             val title = when (change) { is Change.Restore -> R.string.restore_question; Change.Undo -> R.string.restore_undo; Change.Reset -> R.string.reset_question }
-            Text(stringResource(title), fontSize = 28.sp)
+            Text(stringResource(title), fontSize = 32.dots)
         },
         text = {
             val text = when (change) {
@@ -168,10 +165,10 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
                 Change.Undo -> stringResource(R.string.undo_explain)
                 Change.Reset -> stringResource(R.string.reset_explain)
             }
-            Text(text, fontSize = 24.sp)
+            Text(text, fontSize = 24.dots)
         },
         confirmButton = {
-            TextButton({
+            TextKey({
                 asking = null
                 run {
                     if (vm.live.value.trip != null) return@run R.string.restore_recording
@@ -184,8 +181,8 @@ fun BackupPage(vm: MainViewModel) = Page(stringResource(R.string.backup), vm) {
                     restart()
                     null
                 }
-            }) { Text(stringResource(if (change == Change.Reset) R.string.reset_do else R.string.restore_do), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
+            }) { Text(stringResource(if (change == Change.Reset) R.string.reset_do else R.string.restore_do), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
         },
-        dismissButton = { TextButton({ asking = null }) { Text(stringResource(R.string.cancel), fontSize = 24.sp) } },
+        dismissButton = { TextKey({ asking = null }) { Text(stringResource(R.string.cancel), fontSize = 24.dots) } },
     )
 }

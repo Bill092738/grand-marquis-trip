@@ -34,17 +34,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -55,11 +50,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
 import io.github.bill092738.tripcomputer.core.Units
@@ -95,8 +92,8 @@ fun MainScreen(vm: MainViewModel) {
 fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), fontSize = 32.sp, maxLines = 1)
-            TextButton(vm::back) { Text(stringResource(R.string.back), fontSize = 24.sp) }
+            Text(title, Modifier.weight(1f), fontSize = 32.dots, maxLines = 1)
+            TextKey(vm::back) { Text(stringResource(R.string.back), fontSize = 24.dots) }
         }
         content()
     }
@@ -113,7 +110,7 @@ private fun purposeName(p: Purpose) = stringResource(if (p == Purpose.PERSONAL) 
 private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), vm) {
     val trips by vm.trips.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    if (trips?.isEmpty() == true) Text(stringResource(R.string.no_trips), color = Quiet, fontSize = 24.sp)
+    if (trips?.isEmpty() == true) Text(stringResource(R.string.no_trips), color = Quiet, fontSize = 24.dots)
     LazyColumn(Modifier.fillMaxSize()) {
         items(trips.orEmpty(), key = { it.id }) { trip ->
             Row(
@@ -122,15 +119,15 @@ private fun History(vm: MainViewModel) = Page(stringResource(R.string.history), 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(day(trip.startTime), fontSize = 24.sp)
-                    Text("${time(trip.startTime)} · ${clock(trip.durationMs(0))}", style = Digits, fontSize = 24.sp)
+                    Text(day(trip.startTime), fontSize = 24.dots)
+                    Text("${time(trip.startTime)} · ${clock(trip.durationMs(0))}", style = Digits, fontSize = 24.dots)
                     val about = listOf(purposeName(trip.purpose), trip.note).filter { it.isNotBlank() }.joinToString(" · ")
-                    Text(about, color = Quiet, fontSize = 24.sp, maxLines = 1)
+                    Text(about, color = Quiet, fontSize = 24.dots, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
-                Text("${oneDecimal(settings.units.distance(trip.distanceMi))} ${distanceUnit(settings.units)}", style = Digits, fontSize = 34.sp)
+                Text("${oneDecimal(settings.units.distance(trip.distanceMi))} ${distanceUnit(settings.units)}", style = Digits, fontSize = 34.dots)
             }
-            HorizontalDivider()
+            HorizontalDivider(thickness = 2.dp)
         }
     }
 }
@@ -163,32 +160,32 @@ private fun DetailBody(vm: MainViewModel, trip: Trip) {
         Fact(R.string.average_moving, speed(if (trip.movingMs > 0) trip.distanceMi / (trip.movingMs / 3_600_000.0) else 0.0))
         Fact(R.string.max_speed, speed(trip.maxSpeedMph))
         Choice(Purpose.entries, trip.purpose, { purposeName(it) }) { vm.describe(trip.id, note.trim(), it) }
-        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.sp), label = { Text(stringResource(R.string.note), fontSize = 24.sp) })
-        TextButton({ asking = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
+        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.dots), label = { Text(stringResource(R.string.note), fontSize = 24.dots) }, shape = RectangleShape)
+        TextKey({ asking = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
     }
-    if (asking) AlertDialog(
+    if (asking) Ask(
         onDismissRequest = { asking = false },
-        title = { Text(stringResource(R.string.delete_question), fontSize = 28.sp) },
-        text = { Text(stringResource(R.string.delete_explain), fontSize = 24.sp) },
+        title = { Text(stringResource(R.string.delete_question), fontSize = 32.dots) },
+        text = { Text(stringResource(R.string.delete_explain), fontSize = 24.dots) },
         confirmButton = {
-            TextButton({ asking = false; vm.delete(trip.id); vm.back() }) {
-                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp)
+            TextKey({ asking = false; vm.delete(trip.id); vm.back() }) {
+                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.dots)
             }
         },
-        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel), fontSize = 24.sp) } },
+        dismissButton = { TextKey({ asking = false }) { Text(stringResource(R.string.cancel), fontSize = 24.dots) } },
     )
 }
 
 @Composable
 fun Fact(label: Int, value: String) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Text(stringResource(label), Modifier.weight(1f), fontSize = 24.sp, color = Quiet)
-    Text(value, style = Digits, fontSize = 32.sp)
+    Text(stringResource(label), Modifier.weight(1f), fontSize = 24.dots, color = Quiet)
+    Text(value, style = Digits, fontSize = 32.dots)
 }
 
 @Composable
 private fun <T> Choice(options: List<T>, chosen: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (o in options) FilterChip(o == chosen, { choose(o) }, { Text(name(o), fontSize = 24.sp) }, Modifier.heightIn(min = 64.dp))
+        for (o in options) Press(name(o), lit = o == chosen, role = Role.RadioButton) { choose(o) }
     }
 
 @Composable
@@ -196,17 +193,17 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
     val s by vm.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Language()
-        Text(stringResource(R.string.units), color = Quiet, fontSize = 24.sp)
+        Text(stringResource(R.string.units), color = Quiet, fontSize = 24.dots)
         Choice(Units.entries, s.units, { stringResource(if (it == Units.MILES) R.string.units_mi else R.string.units_km) }) { vm.save(s.copy(units = it)) }
-        Text(stringResource(R.string.average_speed), color = Quiet, fontSize = 24.sp)
+        Text(stringResource(R.string.average_speed), color = Quiet, fontSize = 24.dots)
         Choice(Average.entries, s.average, { stringResource(if (it == Average.MOVING) R.string.average_without_stops else R.string.average_with_stops) }) {
             vm.save(s.copy(average = it))
         }
-        Text(stringResource(R.string.night), color = Quiet, fontSize = 24.sp)
+        Text(stringResource(R.string.night), color = Quiet, fontSize = 24.dots)
         Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 24.sp)
-            Switch(s.keepScreenOn, { vm.save(s.copy(keepScreenOn = it)) })
+            Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f), fontSize = 24.dots)
+            SquareSwitch(s.keepScreenOn, stringResource(R.string.keep_screen_on)) { vm.save(s.copy(keepScreenOn = it)) }
         }
         val car by vm.car.collectAsStateWithLifecycle()
         val tank = s.units.fuel(car.tankCapacityGal)
@@ -214,10 +211,10 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
         fun step(by: Int) = vm.setTank(((tank + by * if (liters) 1.0 else 0.5).coerceIn(s.units.fuel(5.0), s.units.fuel(50.0))) / s.units.fuel(1.0))
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
             Column(Modifier.weight(2f)) {
-                Text(stringResource(R.string.tank), color = Quiet, fontSize = 24.sp)
-                Text("${oneDecimal(tank)} ${if (liters) "L" else "gal"}", style = Digits, fontSize = 32.sp)
+                Text(stringResource(R.string.tank), color = Quiet, fontSize = 24.dots)
+                Text("${oneDecimal(tank)} ${if (liters) "L" else "gal"}", style = Digits, fontSize = 32.dots)
             }
-            Key("−", stringResource(R.string.tank_less)) { step(-1) }
+            Key("–", stringResource(R.string.tank_less)) { step(-1) }
             Key("+", stringResource(R.string.tank_more)) { step(1) }
         }
         Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
@@ -230,7 +227,7 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
 private fun Language() {
     val manager = LocalContext.current.getSystemService(LocaleManager::class.java)
     val now = LocalConfiguration.current.locales[0].language
-    Text(stringResource(R.string.language), color = Quiet, fontSize = 24.sp)
+    Text(stringResource(R.string.language), color = Quiet, fontSize = 24.dots)
     Choice(listOf("en", "zh"), if (now == "zh") now else "en", { if (it == "zh") "中文" else "English" }) {
         manager.applicationLocales = LocaleList.forLanguageTags(it)
     }
@@ -262,7 +259,7 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
     fun ask(vararg p: String) { asked = p[0]; launcher.launch(arrayOf(*p)) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.setup_intro), Modifier.widthIn(max = 640.dp), fontSize = 24.sp)
+        Text(stringResource(R.string.setup_intro), Modifier.widthIn(max = 640.dp), fontSize = 24.dots)
         Item(R.string.setup_location, R.string.setup_location_why, setup.location) { ask(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION) }
         Item(R.string.setup_notifications, R.string.setup_notifications_why, setup.notifications) {
             if (Build.VERSION.SDK_INT >= 33) ask(POST_NOTIFICATIONS) else context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -272,12 +269,10 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
         Item(R.string.setup_battery, R.string.setup_battery_why, setup.battery) {
             context.openSettings(Phone.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
         }
-        HorizontalDivider()
-        Text(stringResource(R.string.setup_flyme), fontSize = 24.sp)
-        Text(stringResource(R.string.setup_flyme_steps), Modifier.widthIn(max = 640.dp), fontSize = 24.sp, color = Quiet)
-        Button({ context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS) }, Modifier.padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.open_app_settings), fontSize = 24.sp)
-        }
+        HorizontalDivider(thickness = 2.dp)
+        Text(stringResource(R.string.setup_flyme), fontSize = 24.dots)
+        Text(stringResource(R.string.setup_flyme_steps), Modifier.widthIn(max = 640.dp), fontSize = 24.dots, color = Quiet)
+        Press(stringResource(R.string.open_app_settings), Modifier.padding(bottom = 16.dp)) { context.openSettings(Phone.ACTION_APPLICATION_DETAILS_SETTINGS) }
     }
 }
 
@@ -285,9 +280,9 @@ private fun SetupPage(vm: MainViewModel) = Page(stringResource(R.string.setup), 
 private fun Item(name: Int, why: Int, done: Boolean, enabled: Boolean = true, fix: () -> Unit) =
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(name), fontSize = 24.sp)
-            Text(stringResource(why), color = Quiet, fontSize = 24.sp)
+            Text(stringResource(name), fontSize = 24.dots)
+            Text(stringResource(why), color = Quiet, fontSize = 24.dots)
         }
-        if (done) Text(stringResource(R.string.done), color = MaterialTheme.colorScheme.primary, fontSize = 24.sp)
-        else Button(fix, enabled = enabled) { Text(stringResource(R.string.allow), fontSize = 24.sp) }
+        if (done) Text(stringResource(R.string.done), color = MaterialTheme.colorScheme.primary, fontSize = 24.dots)
+        else Press(stringResource(R.string.allow), lit = true, enabled = enabled, press = fix)
     }

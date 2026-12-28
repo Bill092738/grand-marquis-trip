@@ -19,13 +19,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -36,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -63,7 +62,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-fun day(ms: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
+/** The long form of Chinese does not fit beside a number. */
+fun day(ms: Long): String =
+    DateFormat.getDateInstance(if (Locale.getDefault().language == "zh") DateFormat.SHORT else DateFormat.MEDIUM).format(Date(ms))
 private fun fixed(v: Double, decimals: Int): String = String.format(Locale.US, "%.${decimals}f", v)
 private fun fuelUnit(u: Units) = if (u == Units.MILES) "gal" else "L"
 
@@ -76,10 +77,10 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
     val range by vm.range.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Text(stringResource(R.string.average_economy), color = Quiet, fontSize = 24.sp)
+            Text(stringResource(R.string.average_economy), color = Quiet, fontSize = 24.dots)
             Row {
-                Text(economyText(units, averageMpg(list)), Modifier.alignByBaseline(), style = Digits, fontSize = 72.sp)
-                Text(economyUnit(units), Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 32.sp)
+                Text(economyText(units, averageMpg(list)), Modifier.alignByBaseline(), style = Digits, fontSize = 72.dots)
+                Text(economyUnit(units), Modifier.alignByBaseline().padding(start = 10.dp), fontSize = 32.dots)
             }
             Fact(R.string.range, "${rangeText(units, range)} ${distanceUnit(units)}")
             Fact(R.string.cost, (costPerMile(list)?.let { "$" + fixed(it / units.distance(1.0), 2) } ?: "---") + " / ${distanceUnit(units)}")
@@ -87,7 +88,7 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
                 Key(stringResource(R.string.fuel_add), weight = 1.5f, lit = true) { vm.open(Screen.FuelEntry(0)) }
                 Key(stringResource(R.string.monthly)) { vm.open(Screen.Months) }
             }
-            if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+            if (list.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.dots)
         }
         items(list.indices.reversed().toList(), key = { list[it].id }) { i ->
             val fill = list[i]
@@ -96,16 +97,16 @@ fun FuelPage(vm: MainViewModel) = Page(stringResource(R.string.fuel), vm) {
                 Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(day(fill.timestamp), fontSize = 24.sp)
-                    val cost = if (fill.totalCost > 0) " · $" + fixed(fill.totalCost, 2) else ""
-                    Text("${fixed(units.fuel(fill.gallons), 2)} ${fuelUnit(units)}$cost", color = Quiet, fontSize = 24.sp)
-                    price(units, fill)?.let { Text(it, color = Quiet, fontSize = 24.sp) }
-                    if (fill.stationNote.isNotBlank()) Text(fill.stationNote, color = Quiet, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(day(fill.timestamp), fontSize = 24.dots)
+                    if (fill.totalCost > 0) Text("$" + fixed(fill.totalCost, 2), color = Quiet, fontSize = 24.dots)
+                    Text("${fixed(units.fuel(fill.gallons), 2)} ${fuelUnit(units)}", color = Quiet, fontSize = 24.dots)
+                    price(units, fill)?.let { Text(it, color = Quiet, fontSize = 24.dots) }
+                    if (fill.stationNote.isNotBlank()) Text(fill.stationNote, color = Quiet, fontSize = 24.dots, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (fill.isFullTank) Text(economyText(units, each[i]), style = Digits, fontSize = 40.sp)
-                else Text(stringResource(R.string.fuel_partial), color = Quiet, fontSize = 24.sp)
+                if (fill.isFullTank) Text(economyText(units, each[i]), style = Digits, fontSize = 40.dots)
+                else Text(stringResource(R.string.fuel_partial), color = Quiet, fontSize = 24.dots)
             }
-            HorizontalDivider()
+            HorizontalDivider(thickness = 2.dp)
         }
     }
 }
@@ -120,18 +121,18 @@ fun MonthsPage(vm: MainViewModel) = Page(stringResource(R.string.monthly), vm) {
     val list = fills ?: return@Page
     val months = remember(list) { months(list, ZoneId.systemDefault()) }
     val locale = LocalConfiguration.current.locales[0]
-    if (months.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.sp)
+    if (months.isEmpty()) Text(stringResource(R.string.fuel_none), color = Quiet, fontSize = 24.dots)
     LazyColumn(Modifier.fillMaxSize()) {
         items(months, key = { it.month.toString() }) { m ->
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(m.month.format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMM"), locale)), fontSize = 24.sp)
-                    Text("${fixed(units.fuel(m.gallons), 1)} ${fuelUnit(units)}", color = Quiet, fontSize = 24.sp)
-                    if (m.unpriced > 0) Text(pluralStringResource(R.plurals.unpriced, m.unpriced, m.unpriced), color = Quiet, fontSize = 24.sp)
+                    Text(m.month.format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMM"), locale)), fontSize = 24.dots)
+                    Text("${fixed(units.fuel(m.gallons), 1)} ${fuelUnit(units)}", color = Quiet, fontSize = 24.dots)
+                    if (m.unpriced > 0) Text(pluralStringResource(R.plurals.unpriced, m.unpriced, m.unpriced), color = Quiet, fontSize = 24.dots)
                 }
-                Text(if (m.cost > 0) "$" + fixed(m.cost, 2) else "---", style = Digits, fontSize = 40.sp)
+                Text(if (m.cost > 0) "$" + fixed(m.cost, 2) else "---", style = Digits, fontSize = 40.dots)
             }
-            HorizontalDivider()
+            HorizontalDivider(thickness = 2.dp)
         }
     }
 }
@@ -184,16 +185,16 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
     val fields = @Composable { modifier: Modifier ->
         Column(modifier.verticalScroll(rememberScrollState())) {
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.fuel_new), Modifier.weight(1f), fontSize = 32.sp, maxLines = 1)
-                if (old != null) TextButton({ deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
-                TextButton(vm::back) { Text(stringResource(R.string.cancel), fontSize = 24.sp) }
+                Text(stringResource(R.string.fuel_new), Modifier.weight(1f), fontSize = 32.dots, maxLines = 1)
+                if (old != null) TextKey({ deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
+                TextKey(vm::back) { Text(stringResource(R.string.cancel), fontSize = 24.dots) }
             }
             for (f in Field.entries) {
                 val hint = if (f == Field.ODOMETER) expected?.let { stringResource(R.string.expected, fixed(units.distance(it), 0)) } else null
                 val unit = when (f) { Field.ODOMETER -> distanceUnit(units); Field.FUEL -> fuelUnit(units); Field.TOTAL -> "$" }
                 Line(f, text(f), hint, unit, f == field) { field = f }
             }
-            Text(price(units, record) ?: "", Modifier.fillMaxWidth().padding(horizontal = 8.dp), color = Quiet, fontSize = 24.sp, textAlign = TextAlign.End)
+            Text(price(units, record) ?: "", Modifier.fillMaxWidth().padding(horizontal = 8.dp), color = Quiet, fontSize = 24.dots, textAlign = TextAlign.End)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
                 Key(stringResource(if (full) R.string.fuel_full else R.string.fuel_partial), lit = full, height = 60.dp) { full = !full }
                 val context = LocalContext.current
@@ -209,12 +210,12 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
         }
     }
     val keypad = @Composable { modifier: Modifier ->
-        if (driving) Box(modifier, contentAlignment = Alignment.Center) { Text(stringResource(R.string.fuel_locked), fontSize = 28.sp, lineHeight = 35.sp) }
+        if (driving) Box(modifier, contentAlignment = Alignment.Center) { Text(stringResource(R.string.fuel_locked), fontSize = 32.dots, lineHeight = 36.sp) }
         else Row(modifier, Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(3f), Arrangement.spacedBy(8.dp)) {
                 for (row in listOf("123", "456", "789", ".0<")) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
                     for (k in row) {
-                        if (k == '<') Key("⌫", stringResource(R.string.backspace), height = null) { write(field, text(field).dropLast(1)) }
+                        if (k == '<') Key("←", stringResource(R.string.backspace), height = null) { write(field, text(field).dropLast(1)) }
                         else Key(k.toString(), height = null) { write(field, typed(text(field), k, field.whole, field.decimals)) }
                     }
                 }
@@ -243,15 +244,15 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
         }
     }
 
-    if (naming && !driving) AlertDialog(
+    if (naming && !driving) Ask(
         onDismissRequest = { naming = false },
-        title = { Text(stringResource(R.string.station), fontSize = 28.sp) },
-        text = { OutlinedTextField(station, { station = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.sp), singleLine = true) },
-        confirmButton = { TextButton({ naming = false }) { Text(stringResource(R.string.save), fontSize = 24.sp) } },
+        title = { Text(stringResource(R.string.station), fontSize = 32.dots) },
+        text = { OutlinedTextField(station, { station = it }, Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 24.dots), singleLine = true, shape = RectangleShape) },
+        confirmButton = { TextKey({ naming = false }) { Text(stringResource(R.string.save), fontSize = 24.dots) } },
     )
-    if (asking.isNotEmpty()) AlertDialog(
+    if (asking.isNotEmpty()) Ask(
         onDismissRequest = { asking = emptySet() },
-        title = { Text(stringResource(R.string.check), fontSize = 28.sp) },
+        title = { Text(stringResource(R.string.check), fontSize = 32.dots) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
                 for (d in asking) Text(
@@ -261,21 +262,21 @@ fun FuelEntryPage(vm: MainViewModel, id: Long) {
                         Doubt.PRICE -> stringResource(R.string.doubt_price)
                         Doubt.MPG -> stringResource(R.string.doubt_mpg, mpgOfEach(after)[at]?.let(::oneDecimal) ?: "?")
                     },
-                    fontSize = 24.sp,
+                    fontSize = 24.dots,
                 )
             }
         },
-        confirmButton = { TextButton({ asking = emptySet(); save() }) { Text(stringResource(R.string.save_anyway), fontSize = 24.sp) } },
-        dismissButton = { TextButton({ asking = emptySet() }) { Text(stringResource(R.string.fix), fontSize = 24.sp) } },
+        confirmButton = { TextKey({ asking = emptySet(); save() }) { Text(stringResource(R.string.save_anyway), fontSize = 24.dots) } },
+        dismissButton = { TextKey({ asking = emptySet() }) { Text(stringResource(R.string.fix), fontSize = 24.dots) } },
     )
-    if (deleting) AlertDialog(
+    if (deleting) Ask(
         onDismissRequest = { deleting = false },
-        title = { Text(stringResource(R.string.fuel_delete_question), fontSize = 28.sp) },
-        text = { Text(stringResource(R.string.fuel_delete_explain), fontSize = 24.sp) },
+        title = { Text(stringResource(R.string.fuel_delete_question), fontSize = 32.dots) },
+        text = { Text(stringResource(R.string.fuel_delete_explain), fontSize = 24.dots) },
         confirmButton = {
-            TextButton({ deleting = false; vm.deleteFuel(id); vm.back() }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.sp) }
+            TextKey({ deleting = false; vm.deleteFuel(id); vm.back() }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error, fontSize = 24.dots) }
         },
-        dismissButton = { TextButton({ deleting = false }) { Text(stringResource(R.string.cancel), fontSize = 24.sp) } },
+        dismissButton = { TextKey({ deleting = false }) { Text(stringResource(R.string.cancel), fontSize = 24.dots) } },
     )
 }
 
@@ -286,9 +287,9 @@ private fun Line(field: Field, text: String, hint: String?, unit: String, chosen
         Modifier.fillMaxWidth().background(if (chosen) Ink else Paper).clickable(onClick = choose).height(52.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(field.label), Modifier.weight(1f), ink, fontSize = 24.sp, maxLines = 1)
-        if (text.isEmpty() && hint != null) Text(hint, color = ink, fontSize = 24.sp, maxLines = 1)
-        else Text(text.ifEmpty { "–" }, color = ink, style = Digits, fontSize = 38.sp, maxLines = 1)
-        Text(unit, Modifier.padding(start = 8.dp), ink, fontSize = 24.sp)
+        Text(stringResource(field.label), Modifier.weight(1f), ink, fontSize = 24.dots, maxLines = 1)
+        if (text.isEmpty() && hint != null) Text(hint, color = ink, fontSize = 24.dots, maxLines = 1)
+        else Text(text.ifEmpty { "–" }, color = ink, style = Digits, fontSize = 38.dots, maxLines = 1)
+        Text(unit, Modifier.padding(start = 8.dp), ink, fontSize = 24.dots)
     }
 }
