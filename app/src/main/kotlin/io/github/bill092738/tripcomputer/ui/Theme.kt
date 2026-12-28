@@ -55,6 +55,11 @@ internal val Light = lightColorScheme(
     error = Color(0xFF9A2508),
 )
 
+/** The border of the display above the second speed limit. */
+internal val RedAtNight = Color(0xFFFF3B30)
+internal val RedByDay = Color(0xFFB3150B)
+val Red @Composable get() = if (MaterialTheme.colorScheme.background == Dark.background) RedAtNight else RedByDay
+
 /**
  * The app's own, drawn dot by dot on a grid of 12 to the em (tools/dots.py). The font chosen for the
  * phone may have thin strokes, or be too wide for the layout.

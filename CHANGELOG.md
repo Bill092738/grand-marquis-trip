@@ -27,6 +27,9 @@ There are no releases to download yet. The versions below are builds from source
 - **Maintenance**: reminders by miles, months or both, with oil change, tire
   rotation, inspection and registration to start from. What is due stands on the
   status line before a trip; there are no notifications.
+- **Speed warnings**: one gentle pair of beeps over 70 mph, and over 80 mph a
+  harsh one every ten seconds with a red border around the display. Both limits
+  can be changed, and the whole thing switched off.
 
 ## [0.2.6] - 2026-12-28
 

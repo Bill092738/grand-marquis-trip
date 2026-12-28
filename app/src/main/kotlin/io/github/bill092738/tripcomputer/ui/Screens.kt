@@ -51,7 +51,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -60,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.bill092738.tripcomputer.R
+import io.github.bill092738.tripcomputer.core.Beep
 import io.github.bill092738.tripcomputer.core.Units
 import io.github.bill092738.tripcomputer.core.clock
 import io.github.bill092738.tripcomputer.data.Average
@@ -75,7 +82,9 @@ import kotlin.math.roundToInt
 fun MainScreen(vm: MainViewModel) {
     val screen by vm.screen.collectAsStateWithLifecycle()
     BackHandler(screen != Screen.Dashboard) { vm.back() }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    val tooFast by vm.tooFast.collectAsStateWithLifecycle()
+    val red = Red
+    Surface(Modifier.fillMaxSize().drawWithContent { drawContent(); if (tooFast) frame(red, 10.dp.toPx()) }, color = MaterialTheme.colorScheme.background) {
         when (val s = screen) {
             Screen.Dashboard -> Dashboard(vm)
             Screen.History -> History(vm)
@@ -94,6 +103,8 @@ fun MainScreen(vm: MainViewModel) {
         }
     }
 }
+
+private fun DrawScope.frame(color: Color, wide: Float) = drawRect(color, Offset(wide / 2, wide / 2), Size(size.width - wide, size.height - wide), style = Stroke(wide))
 
 @Composable
 fun Page(title: String, vm: MainViewModel, content: @Composable ColumnScope.() -> Unit) {
@@ -234,22 +245,39 @@ private fun SettingsPage(vm: MainViewModel) = Page(stringResource(R.string.setti
         Choice(Night.entries, s.night, { stringResource(if (it == Night.ALWAYS) R.string.night_always else R.string.night_system) }) { vm.save(s.copy(night = it)) }
         Toggle(R.string.keep_screen_on, s.keepScreenOn) { vm.save(s.copy(keepScreenOn = it)) }
         Toggle(R.string.sounds, s.sounds) { vm.save(s.copy(sounds = it)) }
+        Toggle(R.string.speed_warnings, s.speedWarnings) { vm.save(s.copy(speedWarnings = it)) }
+        if (s.speedWarnings) {
+            // In steps of five of what is shown, and never the wrong way round.
+            fun moved(mph: Double, by: Int) = ((s.units.speed(mph) / 5).roundToInt() + by) * 5 / s.units.speed(1.0)
+            val apart = 5 / s.units.speed(1.0)
+            fun shown(mph: Double) = "${speedText(s.units, mph)} ${speedUnit(s.units)}"
+            Stepper(R.string.speed_remind, shown(s.remindMph)) { vm.save(s.copy(remindMph = moved(s.remindMph, it).coerceIn(20.0, s.warnMph - apart))) }
+            Stepper(R.string.speed_warn, shown(s.warnMph)) { vm.save(s.copy(warnMph = moved(s.warnMph, it).coerceIn(s.remindMph + apart, 120.0))) }
+            val beep = LocalBeep.current
+            Press(stringResource(R.string.speed_listen), Modifier.padding(vertical = 8.dp), enabled = s.sounds) { beep(Beep.POLITE); beep(Beep.HARSH) }
+        }
         val car by vm.car.collectAsStateWithLifecycle()
         val tank = s.units.fuel(car.tankCapacityGal)
         val liters = s.units == Units.KILOMETERS
         fun step(by: Int) = vm.setTank(((tank + by * if (liters) 1.0 else 0.5).coerceIn(s.units.fuel(5.0), s.units.fuel(50.0))) / s.units.fuel(1.0))
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
-            Column(Modifier.weight(2f)) {
-                Text(stringResource(R.string.tank), color = Quiet, fontSize = 24.dots)
-                Text("${oneDecimal(tank)} ${if (liters) "L" else "gal"}", style = Digits, fontSize = 32.dots)
-            }
-            Key("–", stringResource(R.string.tank_less)) { step(-1) }
-            Key("+", stringResource(R.string.tank_more)) { step(1) }
-        }
+        Stepper(R.string.tank, "${oneDecimal(tank)} ${if (liters) "L" else "gal"}", ::step)
         Row(Modifier.padding(top = 8.dp)) { Key(stringResource(R.string.backup)) { vm.open(Screen.Backup) } }
         Row(Modifier.padding(top = 16.dp, bottom = 8.dp)) { Key(stringResource(R.string.menu_status)) { vm.open(Screen.SetupList) } }
     }
 }
+
+/** A number that is changed in steps. */
+@Composable
+private fun Stepper(label: Int, value: String, step: (Int) -> Unit) =
+    Row(Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 8.dp), Arrangement.spacedBy(Sizes.GAP), Alignment.CenterVertically) {
+        Column(Modifier.weight(2f)) {
+            Text(stringResource(label), color = Quiet, fontSize = 24.dots)
+            Text(value, style = Digits, fontSize = 32.dots)
+        }
+        val name = stringResource(label)
+        Key("–", stringResource(R.string.less, name)) { step(-1) }
+        Key("+", stringResource(R.string.more, name)) { step(1) }
+    }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable

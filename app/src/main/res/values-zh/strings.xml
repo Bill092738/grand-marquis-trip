@@ -111,8 +111,8 @@
     <string name="monthly">月度油费</string>
     <string name="station">加油站备注</string>
     <string name="tank">油箱容量</string>
-    <string name="tank_less">减小油箱容量</string>
-    <string name="tank_more">增大油箱容量</string>
+    <string name="less">%1$s：减小</string>
+    <string name="more">%1$s：增大</string>
     <string name="backup">备份与重置</string>
     <string name="backup_why">所有行程、加油记录、保养提醒和累计数据都在一个文件里。里面有行车轨迹，看得出你住哪里，只发给自己。</string>
     <string name="backup_save">存为文件</string>
@@ -175,6 +175,10 @@
     <string name="job_delete_question">删除这个提醒？</string>
     <string name="left">还有 %1$s</string>
     <string name="overdue">已超过 %1$s</string>
+    <string name="speed_warnings">车速提醒</string>
+    <string name="speed_remind">超过时提醒一次</string>
+    <string name="speed_warn">超过时持续警告</string>
+    <string name="speed_listen">试听</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

@@ -114,8 +114,8 @@
     <string name="monthly">Monthly</string>
     <string name="station">Station, note</string>
     <string name="tank">Fuel tank</string>
-    <string name="tank_less">Smaller tank</string>
-    <string name="tank_more">Larger tank</string>
+    <string name="less">%1$s: less</string>
+    <string name="more">%1$s: more</string>
     <string name="backup">Backup, reset</string>
     <string name="backup_why">All trips, fill-ups, maintenance and totals in one file. It holds your tracks, so it shows where you live: send it only to yourself.</string>
     <string name="backup_save">Save to a file</string>
@@ -178,6 +178,10 @@
     <string name="job_delete_question">Delete this reminder?</string>
     <string name="left">%1$s left</string>
     <string name="overdue">Overdue by %1$s</string>
+    <string name="speed_warnings">Speed warnings</string>
+    <string name="speed_remind">One reminder over</string>
+    <string name="speed_warn">Warning over</string>
+    <string name="speed_listen">Listen</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
