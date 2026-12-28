@@ -191,6 +191,8 @@
     <string name="say_average_mph">%1$s，平均时速 %2$d 英里。</string>
     <string name="say_average_kmh">%1$s，平均时速 %2$d 公里。</string>
     <string name="say_fuel">%1$s，大约用了%2$s油。</string>
+    <string name="widget_about">续航和上次行程</string>
+    <string name="widget_last">上次行程</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

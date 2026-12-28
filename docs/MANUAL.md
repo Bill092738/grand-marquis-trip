@@ -75,6 +75,8 @@ The track is drawn with north up: an empty square where the trip started, a full
 
 If you forget to start, those miles are missing, and **the range will be too high**.
 
+**On the home screen**: hold an empty spot, choose Widgets and look for Grand Marquis Trip. The widget shows the estimated range and the last trip. It changes when a trip ends or a fill-up is entered, not while driving. Tap it to open the app.
+
 ## 6. Fill-ups, economy and range
 
 | Menu | Fuel | Fill-up |

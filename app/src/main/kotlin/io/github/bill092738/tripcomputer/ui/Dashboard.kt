@@ -68,6 +68,7 @@ import io.github.bill092738.tripcomputer.core.hoursMinutes
 import io.github.bill092738.tripcomputer.data.Average
 import io.github.bill092738.tripcomputer.data.Item
 import io.github.bill092738.tripcomputer.data.Memory
+import io.github.bill092738.tripcomputer.data.Range
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.track.Live
 import java.util.Date

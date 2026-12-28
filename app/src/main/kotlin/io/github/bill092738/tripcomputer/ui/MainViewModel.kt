@@ -14,12 +14,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bill092738.tripcomputer.App
 import io.github.bill092738.tripcomputer.core.CarInfo
-import io.github.bill092738.tripcomputer.core.EPA_MPG
 import io.github.bill092738.tripcomputer.core.Milestones
 import io.github.bill092738.tripcomputer.core.TripRow
-import io.github.bill092738.tripcomputer.core.averageMpg
 import io.github.bill092738.tripcomputer.core.due
-import io.github.bill092738.tripcomputer.core.gallonsLeft
 import io.github.bill092738.tripcomputer.core.writeCsv
 import io.github.bill092738.tripcomputer.core.writeGpx
 import io.github.bill092738.tripcomputer.data.DEFAULT_CAR
@@ -31,6 +28,8 @@ import io.github.bill092738.tripcomputer.data.Purpose
 import io.github.bill092738.tripcomputer.data.Settings
 import io.github.bill092738.tripcomputer.data.TrackPoint
 import io.github.bill092738.tripcomputer.data.Trip
+import io.github.bill092738.tripcomputer.data.odometer
+import io.github.bill092738.tripcomputer.data.range
 import io.github.bill092738.tripcomputer.track.TripService
 import java.io.File
 import java.io.IOException
@@ -40,13 +39,10 @@ import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -61,9 +57,6 @@ data class Setup(
 ) {
     val complete get() = location && notifications && background && battery
 }
-
-/** An estimate. [assumed]: by the EPA's figure, as there is no average yet. */
-data class Range(val miles: Double, val assumed: Boolean)
 
 sealed interface Screen {
     data object Dashboard : Screen
@@ -97,23 +90,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val fuel = app.db.fuel().all().stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val car = app.db.fuel().vehicle(DEFAULT_VEHICLE).map { it ?: DEFAULT_CAR }.stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_CAR)
 
-    /** Null before the first full tank. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val range = fuel.flatMapLatest { fills ->
-        val last = fills?.lastOrNull() ?: return@flatMapLatest flowOf(null)
-        val average = averageMpg(fills)
-        val mpg = average ?: EPA_MPG
-        combine(app.db.fuel().milesSince(last.timestamp), car) { miles, car ->
-            gallonsLeft(fills, miles, car.tankCapacityGal, mpg)?.let { Range(it * mpg, average == null) }
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    /** Where the odometer should be by now. Null before the first fill-up. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val odometer = fuel.flatMapLatest { fills ->
-        val last = fills?.lastOrNull() ?: return@flatMapLatest flowOf(null)
-        app.db.fuel().milesSince(last.timestamp).map { last.odometerMi + it }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val range = app.db.range().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val odometer = app.db.odometer().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** What is to be done to the car, the most urgent first. Null while loading. */
     val upkeep = combine(app.db.upkeep().all(), odometer) { items, odometer ->

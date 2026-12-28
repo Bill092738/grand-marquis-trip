@@ -194,6 +194,8 @@
     <string name="say_average_mph">%1$s. Average speed: %2$d miles per hour.</string>
     <string name="say_average_kmh">%1$s. Average speed: %2$d kilometers per hour.</string>
     <string name="say_fuel">%1$s, on about %2$s of gas.</string>
+    <string name="widget_about">Range and last trip</string>
+    <string name="widget_last">Last trip</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>
