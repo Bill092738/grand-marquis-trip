@@ -18,7 +18,7 @@ enum class Night { SYSTEM, ALWAYS }
 enum class Mile { VOICE, NOTES, OFF }
 
 /** What the display can show, in the order of the rocker. */
-enum class Item(val inMemory: Boolean = true) { TIME, ECONOMY(inMemory = false), RANGE(inMemory = false), DISTANCE, AVERAGE, TOP, SPEED(inMemory = false) }
+enum class Item(val inMemory: Boolean = true) { TIME, ECONOMY(inMemory = false), RANGE(inMemory = false), DISTANCE, AVERAGE, TOP, SPEED(inMemory = false), COMPASS(inMemory = false) }
 
 data class Settings(
     val units: Units = Units.MILES,
