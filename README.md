@@ -61,7 +61,7 @@ Planned features. Checked ones work today.
 - [x] **English and 简体中文**, miles or kilometers.
 - [x] **Tracks.** See a trip as a line, and export trips as CSV and GPX.
 - [x] **Maintenance.** Reminders by miles or months.
-- [ ] **Parking spot.** Navigate back to where the car stands.
+- [x] **Parking spot.** Navigate back to where the car stands.
 - [x] **Automatic recording.** Start and stop with the car's Bluetooth.
 
 ## Install
@@ -74,7 +74,7 @@ background, and says what each is for. The [manual](docs/MANUAL.md) explains the
 
 ## Where your data goes
 
-Nowhere. Trips, tracks and fill-ups stay in the app's private storage on the phone.
+Nowhere, unless you send it: a backup, an export, or the parking spot, which goes to Google Maps when you press P. Trips, tracks and fill-ups stay in the app's private storage on the phone.
 The app has no permission to use the internet, and is left out of Android's cloud backup,
 because tracks show where you live.
 

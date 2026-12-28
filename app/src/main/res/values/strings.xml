@@ -218,6 +218,8 @@
     <string name="auto_none">No device is paired yet.</string>
     <string name="auto_open">Bluetooth settings</string>
     <string name="auto_which">Which one is the car?</string>
+    <string name="parking">Back to the car</string>
+    <string name="parking_no_map">There is no map on this phone.</string>
     <plurals name="unpriced">
         <item quantity="one">%1$d without a price</item>
         <item quantity="other">%1$d without a price</item>

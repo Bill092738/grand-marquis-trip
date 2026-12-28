@@ -29,6 +29,7 @@ From top to bottom:
 | ▲ ▼ | Previous or next value; up or down in the menu | – |
 | OK / RESET | Switches between Journey and Total; opens the chosen line in the menu | 2 seconds: clears the current memory |
 | Menu | Opens or closes the menu, which closes by itself after 10 seconds | – |
+| P | Opens Google Maps with the way back on foot to where the last trip ended. Not there while recording | – |
 | Start trip | Starts recording | – |
 | Pause, End | Only there while recording | – |
 

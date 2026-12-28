@@ -215,6 +215,8 @@
     <string name="auto_none">还没有配对的设备。</string>
     <string name="auto_open">蓝牙设置</string>
     <string name="auto_which">哪个是车？</string>
+    <string name="parking">回到停车点</string>
+    <string name="parking_no_map">手机上没有地图应用。</string>
     <plurals name="unpriced">
         <item quantity="other">%1$d 次没填价格</item>
     </plurals>

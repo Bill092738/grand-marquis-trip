@@ -42,6 +42,8 @@ There are no releases to download yet. The versions below are builds from source
   connects to the chosen device and ends two minutes after it is gone. A trip
   started by hand is only ended by hand. Off until switched on; only then the
   app asks for the permission for nearby devices.
+- **Parking spot**: the key P on the display opens Google Maps with the way back
+  on foot to where the last trip ended.
 
 ## [0.2.6] - 2026-12-28
 
