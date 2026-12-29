@@ -1,6 +1,6 @@
 package io.github.bill092738.tripcomputer.core
 
-/** Where the app introduces itself. On GitHub Pages, to be filled later. */
+/** Where the app introduces itself. On GitHub Pages, made from site/. */
 const val SITE = "https://bill092738.github.io/grand-marquis-trip/"
 
 /**

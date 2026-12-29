@@ -15,8 +15,6 @@ interface Fill {
     val timestamp: Long get() = 0
 }
 
-const val LITERS_PER_GALLON = 3.785411784
-
 /** What the EPA gives a 2001 Grand Marquis, city and highway together. Used until there is an average. */
 const val EPA_MPG = 18.0
 

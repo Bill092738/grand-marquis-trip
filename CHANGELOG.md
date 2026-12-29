@@ -13,6 +13,9 @@ There are no releases to download yet. The versions below are builds from source
 
 ### Added
 
+- **A web page** at <https://bill092738.github.io/grand-marquis-trip/>, where the
+  QR code of the receipt leads: what the app does, its display to try and a
+  receipt to print, in English and Chinese.
 - **Sounds** like those of a car from the 1980s: a tick for every key, two tones
   when a trip starts or a fill-up is saved. They are made in code, follow the
   volume of music and can be switched off in the settings.
