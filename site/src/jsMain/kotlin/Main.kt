@@ -39,6 +39,7 @@ private fun speak(to: String) {
         e.setAttribute("aria-label", if (to == "en") was else chinese.getValue(e.getAttribute("data-i18n-label")!!))
     }
     id("manual").setAttribute("href", "https://github.com/Bill092738/grand-marquis-trip/blob/main/docs/MANUAL${if (to == "en") "" else ".zh"}.md")
+    id("author").setAttribute("href", "https://bill092738.github.io/${if (to == "en") "" else "zh/"}")
 }
 
 fun main() {

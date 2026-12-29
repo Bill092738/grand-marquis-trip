@@ -51,6 +51,7 @@ val chinese = mapOf(
     "install.source" to "构建说明",
     "install.issues" to "报告问题",
     "footer.disclaimer" to "个人项目，与 Ford、Mercury、Volkswagen 无关。不是经过认证的仪表。请专心开车。",
+    "footer.author" to "关于作者",
     "footer.changelog" to "更新记录",
     "footer.licenses" to "许可证",
     "footer.credit" to "代码以 MIT 许可发布。网页用 Kotlin 和 Carbon Design System 制作。",
