@@ -1,7 +1,10 @@
 plugins { alias(libs.plugins.kotlin.multiplatform) }
 
 // Also where the Kotlin plugin gets Node.js and Yarn from, by repositories it adds itself.
-repositories { mavenCentral() }
+repositories {
+    maven("https://maven-central.storage-download.googleapis.com/maven2/") // see settings.gradle.kts
+    mavenCentral()
+}
 
 val app = file("../app")
 
