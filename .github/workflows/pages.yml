@@ -36,7 +36,17 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
       - name: Build
-        run: ./gradlew -p site site
+        shell: bash # with pipefail, or tee would hide a failure
+        # Maven Central at times turns GitHub's runners away (429). What was fetched is kept, so trying
+        # again gets further. Any other failure counts at once.
+        run: |
+          for wait in 30 60 120 0; do
+            ./gradlew -p site site 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE "status code (429|5[0-9][0-9]) from server|Connection reset|timed out" "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && exit 1
+            echo "::warning::A download failed. Trying again in $wait seconds."
+            sleep "$wait"
+          done
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
