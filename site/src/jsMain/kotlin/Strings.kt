@@ -1,0 +1,83 @@
+/** The Chinese of the page, by the data-i18n keys in index.html, where the English is. checkStrings compares the two. */
+val chinese = mapOf(
+    "page.title" to "Grand Marquis Trip：给老车补上的行车电脑",
+    "nav.features" to "功能",
+    "nav.receipt" to "行程小票",
+    "nav.install" to "安装",
+    "language" to "语言",
+    "hero.eyebrow" to "Android 10 及以上 · 免费开源",
+    "hero.title" to "给老车补上一台行车电脑",
+    "hero.lead" to "把手机放上仪表台，就能看车速、里程、平均速度、油耗和续航，一次一个大数字。数据来自 GPS 和你记下的加油，车上什么都不用接。",
+    "hero.install" to "安装应用",
+    "hero.version" to "版本",
+    "hero.status" to "早期开发",
+    "demo.label" to "应用的显示屏，可以操作",
+    "demo.up" to "上一项",
+    "demo.ok" to "OK。点按切换本次和累计，按住两秒清零。",
+    "demo.down" to "下一项",
+    "demo.start" to "开始行程",
+    "demo.end" to "结束",
+    "demo.note" to "按键都能按。这是示例行程，时间快十倍，里程由应用自己的代码计算。",
+    "features.title" to "能做什么",
+    "features.glance.title" to "一眼看清",
+    "features.glance.text" to "大字、纯黑底，适合 OLED 屏。一次只显示一个主数值，下面再放三个小的。行驶中不需要打字。",
+    "features.background.title" to "后台记录",
+    "features.background.text" to "切到 Google Maps 或锁屏都不会停；被系统关掉后也能接着记。可以跟着车载蓝牙自动开始和结束。",
+    "features.fuel.title" to "油耗和续航",
+    "features.fuel.text" to "加油时记下里程表、加仑数和价格，就有每箱油耗、每英里成本、每月花费和估算续航。",
+    "features.tracks.title" to "轨迹和导出",
+    "features.tracks.text" to "每次行程画成一条点阵线。轨迹可导出 GPX，全部行程可导出 CSV 表格。",
+    "features.upkeep.title" to "保养提醒",
+    "features.upkeep.text" to "换机油、轮胎换位、年检和注册，按里程或月份提醒，出发前显示在状态行。",
+    "features.sounds.title" to "八十年代的声音",
+    "features.sounds.text" to "按键音、两档车速提醒、每 20 英里一句语音。开满两小时会提醒你休息。都可以关掉。",
+    "features.parking.title" to "车停在哪",
+    "features.parking.text" to "按 P，地图带你走回上次行程结束的地方。",
+    "features.private.title" to "数据留在手机里",
+    "features.private.text" to "没有账号，没有服务器，应用连上网权限都没有。备份是一个文件，发不发、发给谁由你决定。",
+    "receipt.title" to "每次行程，一张小票",
+    "receipt.lead" to "把一次行程打成点阵小票，当图片发给朋友。可以印上你的车；轨迹默认不印，因为看得出你去过哪里。",
+    "receipt.scan" to "是扫小票上的二维码来的？那张小票就是这个应用打印的。",
+    "receipt.try" to "想换成自己的行程，就在上面的显示屏上开始一次，再按结束。",
+    "receipt.try.link" to "去试试",
+    "receipt.yours" to "这是你刚才开的那一段。",
+    "install.title" to "安装",
+    "install.lead" to "目前还没有可下载的安装包，需要从源码构建，再用 USB 装到手机上。手机要有 Android 10 或更高版本和 Google Play 服务，电脑上要有 Android Studio。",
+    "install.step1" to "打开手机的开发者选项和 USB 调试，连上电脑。",
+    "install.step2" to "取得源码并安装：",
+    "install.step3" to "打开应用，按提示允许定位、通知和后台运行。每一项都会说明用途。",
+    "install.warning" to "卸载应用会删除全部行程。请先在“设置 → 备份、重置”里保存备份。",
+    "install.manual" to "使用说明",
+    "install.source" to "构建说明",
+    "install.issues" to "报告问题",
+    "footer.disclaimer" to "个人项目，与 Ford、Mercury、Volkswagen 无关。不是经过认证的仪表。请专心开车。",
+    "footer.changelog" to "更新记录",
+    "footer.licenses" to "许可证",
+    "footer.credit" to "代码以 MIT 许可发布。网页用 Kotlin 和 Carbon Design System 制作。",
+)
+
+/** What the display and the receipt say, in the words of the app. */
+class Said(
+    val standby: String, val recording: String, val paused: String, val searching: String,
+    val pause: String, val resume: String, val journey: String, val total: String,
+    val averageShort: String, val tripShort: String, val totalShort: String, val rangeShort: String,
+    /** In the order of the rocker. */
+    val items: List<String>,
+    /** Clockwise from north. */
+    val points: List<String>,
+    val receipt: String, val facts: List<String>, val thanks: String,
+)
+
+val inEnglish = Said(
+    "Standby", "Recording", "Paused", "GPS search", "Pause", "Resume", "Journey", "Total", "avg", "trip", "total", "range",
+    listOf("Driving time", "Average economy", "Est. range", "Distance", "Average", "Top speed", "Speed", "Heading", "Altitude", "Fuel cost"),
+    listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW"),
+    "Trip receipt", listOf("Distance", "Time", "Average", "Top speed", "Climb", "Descent", "Average economy", "Fuel cost, est."), "Thank you for driving",
+)
+
+val inChinese = Said(
+    "未开始", "记录中", "已暂停", "GPS 搜索中", "暂停", "继续", "本次", "累计", "平均", "本次", "累计", "续航",
+    listOf("行驶时间", "累计平均油耗", "估算续航", "里程", "平均速度", "最高速度", "车速", "方向", "海拔", "油费"),
+    listOf("北", "东北", "东", "东南", "南", "西南", "西", "西北"),
+    "行程小票", listOf("里程", "时间", "平均速度", "最高速度", "爬升", "下降", "累计平均油耗", "估算油费"), "感谢使用，一路平安",
+)

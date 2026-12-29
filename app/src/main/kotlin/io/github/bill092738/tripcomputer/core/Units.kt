@@ -2,6 +2,7 @@ package io.github.bill092738.tripcomputer.core
 
 const val METERS_PER_MILE = 1609.344
 const val MPS_PER_MPH = 0.44704
+const val LITERS_PER_GALLON = 3.785411784
 
 fun metersToMiles(m: Double) = m / METERS_PER_MILE
 fun milesToMeters(mi: Double) = mi * METERS_PER_MILE

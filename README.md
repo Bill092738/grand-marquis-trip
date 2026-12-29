@@ -12,7 +12,7 @@
 ![Platform](https://img.shields.io/badge/platform-Android%2010%2B-2e7d32)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555)
 
-[Manual](docs/MANUAL.md) · [使用说明](docs/MANUAL.zh.md)
+[Website](https://bill092738.github.io/grand-marquis-trip/) · [Manual](docs/MANUAL.md) · [使用说明](docs/MANUAL.zh.md)
 
 <img src="docs/manual/en/average.png" alt="Average speed" width="200">
 <img src="docs/manual/en/range.png" alt="Estimated range" width="200">
@@ -135,6 +135,7 @@ be installed without deleting the trips first.
 ├── app/src/androidTest/   # Tests on a device
 ├── app/schemas/      # The database of every version, for migrations
 ├── docs/             # Manual and specification
+├── site/             # The web page, in Kotlin/JS: a build of its own
 └── tools/            # Make the font and the icon
 ```
 
@@ -152,6 +153,7 @@ be installed without deleting the trips first.
 | --- | --- |
 | [docs/MANUAL.md](docs/MANUAL.md) | How to use the display, fill-ups, backup and reset |
 | [docs/MANUAL.zh.md](docs/MANUAL.zh.md) | 使用说明（中文） |
+| [site/README.md](site/README.md) | The web page: how it is made and put online |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [docs/SPEC.md](docs/SPEC.md) | Specification, decisions and roadmap (Chinese) |
 
